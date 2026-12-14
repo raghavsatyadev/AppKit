@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only the update FileProvider. REQUEST_INSTALL_PACKAGES is declared by each app in
+  src/debug and src/Git (and removed in src/Prod), never here.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <provider
+      android:name="io.github.raghavsatyadev.appkit.updater.android.AppKitUpdateFileProvider"
+      android:authorities="${applicationId}.appkit.updateprovider"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/appkit_update_paths" />
+    </provider>
+  </application>
+</manifest>

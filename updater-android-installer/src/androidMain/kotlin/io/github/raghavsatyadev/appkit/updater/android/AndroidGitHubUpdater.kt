@@ -1,0 +1,207 @@
+package io.github.raghavsatyadev.appkit.updater.android
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.util.Log
+import io.github.raghavsatyadev.appkit.updater.AppUpdate
+import io.github.raghavsatyadev.appkit.updater.AppUpdateState
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
+import io.github.raghavsatyadev.appkit.updater.GitHubReleasesClient
+import io.github.raghavsatyadev.appkit.updater.SemVer
+import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val PREFS = "appkit_self_update"
+private const val LAST_CHECK = "last_check_ms"
+internal const val UPDATES_DIR = "appkit-updates"
+private const val APK_MIME = "application/vnd.android.package-archive"
+private const val TAG = "AppKitUpdater"
+
+/**
+ * [AppUpdates] from GitHub Releases for sideloaded builds (DevDebug / GitRelease only): compares
+ * the latest release's tag with [currentVersion], downloads its APK to the cache and installs it
+ * through a PackageInstaller session, falling back to the system installer via
+ * [AppKitUpdateFileProvider].
+ *
+ * @param currentActivity the activity in front, used to start the permission and install screens.
+ * @param checkIntervalMs the minimum gap between automatic checks (default a day).
+ * @param usePackageInstaller `false` always opens the system installer with ACTION_VIEW.
+ */
+class AndroidGitHubUpdater(
+  context: Context,
+  private val client: GitHubReleasesClient,
+  override val currentVersion: String,
+  private val currentActivity: () -> Activity? = { null },
+  private val apkPrefix: String = "update",
+  private val checkIntervalMs: Long = 24 * 60 * 60 * 1000L,
+  private val usePackageInstaller: Boolean = true,
+) : AppUpdates {
+  private val context = context.applicationContext
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+  private val prefs = this.context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+  private val _state = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
+  override val state: StateFlow<AppUpdateState> = _state.asStateFlow()
+
+  private var offer: AppUpdate? = null
+  private var job: Job? = null
+  private var checkedThisSession = false
+
+  /** The user asked for the running check, so "up to date" and failures show too. */
+  @Volatile private var showResult = false
+
+  /** The app may install packages; always `true` below Android 8. */
+  fun canRequestPackageInstalls(): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+      context.packageManager.canRequestPackageInstalls()
+
+  override fun check(manual: Boolean) {
+    val busy = job?.isActive == true
+    if (busy && _state.value is AppUpdateState.Downloading) return
+    if (manual) {
+      showResult = true
+      _state.value = AppUpdateState.Checking
+    }
+    if (busy) return
+    if (!manual) {
+      if (checkedThisSession) return
+      checkedThisSession = true
+      val last = prefs.getLong(LAST_CHECK, 0L)
+      if (System.currentTimeMillis() - last < checkIntervalMs) return
+    }
+    job =
+      scope.launch {
+        val result = runCatching { client.latestRelease() }.onFailure(::logUnlessCancel)
+        if (result.isSuccess) prefs.edit().putLong(LAST_CHECK, System.currentTimeMillis()).apply()
+        val latest = result.getOrNull()
+        val isNewer = latest != null && SemVer.isNewerVersion(latest.tag, currentVersion)
+        val newer = latest?.takeIf { isNewer && it.hasAsset }
+        offer = newer
+        val wasManual = showResult
+        showResult = false
+        _state.value =
+          when {
+            newer != null -> AppUpdateState.Available(newer.version, newer.releaseNotes, newer)
+            !wasManual -> AppUpdateState.Idle
+            result.isFailure -> AppUpdateState.Failed(result.exceptionOrNull()?.message)
+            isNewer -> AppUpdateState.Failed("The release has no installable file")
+            else -> AppUpdateState.UpToDate(currentVersion)
+          }
+      }
+  }
+
+  override fun install() {
+    val update = offer ?: return
+    if (job?.isActive == true) return
+    job =
+      scope.launch {
+        val apk = apkFile(update.version)
+        if (!apk.exists()) {
+          _state.value = AppUpdateState.Downloading(update.version, null)
+          clearOlderDownloads(apk)
+          val downloaded =
+            runCatching {
+                client.download(update, apk.absolutePath) { progress ->
+                  _state.value = AppUpdateState.Downloading(update.version, progress)
+                }
+              }
+              .onFailure(::logUnlessCancel)
+          if (downloaded.isFailure) {
+            val error = downloaded.exceptionOrNull()
+            if (error is CancellationException) throw error
+            _state.value = AppUpdateState.Failed(error?.message)
+            return@launch
+          }
+        }
+        if (!canRequestPackageInstalls()) {
+          withContext(Dispatchers.Main) { askInstallPermission(update.version) }
+          return@launch
+        }
+        installApk(apk)
+      }
+  }
+
+  override fun dismiss() {
+    showResult = false
+    job?.cancel()
+    job = null
+    _state.value = AppUpdateState.Idle
+  }
+
+  private suspend fun installApk(apk: File) {
+    if (usePackageInstaller) {
+      val reason =
+        try {
+          Result.success(
+            PackageInstallerSession.install(context, apk) { confirm ->
+              start(confirm)
+            }
+          )
+        } catch (e: CancellationException) {
+          throw e
+        } catch (t: Throwable) {
+          logUnlessCancel(t)
+          Result.failure(t)
+        }
+      if (reason.isSuccess && reason.getOrNull() == null) {
+        _state.value = AppUpdateState.Idle
+        return
+      }
+      Log.w(TAG, "PackageInstaller failed (${reason.getOrNull()}); opening the system installer")
+    }
+    withContext(Dispatchers.Main) {
+      val uri = AppKitUpdateFileProvider.uriFor(context, apk)
+      val opened =
+        start(
+          Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, APK_MIME)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        )
+      _state.value = if (opened) AppUpdateState.Idle else AppUpdateState.Failed()
+    }
+  }
+
+  private fun askInstallPermission(version: String) {
+    val settings = Uri.parse("package:${context.packageName}")
+    val opened = start(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, settings))
+    _state.value =
+      if (opened) AppUpdateState.NeedsPermission(version) else AppUpdateState.Failed()
+  }
+
+  /** Starts [intent] from the activity in front, or as a new task; `false` if nothing opened. */
+  private fun start(intent: Intent): Boolean {
+    val activity = currentActivity()
+    return runCatching {
+        if (activity != null) activity.startActivity(intent)
+        else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      }
+      .onFailure { Log.w(TAG, "start ${intent.action}", it) }
+      .isSuccess
+  }
+
+  private fun clearOlderDownloads(keep: File) {
+    val dir = keep.parentFile ?: return
+    dir.listFiles()?.forEach { file ->
+      if (file.name != keep.name && file.name != "${keep.name}.part") file.delete()
+    }
+  }
+
+  private fun logUnlessCancel(error: Throwable) {
+    if (error !is CancellationException) Log.w(TAG, "update", error)
+  }
+
+  private fun apkFile(version: String): File =
+    File(File(context.cacheDir, UPDATES_DIR), "$apkPrefix-v$version.apk")
+}

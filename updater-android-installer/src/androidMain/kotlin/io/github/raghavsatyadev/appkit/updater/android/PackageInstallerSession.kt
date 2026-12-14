@@ -1,0 +1,93 @@
+package io.github.raghavsatyadev.appkit.updater.android
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInstaller
+import android.os.Build
+import androidx.core.content.ContextCompat
+import java.io.File
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+
+/** Installs an APK through a [PackageInstaller] session (no FileProvider, no ACTION_VIEW). */
+internal object PackageInstallerSession {
+  /**
+   * `null` once [apk] is installed; otherwise Android's reason. The "Install?" confirmation is
+   * started by [startConfirm], usually from the activity in front.
+   */
+  suspend fun install(context: Context, apk: File, startConfirm: (Intent) -> Unit): String? {
+    val installer = context.packageManager.packageInstaller
+    val params =
+      PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+        setAppPackageName(context.packageName)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+          setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
+      }
+    val id = installer.createSession(params)
+    try {
+      withContext(Dispatchers.IO) {
+        installer.openSession(id).use { session ->
+          session.openWrite("base.apk", 0, apk.length()).use { out ->
+            apk.inputStream().use { it.copyTo(out) }
+            session.fsync(out)
+          }
+        }
+      }
+    } catch (error: Exception) {
+      runCatching { installer.abandonSession(id) }
+      throw error
+    }
+    return suspendCancellableCoroutine { cont ->
+      val action = "${context.packageName}.APPKIT_UPDATE_INSTALL.$id"
+      val receiver =
+        object : BroadcastReceiver() {
+          override fun onReceive(c: Context, intent: Intent) {
+            val status =
+              intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+              @Suppress("DEPRECATION")
+              val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+              confirm?.let(startConfirm)
+              return
+            }
+            runCatching { context.unregisterReceiver(this) }
+            val why =
+              if (status == PackageInstaller.STATUS_SUCCESS) null
+              else
+                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                  ?: "Android did not install the update"
+            if (cont.isActive) cont.resume(why)
+          }
+        }
+      ContextCompat.registerReceiver(
+        context,
+        receiver,
+        IntentFilter(action),
+        ContextCompat.RECEIVER_NOT_EXPORTED,
+      )
+      cont.invokeOnCancellation {
+        runCatching { context.unregisterReceiver(receiver) }
+        runCatching { installer.abandonSession(id) }
+      }
+      // Mutable so PackageInstaller can add its status extras; explicit so only this app gets it.
+      val flags =
+        PendingIntent.FLAG_UPDATE_CURRENT or
+          (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+      val reply =
+        PendingIntent.getBroadcast(context, id, Intent(action).setPackage(context.packageName), flags)
+      try {
+        installer.openSession(id).use { it.commit(reply.intentSender) }
+      } catch (t: Throwable) {
+        runCatching { context.unregisterReceiver(receiver) }
+        runCatching { installer.abandonSession(id) }
+        throw t
+      }
+    }
+  }
+}

@@ -1,0 +1,521 @@
+# AppKit version catalog.
+#
+# Used by the AppKit build itself and published as
+# `com.github.raghavsatyadev.AppKit:catalog:<appkit>` (see `catalog/build.gradle.kts`) so every app
+# shares one set of versions. Upgrade everything from one place: uncomment
+# `debugImplementation(libs.bundles.update.libs)` in an Android app module and let Android Studio
+# flag newer versions of every library in the `update-libs` bundle.
+
+[versions]
+appkit = "0.1.0"
+
+# SDK
+minSdk = "24"
+compileSdk = "37"
+targetSdk = "37"
+
+# Plugins
+agp = "9.6.0-alpha09"
+kotlin = "2.5.0"
+ksp = "2.3.15"
+compose-multiplatform = "1.13.0"
+baselineprofile = "1.6.0-alpha03"
+hotswan = "2.4.1"
+stability-analyzer = "0.15.0"
+
+# Kotlin
+coroutines = "1.11.0"
+serialization = "1.13.0"
+kotlinx-datetime = "0.8.0"
+
+# AndroidX
+activity-compose = "1.14.0-alpha03"
+core-ktx = "1.20.0-rc01"
+compose-ui = "1.14.0-alpha02"
+compose-material3 = "1.6.0-alpha02"
+compose-material3-mp = "1.13.0"
+datastore = "1.3.0"
+lifecycle = "2.12.0-alpha07"
+lifecycle-mp = "2.11.0"
+navigation3 = "1.3.0-alpha06"
+navigation3-mp = "1.2.0"
+profileinstaller = "1.4.1"
+room3 = "3.1.0-alpha04"
+room-sqlite = "2.8.0-alpha04"
+splashscreen = "1.2.0"
+startup = "1.2.0"
+work-manager = "2.12.0"
+
+# Third party
+coil = "3.7.0"
+cryptography = "0.6.0"
+jmdns = "3.6.5"
+jna = "5.19.1"
+koin = "4.3.0-Beta1"
+ktor = "3.6.2"
+desugar-jdk-libs = "2.1.5"
+appfunctions = "1.1.0-alpha01"
+compose-bom = "2026.12.00"
+compose-constraint = "1.1.2"
+compose-constraint-mp = "0.8.3"
+compose-adaptive-mp = "1.4.0-alpha01"
+collections-immutable = "0.5.2"
+filekit = "0.17.1"
+glance = "1.3.0-alpha02"
+material = "1.14.0"
+media3 = "1.12.0-rc01"
+mockk = "1.14.13"
+multiplatform-settings = "1.3.0"
+navigationevent = "1.2.0"
+okhttp = "5.5.1"
+play-services-ads = "25.5.0"
+play-services-auth = "22.0.0"
+play-services-code-scanner = "16.1.0"
+reorderable = "3.1.0"
+screenshot-validation = "0.0.1-alpha16"
+
+# Testing / benchmarks
+benchmark-macro = "1.6.0-alpha03"
+uiautomator = "2.4.1"
+androidx-junit = "1.4.0-alpha04"
+androidx-test = "1.8.0-alpha04"
+junit = "4.13.2"
+junit-jupiter = "6.2.0-M1"
+espresso = "3.8.0-alpha04"
+
+[libraries]
+# AppKit modules
+appkit-diagnostics-core = { module = "com.github.raghavsatyadev.AppKit:diagnostics-core", version.ref = "appkit" }
+appkit-diagnostics-ui = { module = "com.github.raghavsatyadev.AppKit:diagnostics-ui", version.ref = "appkit" }
+appkit-theme-reveal = { module = "com.github.raghavsatyadev.AppKit:theme-reveal", version.ref = "appkit" }
+appkit-theme-ui = { module = "com.github.raghavsatyadev.AppKit:theme-ui", version.ref = "appkit" }
+appkit-ui-motion = { module = "com.github.raghavsatyadev.AppKit:ui-motion", version.ref = "appkit" }
+appkit-ui-components = { module = "com.github.raghavsatyadev.AppKit:ui-components", version.ref = "appkit" }
+appkit-ui-nav3 = { module = "com.github.raghavsatyadev.AppKit:ui-nav3", version.ref = "appkit" }
+appkit-updater-core = { module = "com.github.raghavsatyadev.AppKit:updater-core", version.ref = "appkit" }
+appkit-updater-ui = { module = "com.github.raghavsatyadev.AppKit:updater-ui", version.ref = "appkit" }
+appkit-updater-android-installer = { module = "com.github.raghavsatyadev.AppKit:updater-android-installer", version.ref = "appkit" }
+appkit-settings-transfer = { module = "com.github.raghavsatyadev.AppKit:settings-transfer", version.ref = "appkit" }
+appkit-desktop-window = { module = "com.github.raghavsatyadev.AppKit:desktop-window", version.ref = "appkit" }
+appkit-desktop-tray = { module = "com.github.raghavsatyadev.AppKit:desktop-tray", version.ref = "appkit" }
+appkit-lan-discovery = { module = "com.github.raghavsatyadev.AppKit:lan-discovery", version.ref = "appkit" }
+appkit-backup-crypto = { module = "com.github.raghavsatyadev.AppKit:backup-crypto", version.ref = "appkit" }
+appkit-core-utils = { module = "com.github.raghavsatyadev.AppKit:core-utils", version.ref = "appkit" }
+appkit-sample-mode = { module = "com.github.raghavsatyadev.AppKit:sample-mode", version.ref = "appkit" }
+appkit-benchmark-support = { module = "com.github.raghavsatyadev.AppKit:benchmark-support", version.ref = "appkit" }
+
+# Classpaths
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+
+# Kotlin
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+
+# Compose Multiplatform (JetBrains)
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-animation = { module = "org.jetbrains.compose.animation:animation", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3-mp" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
+
+# AndroidX Compose (Android-only modules)
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose-ui" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose-ui" }
+androidx-compose-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts", version.ref = "compose-ui" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose-ui" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose-ui" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose-ui" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "compose-ui" }
+androidx-compose-animation = { module = "androidx.compose.animation:animation", version.ref = "compose-ui" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
+
+# AndroidX
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+androidx-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
+androidx-startup = { module = "androidx.startup:startup-runtime", version.ref = "startup" }
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work-manager" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+
+# Lifecycle
+lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
+lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose-mp = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle-mp" }
+lifecycle-runtime-compose-mp = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle-mp" }
+lifecycle-viewmodel-navigation3-mp = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle-mp" }
+
+# Navigation 3
+navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+navigation3-ui-mp = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3-mp" }
+
+# Koin
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
+koin-androidx-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", version.ref = "koin" }
+koin-compose-mp = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
+koin-compose-viewmodel-mp = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
+koin-compose-navigation3-mp = { module = "io.insert-koin:koin-compose-navigation3", version.ref = "koin" }
+koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
+koin-test-junit4 = { module = "io.insert-koin:koin-test-junit4", version.ref = "koin" }
+
+# Ktor client
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+
+# Room 3
+room3-runtime-mp = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+room3-compiler-mp = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
+room-sqlite-bundled-mp = { module = "androidx.sqlite:sqlite-bundled", version.ref = "room-sqlite" }
+
+# Coil
+coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
+coil-compose-mp = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-ktor-mp = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+
+# Desktop / network / crypto
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
+jmdns = { module = "org.jmdns:jmdns", version.ref = "jmdns" }
+cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography" }
+cryptography-provider-jdk = { module = "dev.whyoleg.cryptography:cryptography-provider-jdk", version.ref = "cryptography" }
+cryptography-provider-optimal = { module = "dev.whyoleg.cryptography:cryptography-provider-optimal", version.ref = "cryptography" }
+
+# Compose extras
+androidx-compose-bom = { module = "androidx.compose:compose-bom-alpha", version.ref = "compose-bom" }
+compose-constraint = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "compose-constraint" }
+compose-constraint-mp = { module = "tech.annexflow.compose:constraintlayout-compose-multiplatform", version.ref = "compose-constraint-mp" }
+compose-adaptive-mp = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "compose-adaptive-mp" }
+compose-material3-adaptive-navigation-suite-mp = { module = "org.jetbrains.compose.material3:material3-adaptive-navigation-suite", version.ref = "compose-material3-mp" }
+navigationevent-compose = { module = "androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
+lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "collections-immutable" }
+multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
+multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatform-settings" }
+
+# Android extras
+material = { module = "com.google.android.material:material", version.ref = "material" }
+androidx-appfunctions = { module = "androidx.appfunctions:appfunctions", version.ref = "appfunctions" }
+androidx-appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "appfunctions" }
+androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
+androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+
+# Google Play services
+play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "play-services-ads" }
+play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
+play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "play-services-code-scanner" }
+
+# Support
+desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
+
+# Baseline profile / benchmarks
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark-macro" }
+androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+
+# Tests
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+androidx-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-junit" }
+androidx-rules = { module = "androidx.test:rules", version.ref = "androidx-test" }
+androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }
+androidx-test-core = { module = "androidx.test:core-ktx", version.ref = "androidx-test" }
+junit = { module = "junit:junit", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-jupiter" }
+androidx-test-core-java = { module = "androidx.test:core", version.ref = "androidx-test" }
+androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
+room3-testing = { module = "androidx.room3:room3-testing", version.ref = "room3" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot-validation" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+room3 = { id = "androidx.room3", version.ref = "room3" }
+hotswan-compiler = { id = "com.github.skydoves.compose.hotswan.compiler", version.ref = "hotswan" }
+stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", version.ref = "stability-analyzer" }
+
+[bundles]
+# AppKit groups
+appkit-diagnostics = [
+    "appkit-diagnostics-core",
+    "appkit-diagnostics-ui",
+]
+appkit-theme = [
+    "appkit-theme-reveal",
+    "appkit-theme-ui",
+]
+appkit-ui = [
+    "appkit-ui-motion",
+    "appkit-ui-components",
+    "appkit-ui-nav3",
+]
+appkit-updater-play-clean = [
+    "appkit-updater-core",
+    "appkit-updater-ui",
+]
+appkit-updater-git = [
+    "appkit-updater-core",
+    "appkit-updater-ui",
+    "appkit-updater-android-installer",
+]
+appkit-desktop = [
+    "appkit-desktop-window",
+    "appkit-desktop-tray",
+]
+
+# Third party groups
+kotlin = [
+    "kotlinx-coroutines-core",
+    "kotlinx-serialization-json",
+    "kotlinx-datetime",
+]
+compose-mp = [
+    "compose-runtime",
+    "compose-foundation",
+    "compose-animation",
+    "compose-ui",
+    "compose-material3",
+    "compose-components-resources",
+    "compose-ui-tooling-preview",
+]
+compose = [
+    "androidx-activity-compose",
+    "androidx-compose-ui",
+    "androidx-compose-foundation",
+    "androidx-compose-material3",
+    "androidx-compose-ui-text-google-fonts",
+    "androidx-compose-ui-tooling-preview",
+    "androidx-compose-animation",
+]
+androidx = [
+    "androidx-core-ktx",
+    "androidx-datastore-preferences",
+    "androidx-splashscreen",
+    "androidx-startup",
+]
+koin = [
+    "koin-android",
+    "koin-androidx-compose",
+    "koin-androidx-workmanager",
+]
+koin-mp = [
+    "koin-core",
+    "koin-compose-mp",
+    "koin-compose-viewmodel-mp",
+    "koin-compose-navigation3-mp",
+]
+lifecycle = [
+    "lifecycle-runtime",
+    "lifecycle-viewmodel",
+    "lifecycle-viewmodel-compose",
+    "lifecycle-viewmodel-navigation3",
+]
+lifecycle-mp = [
+    "lifecycle-viewmodel-compose-mp",
+    "lifecycle-runtime-compose-mp",
+    "lifecycle-viewmodel-navigation3-mp",
+]
+navigation = [
+    "navigation3-runtime",
+    "navigation3-ui",
+]
+navigation-mp = [
+    "navigation3-ui-mp",
+]
+room-mp = [
+    "room3-runtime-mp",
+    "room-sqlite-bundled-mp",
+]
+ktor-client = [
+    "ktor-client-core",
+    "ktor-client-content-negotiation",
+    "ktor-client-logging",
+    "ktor-serialization-kotlinx-json",
+]
+coil-mp = [
+    "coil-compose-mp",
+    "coil-network-ktor-mp",
+]
+compose-constraint = [
+    "compose-constraint",
+]
+compose-constraint-mp = [
+    "compose-constraint-mp",
+]
+google = [
+    "play-services-ads",
+    "play-services-auth",
+    "play-services-code-scanner",
+]
+glance = [
+    "androidx-glance-appwidget",
+    "androidx-glance-material3",
+]
+multiplatform-settings = [
+    "multiplatform-settings",
+    "multiplatform-settings-no-arg",
+]
+benchmark = [
+    "androidx-benchmark-macro-junit4",
+    "androidx-uiautomator",
+]
+test = [
+    "kotlin-test",
+    "kotlinx-coroutines-test",
+    "androidx-junit",
+    "androidx-rules",
+    "androidx-runner",
+    "androidx-test-core",
+    "junit",
+    "koin-test",
+    "koin-test-junit4",
+]
+androidTest = [
+    "androidx-junit",
+    "androidx-rules",
+    "androidx-runner",
+    "androidx-test-core",
+    "androidx-compose-ui-test-junit4",
+]
+debug = [
+    "androidx-compose-ui-test-manifest",
+    "androidx-compose-ui-tooling",
+]
+
+# Every third-party library above, so Android Studio flags upgrades in one place.
+# Hook: debugImplementation(libs.bundles.update.libs)  (keep it commented out in real builds)
+# Left out on purpose: ktor-client-darwin (iOS only, would break Android variant matching; it shares
+# the `ktor` version, so upgrades still show) and androidx-compose-bom (a BOM needs platform()).
+update-libs = [
+    "kotlin-gradle-plugin",
+    "kotlinx-coroutines-core",
+    "kotlinx-coroutines-android",
+    "kotlinx-coroutines-swing",
+    "kotlinx-serialization-json",
+    "kotlinx-datetime",
+    "compose-runtime",
+    "compose-foundation",
+    "compose-animation",
+    "compose-ui",
+    "compose-material3",
+    "compose-components-resources",
+    "compose-ui-tooling-preview",
+    "androidx-activity-compose",
+    "androidx-compose-foundation",
+    "androidx-compose-ui",
+    "androidx-compose-ui-text-google-fonts",
+    "androidx-compose-ui-tooling",
+    "androidx-compose-ui-tooling-preview",
+    "androidx-compose-ui-test-junit4",
+    "androidx-compose-ui-test-manifest",
+    "androidx-compose-animation",
+    "androidx-compose-material3",
+    "androidx-core-ktx",
+    "androidx-datastore-preferences",
+    "androidx-splashscreen",
+    "androidx-startup",
+    "androidx-work-runtime",
+    "androidx-profileinstaller",
+    "lifecycle-runtime",
+    "lifecycle-viewmodel",
+    "lifecycle-viewmodel-compose",
+    "lifecycle-viewmodel-navigation3",
+    "lifecycle-viewmodel-compose-mp",
+    "lifecycle-runtime-compose-mp",
+    "lifecycle-viewmodel-navigation3-mp",
+    "navigation3-runtime",
+    "navigation3-ui",
+    "navigation3-ui-mp",
+    "koin-core",
+    "koin-android",
+    "koin-androidx-compose",
+    "koin-androidx-workmanager",
+    "koin-compose-mp",
+    "koin-compose-viewmodel-mp",
+    "koin-compose-navigation3-mp",
+    "koin-test",
+    "koin-test-junit4",
+    "ktor-client-core",
+    "ktor-client-okhttp",
+    "ktor-client-content-negotiation",
+    "ktor-client-logging",
+    "ktor-serialization-kotlinx-json",
+    "ktor-client-mock",
+    "room3-runtime-mp",
+    "room3-compiler-mp",
+    "room-sqlite-bundled-mp",
+    "coil",
+    "coil-compose-mp",
+    "coil-network-ktor-mp",
+    "jna-platform",
+    "jmdns",
+    "cryptography-core",
+    "cryptography-provider-jdk",
+    "cryptography-provider-optimal",
+    "desugar_jdk_libs",
+    "compose-constraint",
+    "compose-constraint-mp",
+    "compose-adaptive-mp",
+    "compose-material3-adaptive-navigation-suite-mp",
+    "navigationevent-compose",
+    "lifecycle-runtime-compose",
+    "reorderable",
+    "filekit-dialogs",
+    "kotlinx-collections-immutable",
+    "multiplatform-settings",
+    "multiplatform-settings-no-arg",
+    "material",
+    "androidx-appfunctions",
+    "androidx-appfunctions-compiler",
+    "androidx-glance-appwidget",
+    "androidx-glance-material3",
+    "androidx-media3-exoplayer",
+    "okhttp",
+    "play-services-ads",
+    "play-services-auth",
+    "play-services-code-scanner",
+    "androidx-benchmark-macro-junit4",
+    "androidx-uiautomator",
+    "kotlin-test",
+    "kotlinx-coroutines-test",
+    "androidx-junit",
+    "androidx-rules",
+    "androidx-runner",
+    "androidx-test-core",
+    "junit",
+    "junit-jupiter",
+    "junit-platform-launcher",
+    "androidx-test-core-java",
+    "androidx-espresso-core",
+    "room3-testing",
+    "mockk",
+    "screenshot-validation-api",
+]

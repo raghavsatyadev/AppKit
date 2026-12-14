@@ -1,0 +1,108 @@
+# AppKit
+
+Shared Kotlin Multiplatform and Compose Multiplatform modules for my apps. Each module is small and
+can be used on its own, so an app only pulls in what it needs.
+
+Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module says otherwise.
+
+## Modules
+
+| Module | What it does |
+| --- | --- |
+| `diagnostics-core` | Opt-in, local-only crash and log capture. Redacts personal data, then opens a prefilled GitHub issue (copies the report to the clipboard if the URL is too long). Coroutines only. |
+| `diagnostics-ui` | The diagnostics switch and report screen for Settings, plus `DiagnosticsButton` for a top bar. |
+| `theme-reveal` | Light and dark modes (`AppThemeMode`), the circular theme reveal from the tapped button, and system bars that follow the theme. No Material dependency. |
+| `theme-ui` | Material 3 Expressive theme: Google Sans Flex typography, brand colour schemes, contrast helpers, and the theme toggle button and switch row. |
+| `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger and ripple effects. No Material dependency. |
+| `ui-components` | Common widgets: tooltips, status pills, segmented list shapes, floating tab bar, scroll bars, drag-to-select, loading/empty/error states, confirm dialog, celebration overlay, haptics, About section, privacy link, onboarding pager and `PreviewHost`. |
+| `ui-nav3` | Navigation 3 helpers: container transforms between a card and its screen, screen transitions where Back and predictive back look the same, and in-screen predictive back. |
+| `updater-core` | Checks GitHub Releases for a newer build and downloads it. |
+| `updater-ui` | Update prompt and progress UI. |
+| `updater-android-installer` | Installs a downloaded APK. Android only, and only for builds that ship outside Google Play. |
+| `settings-transfer` | Exports and imports app settings as a file. |
+| `desktop-window` | Desktop window state: size, position and restore. JVM only. |
+| `desktop-tray` | Desktop system tray icon and menu. JVM only. |
+| `lan-discovery` | Finds devices running the same app on the local network. |
+| `backup-crypto` | Encryption helpers for backups. |
+| `core-utils` | Helpers with no UI: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, JSON decode helpers, validators and the fuzzy settings search engine. |
+| `sample-mode` | Demo data mode for screenshots and store listings: the `SampleMode` switch, a banner and a Settings entry, plus an Android intent-extra toggle for test runs. |
+| `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers: shell and permission grants, start-and-wait, find/click text, dismiss dialogs and settle. Add it to a `com.android.test` module. |
+| `catalog` | The shared Gradle version catalog: every library and plugin version my apps use, all AppKit modules, bundles, and the `update-libs` bundle. |
+
+## Use it
+
+AppKit is published on JitPack. Add the repository:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+  repositories {
+    maven("https://jitpack.io")
+  }
+}
+```
+
+Then add the modules you need:
+
+```kotlin
+commonMain.dependencies {
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:<version>")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:<version>")
+}
+```
+
+For local work, run `./gradlew publishToMavenLocal` and add `mavenLocal()` to the app's repositories.
+
+### Shared version catalog
+
+`catalog` publishes `gradle/libs.versions.toml`, so every app can take the same versions from one
+place:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+  versionCatalogs {
+    create("appkit") {
+      from("com.github.raghavsatyadev.AppKit:catalog:0.1.0")
+    }
+  }
+}
+```
+
+Then use it like any catalog:
+
+```kotlin
+commonMain.dependencies {
+  implementation(appkit.bundles.appkit.theme)
+  implementation(appkit.bundles.compose.mp)
+  implementation(appkit.appkit.diagnostics.core)
+}
+```
+
+Useful bundles: `appkit-diagnostics`, `appkit-theme`, `appkit-ui`, `appkit-updater-play-clean`
+(Play builds), `appkit-updater-git` (adds the APK installer for GitHub builds), `appkit-desktop`,
+`compose-mp`, `koin-mp`, `lifecycle-mp`, `navigation-mp`, `room-mp`, `ktor-client`, `coil-mp`,
+`kotlin`, `benchmark`, `test` and `androidTest`.
+
+To check every third-party library for upgrades, the `update-libs` bundle lists them all. Uncomment
+this line in an Android app module and Android Studio highlights each newer version in the catalog;
+comment it out again before a real build:
+
+```kotlin
+dependencies {
+  // debugImplementation(libs.bundles.update.libs)   // or appkit.bundles.update.libs with the shared catalog
+}
+```
+
+## Diagnostics and privacy
+
+Diagnostics are off until the user turns them on. Nothing is sent anywhere by the library: logs stay
+on the device, and a report is only shared when the user opens the GitHub issue themselves.
+
+## Build
+
+JDK 21. From the repo root:
+
+```bash
+./gradlew build --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+```
