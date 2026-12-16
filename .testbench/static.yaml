@@ -1,0 +1,52 @@
+# AppKit static verification journeys (TestBench driver: static_cmd, host surface).
+# Gradle commands use .\gradlew.bat with --no-daemon and in-process Kotlin compile, run quietly.
+# Every flow whose command contains "gradlew" holds gradle.lock, so runs never overlap.
+#
+# Verified against the repo files (not run): modules in settings.gradle.kts, jvm {} targets,
+# desktop kotlin.jvm modules, and the :catalog version-catalog project.
+# Modules with no src/*Test source sets: jvmTest tasks run as NO-SOURCE, so flow 02 checks that the
+# test wiring resolves and runs, not behaviour. No new unit tests are added (global rule).
+
+- id: appkit_01_catalog_and_modules_integrity
+  name: "Static: AppKit modules, version catalog, theme and install-permission invariants"
+  project_id: appkit
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: 'python .testbench/checks/check_catalog.py'
+  component_tags: ["AppKit", "Catalog", "Diagnostics", "Onboarding", "BackupCrypto"]
+  timeout_sec: 60
+
+- id: appkit_02_core_jvm_tests
+  name: "Static: AppKit core JVM test tasks resolve and run (no-source today)"
+  project_id: appkit
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: '.\gradlew.bat :diagnostics-core:jvmTest :backup-crypto:jvmTest :core-utils:jvmTest :lan-discovery:jvmTest :updater-core:jvmTest --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
+  component_tags: ["AppKit", "Diagnostics", "BackupCrypto", "Catalog"]
+  timeout_sec: 900
+
+- id: appkit_03_compile_ui_and_onboarding
+  name: "Static: compile JVM/desktop sources for onboarding, theme, components, nav3, motion"
+  project_id: appkit
+  journey: static
+  driver: static_cmd
+  tier: nightly
+  target_surface: host
+  command: '.\gradlew.bat :onboarding:compileKotlinJvm :theme-reveal:compileKotlinJvm :theme-ui:compileKotlinJvm :ui-components:compileKotlinJvm :ui-nav3:compileKotlinJvm :ui-motion:compileKotlinJvm :desktop-window:compileKotlin :desktop-tray:compileKotlin --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
+  component_tags: ["AppKit", "Onboarding", "Diagnostics"]
+  timeout_sec: 1800
+
+- id: appkit_04_catalog_publish_dryrun
+  name: "Static: generate version catalog TOML from :catalog (publish dry run)"
+  project_id: appkit
+  journey: static
+  driver: static_cmd
+  tier: nightly
+  target_surface: host
+  command: '.\gradlew.bat :catalog:generateCatalogAsToml --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
+  component_tags: ["AppKit", "Catalog"]
+  timeout_sec: 600
