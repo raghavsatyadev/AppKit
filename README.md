@@ -10,12 +10,13 @@ Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module s
 | Module | What it does |
 | --- | --- |
 | `diagnostics-core` | Opt-in, local-only crash and log capture. Redacts personal data, then opens a prefilled GitHub issue (copies the report to the clipboard if the URL is too long). Coroutines only. |
-| `diagnostics-ui` | The diagnostics switch and report screen for Settings, `DiagnosticsDialog`, plus `DiagnosticsButton` for a top bar. |
+| `diagnostics-ui` | The diagnostics switch and report section for Settings (`DiagnosticsSettingsSection`), the same content in a flat dialog (`DiagnosticsDialog`, with no card inside the dialog), and `DiagnosticsButton` for a top bar. |
 | `theme-reveal` | Light and dark modes (`AppThemeMode`), the circular theme reveal from the tapped button, and system bars that follow the theme. No Material dependency. |
 | `theme-ui` | Material 3 Expressive theme: Google Sans Flex typography, brand colour schemes, contrast helpers, and the theme toggle button and switch row. |
 | `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger and ripple effects. No Material dependency. |
 | `ui-components` | Common widgets: tooltips, status pills, segmented list shapes, floating tab bar, scroll bars, drag-to-select, loading/empty/error states, confirm dialog, celebration overlay, haptics, About section, privacy link, onboarding pager and `PreviewHost`. |
 | `ui-nav3` | Navigation 3 helpers: container transforms between a card and its screen, screen transitions where Back and predictive back look the same, and in-screen predictive back. |
+| `onboarding` | First-run flows with choice, setup, walkthrough and ready steps, media and video stages, and compact layouts. System Back goes to the previous step, and the current step and answers survive navigation detours, configuration changes and process death. |
 | `updater-core` | Checks GitHub Releases for a newer build and downloads it. |
 | `updater-ui` | Update prompt and progress UI. |
 | `updater-android-installer` | Installs a downloaded APK, or a local one with `installLocalApk` (silent on Android 12+ where allowed). Android only, and only for builds that ship outside Google Play. |
@@ -46,8 +47,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:<version>")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:<version>")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.2")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.2")
 }
 ```
 
@@ -63,7 +64,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.0")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.2")
     }
   }
 }
@@ -93,6 +94,16 @@ dependencies {
   // debugImplementation(libs.bundles.update.libs)   // or appkit.bundles.update.libs with the shared catalog
 }
 ```
+
+## Releases
+
+The current version is `0.2.2`.
+
+| Version | Changes |
+| --- | --- |
+| `0.2.2` | Flat `DiagnosticsDialog`, without a card nested inside the dialog. |
+| `0.2.1` | Onboarding handles system Back and saves its step and answers. Badges wrap on choice and setup cards. |
+| `0.2.0` | New `onboarding` module, Android Keystore `SecretStore`, `NsdAnnouncer` and local APK install. |
 
 ## Diagnostics and privacy
 
