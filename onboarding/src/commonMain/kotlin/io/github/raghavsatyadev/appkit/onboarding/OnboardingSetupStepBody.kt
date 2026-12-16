@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
 package io.github.raghavsatyadev.appkit.onboarding
 
@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -93,9 +95,10 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
           }
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
+          FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
               text = item.title,
@@ -109,6 +112,8 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.primary,
                 fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
               )
             }
           }
