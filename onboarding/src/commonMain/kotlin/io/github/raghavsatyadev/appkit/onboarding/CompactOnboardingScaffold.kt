@@ -34,9 +34,11 @@ fun CompactOnboardingScaffold(
   modifier: Modifier = Modifier,
   labels: OnboardingFlowLabels = OnboardingFlowLabels(),
   onSkip: (() -> Unit)? = null,
+  handleSystemBack: Boolean = true,
 ) {
   val step = state.currentStep ?: return
   val haptics = rememberAppHaptics()
+  if (handleSystemBack) OnboardingSystemBack(state)
   val ctaLabel = step.primaryActionLabel ?: if (state.isLastStep) labels.done else labels.next
 
   Column(

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -69,6 +70,7 @@ data class OnboardingFlowLabels(
  *   actions on the right.
  * - Phones (`< 720.dp`): hero media stage on top, scrollable content below, and anchored action bar.
  * - Animated segmented progress indicator adapts smoothly whenever branching adds or removes steps.
+ * - System Back steps to the previous page unless [handleSystemBack] is false.
  */
 @Composable
 fun OnboardingFlowScaffold(
@@ -76,6 +78,7 @@ fun OnboardingFlowScaffold(
   modifier: Modifier = Modifier,
   labels: OnboardingFlowLabels = OnboardingFlowLabels(),
   onSkip: (() -> Unit)? = null,
+  handleSystemBack: Boolean = true,
   topBarTrailing: (@Composable () -> Unit)? = null,
 ) {
   val step = state.currentStep ?: return
@@ -121,6 +124,8 @@ fun OnboardingFlowScaffold(
       contentAlignment = Alignment.TopCenter,
     ) {
       val isWide = maxWidth >= 720.dp
+      // Subcomposed, so it registers after the host's own Back handlers and answers first.
+      if (handleSystemBack) OnboardingSystemBack(state)
       AnimatedContent(
         targetState = step,
         transitionSpec = {
@@ -192,7 +197,9 @@ private fun OnboardingTopBar(
       horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
       if (onSkip != null) {
-        TextButton(onClick = onSkip, shapes = ButtonDefaults.shapes()) { Text(labels.skip) }
+        TextButton(onClick = onSkip, shapes = ButtonDefaults.shapes()) {
+          Text(labels.skip, maxLines = 1, softWrap = false)
+        }
       }
       trailing?.invoke()
     }
@@ -277,13 +284,18 @@ private fun OnboardingBottomBar(
       onClick = onAdvance,
       enabled = state.canAdvance,
       shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().height(52.dp),
+      modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(min = 52.dp),
     ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Text(text = ctaLabel, style = MaterialTheme.typography.titleSmall)
+        Text(
+          text = ctaLabel,
+          style = MaterialTheme.typography.titleSmall,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.weight(1f, fill = false),
+        )
         if (!state.isLastStep) {
           Icon(
             imageVector = OnboardingIcons.ArrowForward,

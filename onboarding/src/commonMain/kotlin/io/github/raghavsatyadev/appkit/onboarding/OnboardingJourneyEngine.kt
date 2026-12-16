@@ -6,8 +6,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 
 /**
@@ -175,6 +175,11 @@ class OnboardingFlowState(
       answers = answers,
     )
 
+  /** Returns to a saved position, preferring [stepId] in case the path changed meanwhile. */
+  internal fun restoreStep(index: Int, stepId: String) {
+    rawStepIndex = steps.indexOfFirst { it.id == stepId }.takeIf { it >= 0 } ?: index
+  }
+
   private fun clampIndex() {
     if (steps.isNotEmpty() && rawStepIndex > steps.lastIndex) {
       rawStepIndex = steps.lastIndex
@@ -182,7 +187,12 @@ class OnboardingFlowState(
   }
 }
 
-/** Remembers an [OnboardingFlowState] driven by [graph]. */
+/**
+ * Remembers an [OnboardingFlowState] driven by [graph]. The active step and answers are saveable:
+ * they survive configuration changes, and navigation detours when the host keeps saveable state for
+ * covered screens (Nav3's `rememberSaveableStateHolderNavEntryDecorator`). Saved answers win over
+ * [initialAnswers].
+ */
 @Composable
 fun rememberOnboardingFlowState(
   graph: OnboardingJourneyGraph,
@@ -191,13 +201,14 @@ fun rememberOnboardingFlowState(
 ): OnboardingFlowState {
   val latestGraph by rememberUpdatedState(graph)
   val latestOnComplete by rememberUpdatedState(onComplete)
-  return remember {
+  val create = { answers: OnboardingAnswers ->
     OnboardingFlowState(
-      graph = OnboardingJourneyGraph { answers -> latestGraph.resolveSteps(answers) },
-      initialAnswers = initialAnswers,
+      graph = OnboardingJourneyGraph { current -> latestGraph.resolveSteps(current) },
+      initialAnswers = answers,
       onComplete = { finalAnswers -> latestOnComplete(finalAnswers) },
     )
   }
+  return rememberSaveable(saver = onboardingFlowStateSaver(create)) { create(initialAnswers) }
 }
 
 /** Convenience overload accepting a lambda [resolveSteps] directly. */
