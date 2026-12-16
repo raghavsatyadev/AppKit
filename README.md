@@ -10,7 +10,7 @@ Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module s
 | Module | What it does |
 | --- | --- |
 | `diagnostics-core` | Opt-in, local-only crash and log capture. Redacts personal data, then opens a prefilled GitHub issue (copies the report to the clipboard if the URL is too long). Coroutines only. |
-| `diagnostics-ui` | The diagnostics switch and report screen for Settings, plus `DiagnosticsButton` for a top bar. |
+| `diagnostics-ui` | The diagnostics switch and report screen for Settings, `DiagnosticsDialog`, plus `DiagnosticsButton` for a top bar. |
 | `theme-reveal` | Light and dark modes (`AppThemeMode`), the circular theme reveal from the tapped button, and system bars that follow the theme. No Material dependency. |
 | `theme-ui` | Material 3 Expressive theme: Google Sans Flex typography, brand colour schemes, contrast helpers, and the theme toggle button and switch row. |
 | `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger and ripple effects. No Material dependency. |

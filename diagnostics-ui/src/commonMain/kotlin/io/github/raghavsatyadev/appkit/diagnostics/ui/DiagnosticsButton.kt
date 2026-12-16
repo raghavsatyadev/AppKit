@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.appkit.diagnostics.ui
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -12,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
@@ -36,8 +34,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A top-bar icon button that opens the opt-in diagnostics switch and the bug report entry point
- * ([DiagnosticsSettingsSection]) in a dialog. The tooltip and the button's spoken name are
- * [label]; pass translated strings from the app.
+ * ([DiagnosticsDialog]). The tooltip and the button's spoken name are [label]; pass translated
+ * strings from the app.
  */
 @Composable
 fun DiagnosticsButton(
@@ -58,11 +56,7 @@ fun DiagnosticsButton(
     }
   }
   if (open) {
-    AlertDialog(
-      onDismissRequest = { open = false },
-      confirmButton = { TextButton(onClick = { open = false }) { Text(closeLabel) } },
-      text = { DiagnosticsSettingsSection() },
-    )
+    DiagnosticsDialog(onDismissRequest = { open = false }, closeLabel = closeLabel)
   }
 }
 
