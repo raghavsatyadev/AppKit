@@ -34,7 +34,7 @@ fun DiagnosticsSettingsSection(modifier: Modifier = Modifier) {
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text(
-        text = "Diagnostics & Feedback",
+        text = "Diagnostics & Logs",
         style = MaterialTheme.typography.titleMedium,
       )
 

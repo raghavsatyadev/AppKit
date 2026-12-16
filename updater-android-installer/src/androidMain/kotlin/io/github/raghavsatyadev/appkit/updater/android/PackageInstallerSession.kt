@@ -1,11 +1,13 @@
 package io.github.raghavsatyadev.appkit.updater.android
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import java.io.File
@@ -17,16 +19,32 @@ import kotlinx.coroutines.withContext
 /** Installs an APK through a [PackageInstaller] session (no FileProvider, no ACTION_VIEW). */
 internal object PackageInstallerSession {
   /**
-   * `null` once [apk] is installed; otherwise Android's reason. The "Install?" confirmation is
-   * started by [startConfirm], usually from the activity in front.
+   * `null` once [apk] is installed; otherwise Android's reason. With [silent], Android 12+ skips
+   * the "Install?" confirmation when it allows; when one is needed it is started by [startConfirm],
+   * usually from the activity in front, which returns `false` when nothing could open it (the
+   * install then fails instead of waiting).
    */
-  suspend fun install(context: Context, apk: File, startConfirm: (Intent) -> Unit): String? {
+  suspend fun install(
+    context: Context,
+    apk: File,
+    silent: Boolean = true,
+    startConfirm: (Intent) -> Boolean,
+  ): String? {
     val installer = context.packageManager.packageInstaller
     val params =
       PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
         setAppPackageName(context.packageName)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (silent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
           setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
+        // Keeps this app the update owner (Android 14+); needs the permission, and only takes
+        // effect on a first install, so a self-update leaves ownership as it was.
+        if (
+          Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            context.checkSelfPermission(Manifest.permission.ENFORCE_UPDATE_OWNERSHIP) ==
+              PackageManager.PERMISSION_GRANTED
+        ) {
+          setRequestUpdateOwnership(true)
         }
       }
     val id = installer.createSession(params)
@@ -53,7 +71,10 @@ internal object PackageInstallerSession {
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
               @Suppress("DEPRECATION")
               val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-              confirm?.let(startConfirm)
+              if (confirm != null && runCatching { startConfirm(confirm) }.getOrDefault(false)) return
+              runCatching { context.unregisterReceiver(this) }
+              runCatching { installer.abandonSession(id) }
+              if (cont.isActive) cont.resume("Android needs the user to confirm the install")
               return
             }
             runCatching { context.unregisterReceiver(this) }
@@ -65,26 +86,28 @@ internal object PackageInstallerSession {
             if (cont.isActive) cont.resume(why)
           }
         }
-      ContextCompat.registerReceiver(
-        context,
-        receiver,
-        IntentFilter(action),
-        ContextCompat.RECEIVER_NOT_EXPORTED,
-      )
-      cont.invokeOnCancellation {
-        runCatching { context.unregisterReceiver(receiver) }
-        runCatching { installer.abandonSession(id) }
-      }
-      // Mutable so PackageInstaller can add its status extras; explicit so only this app gets it.
-      val flags =
-        PendingIntent.FLAG_UPDATE_CURRENT or
-          (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
-      val reply =
-        PendingIntent.getBroadcast(context, id, Intent(action).setPackage(context.packageName), flags)
+      var registered = false
       try {
+        ContextCompat.registerReceiver(
+          context,
+          receiver,
+          IntentFilter(action),
+          ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        registered = true
+        cont.invokeOnCancellation {
+          runCatching { context.unregisterReceiver(receiver) }
+          runCatching { installer.abandonSession(id) }
+        }
+        // Mutable so PackageInstaller can add its status extras; explicit so only this app gets it.
+        val flags =
+          PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+        val reply =
+          PendingIntent.getBroadcast(context, id, Intent(action).setPackage(context.packageName), flags)
         installer.openSession(id).use { it.commit(reply.intentSender) }
       } catch (t: Throwable) {
-        runCatching { context.unregisterReceiver(receiver) }
+        if (registered) runCatching { context.unregisterReceiver(receiver) }
         runCatching { installer.abandonSession(id) }
         throw t
       }

@@ -8,8 +8,8 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * Small secrets (API keys, device keys) kept by the system for this user only: DPAPI on Windows,
- * the Keychain on macOS and iOS ([SecretStores] / `IosKeychainSecretStore`). Names are
- * `[a-z0-9-]+`.
+ * the Keychain on macOS and iOS, the Android Keystore on Android ([SecretStores] /
+ * `IosKeychainSecretStore`). Names are `[a-z0-9-]+`.
  */
 interface SecretStore {
   /** `false` where secrets can't be kept safely; features that need them are then unavailable. */

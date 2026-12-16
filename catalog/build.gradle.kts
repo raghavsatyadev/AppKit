@@ -2,7 +2,7 @@
 // set of versions:
 //
 //   dependencyResolutionManagement {
-//     versionCatalogs { create("appkit") { from("com.github.raghavsatyadev.AppKit:catalog:0.1.0") } }
+//     versionCatalogs { create("appkit") { from("com.github.raghavsatyadev.AppKit:catalog:0.2.0") } }
 //   }
 //
 // To check every third-party library for upgrades in Android Studio, add this to an Android app

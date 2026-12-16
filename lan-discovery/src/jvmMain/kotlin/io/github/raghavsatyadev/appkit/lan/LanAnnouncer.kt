@@ -11,9 +11,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Where a server listens: the LAN address to announce on, and its port. */
-data class LanEndpoint(val host: String, val port: Int)
-
 /**
  * Announces a server on the LAN over mDNS as [serviceType] (`_myapp._tcp`), following [endpoint]:
  * a new address or port replaces the announcement, `null` withdraws it. Put a stable id in [txt]
@@ -27,17 +24,21 @@ class LanAnnouncer(
   private val instanceName: String,
   private val endpoint: StateFlow<LanEndpoint?>,
   private val txt: Map<String, String> = emptyMap(),
-) : AutoCloseable {
+) : LanAnnouncing {
   private val type = normalizeServiceType(serviceType)
   private val log = Logger.getLogger("appkit.lan")
   private var dns: JmDNS? = null
   private var dnsSd: Process? = null
 
-  fun start(scope: CoroutineScope): Job =
+  override fun start(scope: CoroutineScope): Job =
     scope.launch {
-      endpoint.collect { current ->
+      try {
+        endpoint.collect { current ->
+          withdraw()
+          if (current != null) announce(current)
+        }
+      } finally {
         withdraw()
-        if (current != null) announce(current)
       }
     }
 

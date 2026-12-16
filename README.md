@@ -18,12 +18,12 @@ Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module s
 | `ui-nav3` | Navigation 3 helpers: container transforms between a card and its screen, screen transitions where Back and predictive back look the same, and in-screen predictive back. |
 | `updater-core` | Checks GitHub Releases for a newer build and downloads it. |
 | `updater-ui` | Update prompt and progress UI. |
-| `updater-android-installer` | Installs a downloaded APK. Android only, and only for builds that ship outside Google Play. |
+| `updater-android-installer` | Installs a downloaded APK, or a local one with `installLocalApk` (silent on Android 12+ where allowed). Android only, and only for builds that ship outside Google Play. |
 | `settings-transfer` | Exports and imports app settings as a file. |
 | `desktop-window` | Desktop window state: size, position and restore. JVM only. |
 | `desktop-tray` | Desktop system tray icon and menu. JVM only. |
-| `lan-discovery` | Finds devices running the same app on the local network. |
-| `backup-crypto` | Encryption helpers for backups. |
+| `lan-discovery` | Finds devices running the same app on the local network, and announces this one (`LanAnnouncer` on desktop, `NsdAnnouncer` on Android). |
+| `backup-crypto` | Encryption helpers for backups, and `SecretStore`s backed by DPAPI, the Keychain and the Android Keystore. |
 | `core-utils` | Helpers with no UI: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, JSON decode helpers, validators and the fuzzy settings search engine. |
 | `sample-mode` | Demo data mode for screenshots and store listings: the `SampleMode` switch, a banner and a Settings entry, plus an Android intent-extra toggle for test runs. |
 | `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers: shell and permission grants, start-and-wait, find/click text, dismiss dialogs and settle. Add it to a `com.android.test` module. |
@@ -63,7 +63,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.1.0")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.0")
     }
   }
 }
