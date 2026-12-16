@@ -53,6 +53,8 @@ import androidx.graphics.shapes.RoundedPolygon
 import io.github.raghavsatyadev.appkit.motion.AppMotion
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.motion.rememberDelayedVisibility
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * A wait. Shows the expressive [LoadingIndicator] only after [AppMotion.LOADING_DELAY_MILLIS]
@@ -198,6 +200,8 @@ fun ConfirmDialog(
   cancelLabel: String = "Cancel",
 ) {
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     icon = icon?.let { { Icon(it, contentDescription = null) } },
     title = { Text(title) },

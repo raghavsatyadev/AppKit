@@ -36,6 +36,8 @@ import io.github.raghavsatyadev.appkit.diagnostics.BugReportDraft
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.GitHubIssuePayload
 import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun BugReportDialog(
@@ -67,6 +69,8 @@ fun BugReportDialog(
     }
 
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text("Report Bug or Feedback") },
     text = {

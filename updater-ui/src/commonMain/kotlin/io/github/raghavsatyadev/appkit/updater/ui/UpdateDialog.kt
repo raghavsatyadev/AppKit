@@ -23,6 +23,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.raghavsatyadev.appkit.updater.AppUpdateState
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 /** Shows [updates]' state as a dialog; nothing for [AppUpdateState.Idle] or a disabled updater. */
 @Composable
@@ -58,8 +60,9 @@ fun UpdateDialog(
 ) {
   if (state is AppUpdateState.Idle) return
   AlertDialog(
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
-    modifier = modifier,
+    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
     title = { Text(title(state, strings)) },
     text = { Body(state, strings, showReleaseNotes) },
     confirmButton = {
