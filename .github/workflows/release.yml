@@ -1,6 +1,6 @@
 name: Release
 
-# On a version tag (e.g. 0.2.3 or v0.2.3): publishes a GitHub Release with auto-generated notes.
+# On a version tag (e.g. 0.2.4 or v0.2.4): publishes a GitHub Release with commit-based notes.
 # JitPack builds Maven artifacts directly from the pushed git tag.
 on:
   push:
@@ -15,11 +15,39 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out git history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Build release notes
+        run: |
+          set -euo pipefail
+          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            if [ -n "$prev" ]; then
+              commits=$(git log "${prev}..HEAD" --no-merges --pretty=format:"- %s")
+            else
+              commits=$(git log --no-merges -n 20 --pretty=format:"- %s")
+            fi
+            if [ -n "$commits" ]; then
+              echo "## What's Changed"
+              echo ""
+              echo "$commits"
+              echo ""
+            fi
+            if [ -n "$prev" ]; then
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_REF_NAME}"
+            else
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}"
+            fi
+          } > release-notes.md
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --generate-notes \
+            --notes-file release-notes.md \
             --title "AppKit $GITHUB_REF_NAME" \
             -R "$GITHUB_REPOSITORY"

@@ -47,8 +47,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.3")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.3")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.4")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.4")
 }
 ```
 
@@ -64,7 +64,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.3")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.4")
     }
   }
 }
@@ -97,10 +97,11 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.3`.
+The current version is `0.2.4`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.4` | Formatted Markdown and clickable links in `UpdateDialog` release notes, plus commit-based GitHub Release changelogs. |
 | `0.2.3` | Tighter `AlertDialog` horizontal margins (`usePlatformDefaultWidth = false`), updated brand assets, and automated GitHub Releases. |
 | `0.2.2` | Flat `DiagnosticsDialog`, without a card nested inside the dialog. |
 | `0.2.1` | Onboarding handles system Back and saves its step and answers. Badges wrap on choice and setup cards. |

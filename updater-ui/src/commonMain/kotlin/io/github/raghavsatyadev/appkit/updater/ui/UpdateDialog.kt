@@ -106,13 +106,16 @@ private fun Body(state: AppUpdateState, strings: UpdateStrings, showReleaseNotes
     is AppUpdateState.UpToDate -> Text(strings.upToDateBody(state.version))
     is AppUpdateState.Available ->
       if (showReleaseNotes && state.notes.isNotBlank()) {
-        Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-          Text(
-            strings.releaseNotesLabel,
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(bottom = 8.dp),
-          )
-          Text(state.notes.trim(), style = MaterialTheme.typography.bodyMedium)
+        val formattedNotes = formatReleaseNotes(state.notes, MaterialTheme.colorScheme.primary)
+        if (formattedNotes.isNotEmpty()) {
+          Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+            Text(
+              strings.releaseNotesLabel,
+              style = MaterialTheme.typography.titleSmall,
+              modifier = Modifier.padding(bottom = 8.dp),
+            )
+            Text(formattedNotes, style = MaterialTheme.typography.bodyMedium)
+          }
         }
       }
     is AppUpdateState.Downloading -> {
@@ -133,7 +136,11 @@ private fun Body(state: AppUpdateState, strings: UpdateStrings, showReleaseNotes
 private fun UpdateDialogAvailablePreview() {
   MaterialTheme(colorScheme = lightColorScheme()) {
     UpdateDialog(
-      state = AppUpdateState.Available("2.4.0", "- Faster start\n- Fixed sync on Wi-Fi changes"),
+      state =
+        AppUpdateState.Available(
+          "2.4.0",
+          "## What's Changed\n- **Faster start** and smoother transitions\n- Fixed sync on Wi-Fi changes\n\n**Full Changelog**: https://github.com/raghavsatyadev/CashbackPicker/compare/v2.3.0...v2.4.0",
+        ),
       onInstall = {},
       onRetry = {},
       onDismiss = {},
