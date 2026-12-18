@@ -27,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,6 +53,7 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
   val colors = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
   val isDone = item.status is OnboardingSetupStatus.Completed
+  val narrow = isNarrowWindow()
 
   Surface(
     modifier =
@@ -76,7 +79,7 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        if (item.icon != null) {
+        if (item.icon != null && !narrow) {
           Box(
             modifier =
               Modifier.size(38.dp)
@@ -122,8 +125,13 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
           )
+          if (narrow) {
+            OnboardingSetupStatusPill(status = item.status)
+          }
         }
-        OnboardingSetupStatusPill(status = item.status)
+        if (!narrow) {
+          OnboardingSetupStatusPill(status = item.status)
+        }
       }
 
       val attentionMessage = (item.status as? OnboardingSetupStatus.NeedsAttention)?.message
@@ -163,6 +171,13 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
       }
     }
   }
+}
+
+/** True on a watch, where an icon and a status pill beside the text leave it no width. */
+@Composable
+private fun isNarrowWindow(): Boolean {
+  val widthPx = LocalWindowInfo.current.containerSize.width
+  return widthPx > 0 && with(LocalDensity.current) { widthPx.toDp() } < 280.dp
 }
 
 @Composable

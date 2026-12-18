@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -123,37 +122,42 @@ fun OnboardingVideoStoryboardFallback(
       0.45f
     }
 
-  Box(modifier = modifier.fillMaxSize()) {
-    if (fallbackGraphic != null) {
-      fallbackGraphic(Modifier.fillMaxSize().padding(20.dp))
-    } else {
-      MediaPlaybackGraphic(Modifier.fillMaxSize().padding(24.dp))
-    }
+  Column(modifier = modifier.fillMaxSize()) {
+    // The graphic gets only the space above the caption, so the two never overlap.
+    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+      val graphicModifier =
+        Modifier.fillMaxSize().padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 4.dp)
+      if (fallbackGraphic != null) {
+        fallbackGraphic(graphicModifier)
+      } else {
+        MediaPlaybackGraphic(graphicModifier)
+      }
 
-    // Top-right duration badge
-    if (!source.durationLabel.isNullOrBlank()) {
-      Surface(
-        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-        shape = RoundedCornerShape(999.dp),
-        color = colors.surface.copy(alpha = 0.85f),
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
+      // Top-right duration badge
+      if (!source.durationLabel.isNullOrBlank()) {
+        Surface(
+          modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+          shape = RoundedCornerShape(999.dp),
+          color = colors.surface.copy(alpha = 0.85f),
         ) {
-          Icon(
-            imageVector = OnboardingIcons.Play,
-            contentDescription = null,
-            tint = colors.primary,
-            modifier = Modifier.size(14.dp),
-          )
-          Text(
-            text = source.durationLabel,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = colors.onSurface,
-          )
+          Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            Icon(
+              imageVector = OnboardingIcons.Play,
+              contentDescription = null,
+              tint = colors.primary,
+              modifier = Modifier.size(14.dp),
+            )
+            Text(
+              text = source.durationLabel,
+              style = MaterialTheme.typography.labelSmall,
+              fontWeight = FontWeight.SemiBold,
+              color = colors.onSurface,
+            )
+          }
         }
       }
     }
@@ -161,12 +165,8 @@ fun OnboardingVideoStoryboardFallback(
     // Bottom title + animated preview timeline
     Column(
       modifier =
-        Modifier.align(Alignment.BottomCenter)
-          .fillMaxWidth()
-          .background(
-            Brush.verticalGradient(listOf(Color.Transparent, colors.surface.copy(alpha = 0.88f)))
-          )
-          .padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth()
+          .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 12.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       if (source.title.isNotBlank()) {
