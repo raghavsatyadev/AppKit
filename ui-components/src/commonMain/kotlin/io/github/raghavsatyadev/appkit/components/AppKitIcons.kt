@@ -13,6 +13,18 @@ import androidx.compose.ui.unit.dp
  * resources. 24dp, rounded 2dp strokes, matching Material Symbols Rounded at weight 400.
  */
 object AppKitIcons {
+  /** Three dots in a column: more actions. */
+  val MoreVert: ImageVector by lazy {
+    stroked("MoreVert", width = 3.5f) {
+      moveTo(12f, 5.5f)
+      verticalLineTo(5.6f)
+      moveTo(12f, 12f)
+      verticalLineTo(12.1f)
+      moveTo(12f, 18.5f)
+      verticalLineTo(18.6f)
+    }
+  }
+
   /** An arrow leaving a box: opens a page outside the app. */
   val OpenInNew: ImageVector by lazy {
     stroked("OpenInNew") {
@@ -81,6 +93,7 @@ object AppKitIcons {
 
   private fun stroked(
     name: String,
+    width: Float = 2f,
     block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit,
   ): ImageVector =
     ImageVector.Builder(
@@ -93,7 +106,7 @@ object AppKitIcons {
       .path(
         fill = null,
         stroke = SolidColor(Color.Black),
-        strokeLineWidth = 2f,
+        strokeLineWidth = width,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round,
         pathBuilder = block,
