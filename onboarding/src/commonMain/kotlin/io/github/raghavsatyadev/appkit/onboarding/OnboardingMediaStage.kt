@@ -75,28 +75,13 @@ fun OnboardingMediaStage(
           media.content(Modifier.fillMaxSize().padding(if (compact) 10.dp else 16.dp))
         }
         is OnboardingMedia.Video -> {
-          Box(Modifier.fillMaxSize()) {
-            OnboardingVideoCard(
-              source = media.source,
-              modifier = Modifier.fillMaxSize(),
-              fallbackGraphic = media.fallbackGraphic,
-            )
-            val caption = media.caption
-            if (!caption.isNullOrBlank() && !compact) {
-              Surface(
-                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = colors.surface.copy(alpha = 0.86f),
-              ) {
-                Text(
-                  text = caption,
-                  style = MaterialTheme.typography.labelMedium,
-                  color = colors.onSurface,
-                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                )
-              }
-            }
-          }
+          // The caption takes the storyboard's subtitle line; drawn on top it covered that text.
+          val caption = media.caption?.takeIf { it.isNotBlank() && !compact }
+          OnboardingVideoCard(
+            source = if (caption == null) media.source else media.source.copy(subtitle = caption),
+            modifier = Modifier.fillMaxSize(),
+            fallbackGraphic = media.fallbackGraphic,
+          )
         }
       }
     }
