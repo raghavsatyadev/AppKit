@@ -47,8 +47,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.7")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.7")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.8")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.8")
 }
 ```
 
@@ -64,7 +64,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.7")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.8")
     }
   }
 }
@@ -97,10 +97,11 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.7`.
+The current version is `0.2.8`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.8` | Onboarding: setup cards stack the status under the text at large font sizes, so words no longer break. |
 | `0.2.7` | Onboarding: the storyboard graphic sits above the video caption instead of behind it, and setup cards stay readable on a watch. |
 | `0.2.6` | Onboarding: a video caption no longer covers the storyboard subtitle. |
 | `0.2.5` | `OverflowMenu`: the shared three-dot menu that ends a top bar. |

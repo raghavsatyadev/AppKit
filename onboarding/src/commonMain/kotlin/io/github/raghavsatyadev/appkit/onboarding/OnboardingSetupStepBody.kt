@@ -173,11 +173,12 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
   }
 }
 
-/** True on a watch, where an icon and a status pill beside the text leave it no width. */
+/** True on a watch or at a large font size, where an icon and a pill beside the text leave it no width. */
 @Composable
 private fun isNarrowWindow(): Boolean {
   val widthPx = LocalWindowInfo.current.containerSize.width
-  return widthPx > 0 && with(LocalDensity.current) { widthPx.toDp() } < 280.dp
+  val density = LocalDensity.current
+  return widthPx > 0 && with(density) { widthPx.toDp() } / density.fontScale < 280.dp
 }
 
 @Composable
