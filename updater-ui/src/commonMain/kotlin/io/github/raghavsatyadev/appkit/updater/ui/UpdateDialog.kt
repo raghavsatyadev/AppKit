@@ -62,7 +62,7 @@ fun UpdateDialog(
   AlertDialog(
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
-    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+    modifier = modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     title = { Text(title(state, strings)) },
     text = { Body(state, strings, showReleaseNotes) },
     confirmButton = {

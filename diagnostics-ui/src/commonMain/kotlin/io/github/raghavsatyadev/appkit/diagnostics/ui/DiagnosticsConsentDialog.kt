@@ -23,7 +23,7 @@ fun DiagnosticsConsentDialog(
   onDecline: () -> Unit,
 ) {
   AlertDialog(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDecline,
     title = { Text("Enable local crash & bug logs?") },

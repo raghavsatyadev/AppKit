@@ -47,8 +47,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.9")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.9")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.10")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.10")
 }
 ```
 
@@ -64,7 +64,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.9")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.10")
     }
   }
 }
@@ -97,10 +97,11 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.9`.
+The current version is `0.2.10`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.10` | Dialogs and message cards keep their 520 dp width on wide windows instead of stretching from edge to edge. |
 | `0.2.9` | Onboarding: new text input, permission, live task and custom steps, feature lists in walkthroughs, and a centred layout for steps without a graphic. Passwords typed into a step are never saved with the answers. |
 | `0.2.8` | Onboarding: setup cards stack the status under the text at large font sizes, so words no longer break. |
 | `0.2.7` | Onboarding: the storyboard graphic sits above the video caption instead of behind it, and setup cards stay readable on a watch. |
