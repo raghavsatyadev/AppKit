@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,6 +43,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
@@ -132,61 +137,150 @@ fun ExpressiveThemeSwitch(
 }
 
 /**
- * The Settings page's theme row: a title, a "Light" or "Dark" subtitle, and an
- * [ExpressiveThemeSwitch] at the end. Tapping anywhere on the row or the switch toggles the theme,
- * with the circular reveal starting from the switch thumb.
+ * The Settings page's theme control: a self-contained tonal card with the [title] and a full-width
+ * Light / Dark segmented pill so it never stacks a mismatched switch width against standard M3
+ * `Switch` rows. Tapping a segment ticks a haptic and plays the circular theme reveal from the
+ * tapped segment.
  */
 @Composable
 fun ExpressiveThemeSwitchRow(
   mode: AppThemeMode,
   onModeChange: (AppThemeMode) -> Unit,
   modifier: Modifier = Modifier,
-  title: String = "Dark theme",
+  title: String = "Theme",
   lightLabel: String = "Light",
   darkLabel: String = "Dark",
   enabled: Boolean = true,
   leading: (@Composable () -> Unit)? = null,
 ) {
-  val trigger = rememberThemeRevealTrigger()
+  val scheme = MaterialTheme.colorScheme
+  val motion = MaterialTheme.motionScheme
   val haptics = LocalHapticFeedback.current
-  val source = remember { MutableInteractionSource() }
+  val lightTrigger = rememberThemeRevealTrigger()
+  val darkTrigger = rememberThemeRevealTrigger()
+
+  Surface(
+    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    shape = RoundedCornerShape(20.dp),
+    color = scheme.surfaceContainerLow,
+    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        leading?.invoke()
+        Text(
+          text = title,
+          style = MaterialTheme.typography.titleMedium,
+          color = scheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .selectableGroup()
+            .clip(CircleShape)
+            .background(scheme.surfaceContainerHighest, CircleShape)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        ThemeSegmentPill(
+          target = AppThemeMode.LIGHT,
+          label = lightLabel,
+          selected = !mode.isDark,
+          enabled = enabled,
+          trigger = lightTrigger,
+          motion = motion,
+          modifier = Modifier.weight(1f),
+          onSelect = {
+            if (mode.isDark) {
+              haptics.performHapticFeedback(HapticFeedbackType.ToggleOff)
+              lightTrigger.run(AppThemeMode.LIGHT) { onModeChange(AppThemeMode.LIGHT) }
+            }
+          },
+        )
+        ThemeSegmentPill(
+          target = AppThemeMode.DARK,
+          label = darkLabel,
+          selected = mode.isDark,
+          enabled = enabled,
+          trigger = darkTrigger,
+          motion = motion,
+          modifier = Modifier.weight(1f),
+          onSelect = {
+            if (!mode.isDark) {
+              haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
+              darkTrigger.run(AppThemeMode.DARK) { onModeChange(AppThemeMode.DARK) }
+            }
+          },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun ThemeSegmentPill(
+  target: AppThemeMode,
+  label: String,
+  selected: Boolean,
+  enabled: Boolean,
+  trigger: ThemeRevealTrigger,
+  motion: androidx.compose.material3.MotionScheme,
+  onSelect: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val scheme = MaterialTheme.colorScheme
+  val container by
+    animateColorAsState(
+      if (selected) scheme.primaryContainer else Color.Transparent,
+      motion.defaultEffectsSpec(),
+    )
+  val content by
+    animateColorAsState(
+      if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+      motion.defaultEffectsSpec(),
+    )
+  val alpha = if (enabled) 1f else 0.38f
   Row(
     modifier =
       modifier
-        .fillMaxWidth()
-        .toggleable(
-          value = mode.isDark,
+        .then(trigger.modifier)
+        .clip(CircleShape)
+        .background(container, CircleShape)
+        .selectable(
+          selected = selected,
           enabled = enabled,
-          role = Role.Switch,
-          interactionSource = source,
-          indication = androidx.compose.foundation.LocalIndication.current,
-          onValueChange = {
-            haptics.performHapticFeedback(
-              if (mode.isDark) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn
-            )
-            val target = mode.toggled()
-            trigger.run(target) { onModeChange(target) }
-          },
+          role = Role.RadioButton,
+          onClick = onSelect,
         )
-        .padding(horizontal = 16.dp, vertical = 12.dp),
+        .padding(horizontal = 12.dp, vertical = 10.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
   ) {
-    leading?.invoke()
-    Column(Modifier.weight(1f)) {
-      Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-      Text(
-        if (mode.isDark) darkLabel else lightLabel,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    ExpressiveThemeSwitch(
-      mode = mode,
-      onModeChange = null,
-      enabled = enabled,
-      trigger = trigger,
-      interactionSource = source,
+    ThemeGlyph(
+      mode = target,
+      label = null,
+      motion = motion,
+      modifier = Modifier.size(18.dp),
+      tint = content.copy(alpha = alpha),
+    )
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelLarge,
+      fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+      color = content.copy(alpha = alpha),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
     )
   }
 }
