@@ -25,8 +25,8 @@ import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 
 /**
- * Compact onboarding scaffold tuned for Wear OS and very narrow viewports (`< 300.dp`).
- * Uses a single scrollable column, compact hero media, and full-width pill action buttons.
+ * Compact onboarding scaffold tuned for Wear OS and very narrow viewports (`< 300.dp`). Uses a
+ * single scrollable column, compact hero media, and full-width pill action buttons.
  */
 @Composable
 fun CompactOnboardingScaffold(
@@ -39,7 +39,11 @@ fun CompactOnboardingScaffold(
   val step = state.currentStep ?: return
   val haptics = rememberAppHaptics()
   if (handleSystemBack) OnboardingSystemBack(state)
-  val ctaLabel = step.primaryActionLabel ?: if (state.isLastStep) labels.done else labels.next
+  val permission = state.pendingPermission
+  val ctaLabel =
+    permission?.actionLabel
+      ?: step.primaryActionLabel
+      ?: if (state.isLastStep) labels.done else labels.next
 
   Column(
     modifier =
@@ -68,22 +72,24 @@ fun CompactOnboardingScaffold(
 
     OnboardingStepHeader(step = step, compact = true)
 
-    OnboardingStepBody(
-      step = step,
-      answers = state.answers,
-      onSelectOption = state::selectOption,
-    )
+    OnboardingStepBody(step = step, state = state)
 
     Button(
       onClick = {
-        if (state.isLastStep) haptics.confirm() else haptics.tick()
-        state.advance()
+        if (state.isLastStep && permission == null) haptics.confirm() else haptics.tick()
+        if (permission != null) permission.onRequest() else state.advance()
       },
-      enabled = state.canAdvance,
+      enabled = permission != null || state.canAdvance,
       shapes = ButtonDefaults.shapes(),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Text(ctaLabel)
+    }
+
+    if (permission != null && !permission.required) {
+      TextButton(onClick = { state.advance() }, shapes = ButtonDefaults.shapes()) {
+        Text(permission.notNowLabel)
+      }
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -113,7 +119,12 @@ fun CompactOnboardingScaffold(
   }
 }
 
-@Preview(name = "Compact onboarding Wear dark", showBackground = true, widthDp = 240, heightDp = 320)
+@Preview(
+  name = "Compact onboarding Wear dark",
+  showBackground = true,
+  widthDp = 240,
+  heightDp = 320,
+)
 @Composable
 private fun CompactOnboardingWearDarkPreview() {
   PreviewHost(darkTheme = true) {

@@ -49,7 +49,7 @@ fun OnboardingSetupStepBody(
 }
 
 @Composable
-private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
+internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
   val colors = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
   val isDone = item.status is OnboardingSetupStatus.Completed
@@ -173,7 +173,10 @@ private fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
   }
 }
 
-/** True on a watch or at a large font size, where an icon and a pill beside the text leave it no width. */
+/**
+ * True on a watch or at a large font size, where an icon and a pill beside the text leave it no
+ * width.
+ */
 @Composable
 private fun isNarrowWindow(): Boolean {
   val widthPx = LocalWindowInfo.current.containerSize.width

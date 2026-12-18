@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 /**
- * Self-contained 24dp rounded-stroke icons used by `:onboarding` so the module requires no
- * external icon packs or drawable resources.
+ * Self-contained 24dp rounded-stroke icons used by `:onboarding` so the module requires no external
+ * icon packs or drawable resources.
  */
 object OnboardingIcons {
   val Check: ImageVector by lazy {

@@ -6,7 +6,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -29,21 +30,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 
-/** Renders the interactive body for any [OnboardingStep]. */
+/** Renders the interactive body of [step], reading and writing the answers of [state]. */
+@Composable
+fun OnboardingStepBody(
+  step: OnboardingStep,
+  state: OnboardingFlowState,
+  modifier: Modifier = Modifier,
+) {
+  OnboardingStepBody(
+    step = step,
+    answers = state.answers,
+    onSelectOption = state::selectOption,
+    modifier = modifier,
+    onUpdateAnswers = state::updateAnswers,
+  )
+}
+
+/**
+ * Renders the interactive body for any [OnboardingStep]. Text and custom steps need
+ * [onUpdateAnswers]; without it their input is dropped.
+ */
 @Composable
 fun OnboardingStepBody(
   step: OnboardingStep,
   answers: OnboardingAnswers,
   onSelectOption: (stepId: String, optionId: String, multiSelect: Boolean) -> Unit,
   modifier: Modifier = Modifier,
+  onUpdateAnswers: ((OnboardingAnswers) -> OnboardingAnswers) -> Unit = {},
 ) {
   when (step) {
     is OnboardingStep.ChoiceStep ->
@@ -54,10 +73,27 @@ fun OnboardingStepBody(
         modifier = modifier,
       )
     is OnboardingStep.SetupStep -> OnboardingSetupStepBody(step = step, modifier = modifier)
+    is OnboardingStep.TextInputStep ->
+      OnboardingTextInputStepBody(step, answers, onUpdateAnswers, modifier)
+    is OnboardingStep.TaskStep -> OnboardingTaskStepBody(step = step, modifier = modifier)
+    is OnboardingStep.PermissionStep ->
+      OnboardingPermissionStepBody(step = step, modifier = modifier)
+    is OnboardingStep.CustomStep -> {
+      val scope = CustomScope(answers, onUpdateAnswers)
+      Column(modifier.fillMaxWidth()) { step.content(scope) }
+    }
     is OnboardingStep.WalkthroughStep ->
       OnboardingWalkthroughStepBody(step = step, modifier = modifier)
     is OnboardingStep.ReadyStep -> OnboardingReadyStepBody(step = step, modifier = modifier)
   }
+}
+
+private class CustomScope(
+  override val answers: OnboardingAnswers,
+  private val onUpdate: ((OnboardingAnswers) -> OnboardingAnswers) -> Unit,
+) : OnboardingCustomScope {
+  override fun updateAnswers(transform: (OnboardingAnswers) -> OnboardingAnswers) =
+    onUpdate(transform)
 }
 
 /** Single- or multi-select expressive cards for [OnboardingStep.ChoiceStep]. */
@@ -75,6 +111,7 @@ fun OnboardingChoiceStepBody(
       OnboardingChoiceCard(
         option = option,
         selected = isSelected,
+        multiSelect = step.multiSelect,
         onClick = {
           haptics.tick()
           onSelectOption(option.id)
@@ -88,6 +125,7 @@ fun OnboardingChoiceStepBody(
 private fun OnboardingChoiceCard(
   option: OnboardingOption,
   selected: Boolean,
+  multiSelect: Boolean,
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
@@ -111,8 +149,17 @@ private fun OnboardingChoiceCard(
     modifier =
       Modifier.fillMaxWidth()
         .clip(RoundedCornerShape(20.dp))
-        .semantics { this.selected = selected }
-        .clickable(role = Role.RadioButton, onClick = onClick)
+        .then(
+          if (multiSelect) {
+            Modifier.toggleable(
+              value = selected,
+              role = Role.Checkbox,
+              onValueChange = { onClick() },
+            )
+          } else {
+            Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+          }
+        )
         .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
     shape = RoundedCornerShape(20.dp),
     color = containerColor,
@@ -129,8 +176,7 @@ private fun OnboardingChoiceCard(
             Modifier.size(40.dp)
               .clip(RoundedCornerShape(14.dp))
               .background(
-                if (selected) colors.primary.copy(alpha = 0.16f)
-                else colors.surfaceContainerHigh
+                if (selected) colors.primary.copy(alpha = 0.16f) else colors.surfaceContainerHigh
               ),
           contentAlignment = Alignment.Center,
         ) {
@@ -184,7 +230,7 @@ private fun OnboardingChoiceCard(
       Box(
         modifier =
           Modifier.size(24.dp)
-            .clip(CircleShape)
+            .clip(if (multiSelect) RoundedCornerShape(8.dp) else CircleShape)
             .background(if (selected) colors.primary else colors.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
       ) {
@@ -208,7 +254,8 @@ fun OnboardingWalkthroughStepBody(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    if (step.features.isNotEmpty()) OnboardingFeatureList(step.features)
     if (step.highlights.isNotEmpty()) {
       Surface(
         shape = RoundedCornerShape(20.dp),

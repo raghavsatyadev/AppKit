@@ -29,6 +29,7 @@ fun interface OnboardingJourneyGraph {
 class OnboardingFlowState(
   private val graph: OnboardingJourneyGraph,
   initialAnswers: OnboardingAnswers = OnboardingAnswers(),
+  private val messages: OnboardingMessages = OnboardingMessages(),
   private val onComplete: (OnboardingAnswers) -> Unit,
 ) {
   var answers: OnboardingAnswers by mutableStateOf(initialAnswers)
@@ -73,33 +74,11 @@ class OnboardingFlowState(
 
   /** Human-readable reason preventing advancement on the current step, or `null` when ready. */
   val blockingReason: String?
-    get() {
-      val step = currentStep ?: return null
-      return when (step) {
-        is OnboardingStep.ChoiceStep -> {
-          val requiredCount = step.minSelection.coerceAtLeast(if (step.required) 1 else 0)
-          val selectedCount = answers.selectedOptions(step.id).size
-          when {
-            selectedCount >= requiredCount -> null
-            requiredCount == 1 -> "Choose an option to continue"
-            else -> "Choose at least $requiredCount options to continue"
-          }
-        }
-        is OnboardingStep.SetupStep -> {
-          val remaining =
-            step.items.count { item ->
-              item.required && item.status !is OnboardingSetupStatus.Completed
-            }
-          when (remaining) {
-            0 -> null
-            1 -> "Complete the required setup item to continue"
-            else -> "Complete $remaining required setup items to continue"
-          }
-        }
-        is OnboardingStep.WalkthroughStep,
-        is OnboardingStep.ReadyStep -> null
-      }
-    }
+    get() = currentStep?.let { messages.blockingReason(it, answers) }
+
+  /** The step's own request, which takes over the main button until it is granted. */
+  internal val pendingPermission: OnboardingStep.PermissionStep?
+    get() = (currentStep as? OnboardingStep.PermissionStep)?.takeIf { !it.granted }
 
   /** Records a choice tap for [stepId] and keeps the active index valid if the path changed. */
   fun selectOption(stepId: String, optionId: String, multiSelect: Boolean = false) {
@@ -128,8 +107,8 @@ class OnboardingFlowState(
   }
 
   /**
-   * Advances to the next step or invokes `onComplete` on the final step.
-   * Returns `false` if [canAdvance] is currently false.
+   * Advances to the next step or invokes `onComplete` on the final step. Returns `false` if
+   * [canAdvance] is currently false.
    */
   fun advance(): Boolean {
     if (!canAdvance) return false
@@ -172,7 +151,7 @@ class OnboardingFlowState(
       hasCompletedOnboarding = completed,
       primaryGoalId = primaryGoalStepId?.let { answers.selectedOption(it) },
       completedStepIds = steps.map { it.id },
-      answers = answers,
+      answers = answers.withoutSecrets(),
     )
 
   /** Returns to a saved position, preferring [stepId] in case the path changed meanwhile. */
@@ -197,6 +176,7 @@ class OnboardingFlowState(
 fun rememberOnboardingFlowState(
   graph: OnboardingJourneyGraph,
   initialAnswers: OnboardingAnswers = OnboardingAnswers(),
+  messages: OnboardingMessages = OnboardingMessages(),
   onComplete: (OnboardingAnswers) -> Unit,
 ): OnboardingFlowState {
   val latestGraph by rememberUpdatedState(graph)
@@ -205,6 +185,7 @@ fun rememberOnboardingFlowState(
     OnboardingFlowState(
       graph = OnboardingJourneyGraph { current -> latestGraph.resolveSteps(current) },
       initialAnswers = answers,
+      messages = messages,
       onComplete = { finalAnswers -> latestOnComplete(finalAnswers) },
     )
   }
@@ -215,11 +196,13 @@ fun rememberOnboardingFlowState(
 @Composable
 fun rememberOnboardingFlowState(
   initialAnswers: OnboardingAnswers = OnboardingAnswers(),
+  messages: OnboardingMessages = OnboardingMessages(),
   onComplete: (OnboardingAnswers) -> Unit,
   resolveSteps: (OnboardingAnswers) -> List<OnboardingStep>,
 ): OnboardingFlowState =
   rememberOnboardingFlowState(
     graph = OnboardingJourneyGraph(resolveSteps),
     initialAnswers = initialAnswers,
+    messages = messages,
     onComplete = onComplete,
   )

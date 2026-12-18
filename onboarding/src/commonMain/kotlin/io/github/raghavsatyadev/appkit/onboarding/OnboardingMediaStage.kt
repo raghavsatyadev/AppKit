@@ -89,8 +89,10 @@ fun OnboardingMediaStage(
 
 /**
  * Platform video preview card:
- * - Android: plays [source] looping & muted inside an `AndroidView` (`VideoView`) with poster fallback.
- * - JVM Desktop / iOS: renders [OnboardingVideoStoryboardFallback] cleanly with no native codec crash.
+ * - Android: plays [source] looping & muted inside an `AndroidView` (`VideoView`) with poster
+ *   fallback.
+ * - JVM Desktop / iOS: renders [OnboardingVideoStoryboardFallback] cleanly with no native codec
+ *   crash.
  */
 @Composable
 expect fun OnboardingVideoCard(
@@ -165,8 +167,7 @@ fun OnboardingVideoStoryboardFallback(
     // Bottom title + animated preview timeline
     Column(
       modifier =
-        Modifier.fillMaxWidth()
-          .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 12.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       if (source.title.isNotBlank()) {
@@ -199,7 +200,8 @@ fun OnboardingVideoStoryboardFallback(
 private fun OnboardingMediaStageLightPreview() {
   PreviewHost(darkTheme = false, fillMaxSize = false) {
     OnboardingMediaStage(
-      media = OnboardingMedia.Graphic { PulsingRadarGraphic(it, centerIcon = OnboardingIcons.Sparkle) },
+      media =
+        OnboardingMedia.Graphic { PulsingRadarGraphic(it, centerIcon = OnboardingIcons.Sparkle) },
       modifier = Modifier.padding(16.dp).size(width = 320.dp, height = 200.dp),
     )
   }
