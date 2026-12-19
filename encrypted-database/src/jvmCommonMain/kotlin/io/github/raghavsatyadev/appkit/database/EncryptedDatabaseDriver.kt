@@ -1,7 +1,5 @@
 package io.github.raghavsatyadev.appkit.database
 
-import android.content.Context
-import android.util.Log
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import io.github.pasichdev.sealite.Sealite
@@ -11,33 +9,27 @@ import java.io.File
 import java.io.IOException
 
 /**
- * A Room driver for one SQLCipher-encrypted database file. Pass it to
- * `RoomDatabase.Builder.setDriver`, and give Room a file name other than [plainFile]'s.
+ * A Room driver for one SQLCipher-encrypted database file, made by the platform's
+ * `EncryptedDatabaseDriver(...)` function. Pass it to `RoomDatabase.Builder.setDriver`, and give
+ * Room a file name other than [plainFile]'s.
  *
- * The database is prepared on the first [open]: the key is loaded from the Android Keystore, and the
- * data of an older unencrypted database is moved across. Doing this lazily keeps it on Room's query
+ * The database is prepared on the first [open]: the key is loaded from [keyStore], and the data of
+ * an older unencrypted database is moved across. Doing this lazily keeps it on Room's query
  * dispatcher, off the main thread. A failed preparation is not remembered, so the next open tries
  * again. There is no fallback to an unencrypted database.
  *
  * The key cannot leave the device, so exclude the encrypted file from backup and device transfer.
  *
- * An app with more than one encrypted database must give each its own [keyAlias], [keyFileName] and
- * [unreadableDirName]. Never change these names once released: users' data opens only with them.
- *
  * @param plainFile the unencrypted database of an older version. It is deleted after its data was
  *   copied and checked. It does not need to exist; null when the app never had one.
- * @param unreadableDirName folder in [Context.getNoBackupFilesDir] that receives a database whose
- *   key is lost.
+ * @param unreadableDir receives a database whose key is lost.
  */
-class EncryptedDatabaseDriver(
-  context: Context,
+class EncryptedDatabaseDriver
+internal constructor(
+  private val keyStore: DatabaseKeyStore,
   private val plainFile: File?,
-  keyAlias: String = "app_database_key",
-  keyFileName: String = "app_database.key",
-  unreadableDirName: String = "unreadable_database",
+  private val unreadableDir: File,
 ) : SQLiteDriver {
-  private val keyStore = DatabaseKeyStore(context, keyAlias, keyFileName)
-  private val unreadableDir = File(context.noBackupFilesDir, unreadableDirName)
   private var driver: SealiteDriver? = null
 
   @Suppress("INAPPLICABLE_JVM_NAME")
@@ -93,7 +85,7 @@ class EncryptedDatabaseDriver(
     if (!stagingFile.renameTo(encryptedFile)) {
       throw IOException("Could not move the encrypted database into place")
     }
-    Log.i(TAG, "Moved the data into the encrypted database")
+    logInfo("Moved the data into the encrypted database")
   }
 
   private fun verifyCopy(plainFile: File, copy: File, key: SealiteKey) {
@@ -125,7 +117,7 @@ class EncryptedDatabaseDriver(
 
   /** Keeps a database that no key opens any more, so nothing is destroyed, and starts afresh. */
   private fun setAside(encryptedFile: File) {
-    Log.e(TAG, "The encrypted database cannot be read; starting a new one")
+    logError("The encrypted database cannot be read; starting a new one")
     unreadableDir.mkdirs()
     for (suffix in listOf("") + SIDE_FILE_SUFFIXES) {
       val file = File(encryptedFile.path + suffix)
@@ -156,7 +148,6 @@ class EncryptedDatabaseDriver(
     }
 
   private companion object {
-    const val TAG = "EncryptedDatabase"
     const val STAGING_SUFFIX = ".migrating"
     const val LOCK_SUFFIX = ".lck"
     val SIDE_FILE_SUFFIXES = listOf("-wal", "-shm", "-journal")

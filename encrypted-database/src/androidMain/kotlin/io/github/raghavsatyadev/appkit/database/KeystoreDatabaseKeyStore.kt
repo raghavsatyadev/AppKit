@@ -24,19 +24,14 @@ import javax.crypto.spec.GCMParameterSpec
  * device, so a restored copy of the file would be useless there. The Keystore key needs no unlocked
  * screen, so background work can read the database while the phone is locked.
  */
-internal class DatabaseKeyStore(
+internal class KeystoreDatabaseKeyStore(
   context: Context,
   private val keyAlias: String,
   keyFileName: String,
-) {
+) : DatabaseKeyStore {
   private val keyFile = File(context.noBackupFilesDir, keyFileName)
 
-  /**
-   * Returns the stored key, or null when there is none or it can never be unwrapped again. Throws
-   * when the Keystore fails for a reason that may pass, so a caller never mistakes a hiccup for a
-   * lost key. The caller wipes the returned bytes.
-   */
-  fun load(): ByteArray? {
+  override fun load(): ByteArray? {
     repeat(LOAD_ATTEMPTS - 1) { attempt ->
       runCatching { unwrapStoredKey() }.getOrNull()?.let { return it }
       if (!keyFile.exists()) return null
@@ -51,8 +46,7 @@ internal class DatabaseKeyStore(
     }
   }
 
-  /** Creates a new key and returns it only once its wrapped copy is synced to disk. */
-  fun create(): ByteArray {
+  override fun create(): ByteArray {
     val databaseKey = ByteArray(DATABASE_KEY_BYTES).also(SecureRandom()::nextBytes)
     val cipher = Cipher.getInstance(TRANSFORMATION)
     cipher.init(Cipher.ENCRYPT_MODE, wrappingKey() ?: createWrappingKey())
@@ -104,7 +98,6 @@ internal class DatabaseKeyStore(
   private companion object {
     const val PROVIDER = "AndroidKeyStore"
     const val TRANSFORMATION = "AES/GCM/NoPadding"
-    const val DATABASE_KEY_BYTES = 32
     const val WRAPPING_KEY_BITS = 256
     const val IV_BYTES = 12
     const val TAG_BITS = 128

@@ -1,4 +1,6 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
@@ -16,10 +18,29 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
   }
 
+  jvm {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
+  }
+
+  // jvmCommonMain: the driver, shared by Android and desktop; each adds its own key store.
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  applyDefaultHierarchyTemplate {
+    common {
+      group("jvmCommon") {
+        withJvm()
+        withCompilations { it.platformType == KotlinPlatformType.androidJvm }
+      }
+    }
+  }
+
   sourceSets {
-    androidMain.dependencies {
+    commonMain.dependencies {
       api(libs.room.sqlite.mp)
       implementation(libs.sealite)
+    }
+    jvmMain.dependencies {
+      // DPAPI (Crypt32Util) for DpapiDatabaseKeyStore.
+      implementation(libs.jna.platform)
     }
   }
 }
