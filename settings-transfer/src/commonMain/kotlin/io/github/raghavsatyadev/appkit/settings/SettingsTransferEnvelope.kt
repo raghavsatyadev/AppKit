@@ -43,6 +43,11 @@ data class SettingsTransferEnvelope(
 /** The file names agents use, identical in every app. */
 object SettingsTransferFiles {
   const val IMPORT = "settings-import.json"
+
+  /** An empty file that asks the app to write [CURRENT] once. */
+  const val EXPORT_REQUEST = "settings-export.request"
+
+  /** Left by versions up to 0.2.14; removed when found, since it can hold every setting. */
   const val APPLIED = "settings-import.applied.json"
   const val RESULT = "settings-import.result.json"
   const val CURRENT = "settings.current.json"

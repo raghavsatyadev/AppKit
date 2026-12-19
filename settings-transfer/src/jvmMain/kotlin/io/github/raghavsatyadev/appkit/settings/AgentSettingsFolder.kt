@@ -11,28 +11,31 @@ import kotlinx.coroutines.launch
 /**
  * Lets an AI agent read and set every setting of a desktop app through files in its config folder:
  * - `settings-import.json`, written by the agent, is applied at start and within [pollMs] while
- *   the app runs, then renamed to `settings-import.applied.json`.
+ *   the app runs, then deleted.
  * - `settings-import.result.json` says what was applied, ignored or rejected.
- * - `settings.current.json` holds every setting, rewritten at start and after each import.
+ * - `settings-export.request`, an empty file made by the agent, makes the app write every setting to
+ *   `settings.current.json`. That copy is plain text, so it is deleted after about [keepExportMs].
  */
 class AgentSettingsFolder(
   val dir: File,
   private val exportJson: suspend () -> String,
   private val importJson: suspend (String) -> String,
   private val pollMs: Long = 3_000L,
+  private val keepExportMs: Long = 60_000L,
 ) {
-  /** Applies a waiting import and writes the current settings; call before the UI reads them. */
+  /** Applies a waiting import and answers a waiting export; call before the UI reads settings. */
   suspend fun applyPending() {
     handleSettingsDrop(dir, importJson)
-    writeCurrentSettings(dir, exportJson)
+    if (exportIfRequested(dir, exportJson) != null) return
+    val age = System.currentTimeMillis() - File(dir, SettingsTransferFiles.CURRENT).lastModified()
+    if (age > keepExportMs) deleteSettingsCopies(dir)
   }
 
   /** Polls [dir] for drops until [scope] ends. */
   fun start(scope: CoroutineScope): Job =
     scope.launch(Dispatchers.IO) {
-      writeCurrentSettings(dir, exportJson)
       while (isActive) {
-        if (handleSettingsDrop(dir, importJson)) writeCurrentSettings(dir, exportJson)
+        applyPending()
         delay(pollMs)
       }
     }

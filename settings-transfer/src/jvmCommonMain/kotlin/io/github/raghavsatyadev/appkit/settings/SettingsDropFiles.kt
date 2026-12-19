@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * The shared drop-folder steps: if [dir] holds `settings-import.json`, applies it with [import],
- * writes `settings-import.result.json` and renames the drop to `settings-import.applied.json`.
+ * writes `settings-import.result.json` and deletes the drop, which can hold every setting.
  * Returns `true` when a drop was handled.
  */
 internal suspend fun handleSettingsDrop(dir: File, import: suspend (String) -> String): Boolean {
@@ -19,16 +19,19 @@ internal suspend fun handleSettingsDrop(dir: File, import: suspend (String) -> S
       SettingsImportResult.failureJson(e.message)
     }
   File(dir, SettingsTransferFiles.RESULT).writeText(result)
-  val done = File(dir, SettingsTransferFiles.APPLIED)
-  done.delete()
-  if (!drop.renameTo(done)) drop.delete()
+  drop.delete()
   return true
 }
 
-/** Writes `settings.current.json` in [dir]; `false` when it failed. */
-internal suspend fun writeCurrentSettings(dir: File, export: suspend () -> String): Boolean =
-  try {
-    dir.mkdirs()
+/**
+ * Writes `settings.current.json` in [dir] only if `settings-export.request` is there, and deletes
+ * the request. `null` when nothing was asked for, `false` when writing failed.
+ */
+internal suspend fun exportIfRequested(dir: File, export: suspend () -> String): Boolean? {
+  val request = File(dir, SettingsTransferFiles.EXPORT_REQUEST)
+  if (!request.isFile) return null
+  request.delete()
+  return try {
     File(dir, SettingsTransferFiles.CURRENT).writeText(export())
     true
   } catch (e: kotlinx.coroutines.CancellationException) {
@@ -36,3 +39,10 @@ internal suspend fun writeCurrentSettings(dir: File, export: suspend () -> Strin
   } catch (e: Exception) {
     false
   }
+}
+
+/** Deletes the files in [dir] that hold settings in plain text. */
+internal fun deleteSettingsCopies(dir: File) {
+  File(dir, SettingsTransferFiles.CURRENT).delete()
+  File(dir, SettingsTransferFiles.APPLIED).delete()
+}

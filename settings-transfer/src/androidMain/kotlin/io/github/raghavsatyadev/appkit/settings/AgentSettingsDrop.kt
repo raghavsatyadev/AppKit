@@ -15,10 +15,11 @@ import kotlinx.coroutines.sync.withLock
  * Lets an AI agent read and set every setting over adb, with no extra permission or exported
  * component: only the app itself and adb can write to its external files folder.
  * - `settings-import.json`, pushed in by the agent, is applied whenever an activity resumes, then
- *   renamed to `settings-import.applied.json`.
+ *   deleted.
  * - `settings-import.result.json` says what was applied, ignored or rejected.
- * - `settings.current.json` holds every setting, rewritten on resume and when the app leaves the
- *   screen.
+ * - `settings-export.request`, an empty file made by the agent, makes the next resume write every
+ *   setting to `settings.current.json`. That copy is plain text, so it is deleted when the app leaves
+ *   the screen, or at the next start if the app was killed first.
  *
  * Register with [register] from `Application.onCreate`.
  */
@@ -31,6 +32,8 @@ class AgentSettingsDrop(
 ) : Application.ActivityLifecycleCallbacks {
 
   private val mutex = Mutex()
+  private var leftoversDeleted = false
+  private var startedActivities = 0
 
   /** Starts watching; call once from `Application.onCreate`. */
   fun register(application: Application) {
@@ -42,7 +45,11 @@ class AgentSettingsDrop(
       mutex.withLock {
         val dir = context.getExternalFilesDir(null) ?: return@withLock
         if (handleSettingsDrop(dir, importJson)) Log.i(TAG, "Applied settings import")
-        if (!writeCurrentSettings(dir, exportJson)) {
+        if (!leftoversDeleted) {
+          deleteSettingsCopies(dir)
+          leftoversDeleted = true
+        }
+        if (exportIfRequested(dir, exportJson) == false) {
           Log.w(TAG, "Could not write ${SettingsTransferFiles.CURRENT}")
         }
       }
@@ -50,17 +57,21 @@ class AgentSettingsDrop(
   }
 
   override fun onActivityStopped(activity: Activity) {
+    startedActivities--
+    if (startedActivities > 0 || activity.isChangingConfigurations) return
     scope.launch(Dispatchers.IO) {
       mutex.withLock {
         val dir = context.getExternalFilesDir(null) ?: return@withLock
-        writeCurrentSettings(dir, exportJson)
+        deleteSettingsCopies(dir)
       }
     }
   }
 
   override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
 
-  override fun onActivityStarted(activity: Activity) {}
+  override fun onActivityStarted(activity: Activity) {
+    startedActivities++
+  }
 
   override fun onActivityPaused(activity: Activity) {}
 
