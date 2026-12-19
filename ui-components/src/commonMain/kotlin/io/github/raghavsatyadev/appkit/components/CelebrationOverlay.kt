@@ -135,15 +135,16 @@ fun CelebrationOverlay(
       )
     }
     pieces.forEach { piece ->
+      val scaledSize = pieceSize * piece.size
       Box(
         modifier =
           Modifier.offset {
               IntOffset(
-                (origin.x - pieceSize / 2).roundToInt(),
-                (origin.y - pieceSize / 2).roundToInt(),
+                (origin.x - scaledSize / 2f).roundToInt(),
+                (origin.y - scaledSize / 2f).roundToInt(),
               )
             }
-            .size(with(density) { (pieceSize * piece.size).toDp() })
+            .size(with(density) { scaledSize.toDp() })
             .graphicsLayer {
               val p = progress.value
               if (p >= 1f) {
@@ -193,11 +194,13 @@ fun CelebrationOverlay(
 @Composable
 private fun CenteredAt(origin: Offset, content: @Composable () -> Unit) {
   Layout(content = content) { measurables, constraints ->
-    val placeable = measurables.first().measure(Constraints())
+    val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
+    val maxX = (constraints.maxWidth - placeable.width).coerceAtLeast(0)
+    val maxY = (constraints.maxHeight - placeable.height).coerceAtLeast(0)
     layout(constraints.maxWidth, constraints.maxHeight) {
       placeable.place(
-        (origin.x - placeable.width / 2f).roundToInt(),
-        (origin.y - placeable.height / 2f).roundToInt(),
+        (origin.x - placeable.width / 2f).roundToInt().coerceIn(0, maxX),
+        (origin.y - placeable.height / 2f).roundToInt().coerceIn(0, maxY),
       )
     }
   }

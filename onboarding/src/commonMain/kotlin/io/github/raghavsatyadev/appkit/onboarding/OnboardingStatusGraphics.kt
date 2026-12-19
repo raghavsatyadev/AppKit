@@ -81,6 +81,7 @@ fun MediaPlaybackGraphic(
   modifier: Modifier = Modifier,
   accentColor: Color = MaterialTheme.colorScheme.primary,
   secondaryColor: Color = MaterialTheme.colorScheme.secondary,
+  playIconColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
   val phase = rememberLoopPhase(durationMillis = 2200, label = "media")
   Canvas(modifier = modifier) {
@@ -115,7 +116,7 @@ fun MediaPlaybackGraphic(
         lineTo(cx - r * 0.28f, cy + r * 0.38f)
         close()
       }
-    drawPath(path = tri, color = Color.White.copy(alpha = 0.94f))
+    drawPath(path = tri, color = playIconColor.copy(alpha = 0.94f))
   }
 }
 

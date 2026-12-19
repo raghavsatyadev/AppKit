@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,11 +51,13 @@ fun <T> rememberPredictiveBack(
     }
   val progress = if (enabled && target != back) event?.progress else null
   val tracking = progress != null
-  if (event != null && tracking) {
-    byGesture = true
-    edge = event.swipeEdge
-  } else if (target != back) {
-    byGesture = false
+  SideEffect {
+    if (event != null && tracking) {
+      byGesture = true
+      edge = event.swipeEdge
+    } else if (target != back) {
+      byGesture = false
+    }
   }
   LaunchedEffect(target, progress) {
     if (progress != null) seek.seekTo(progress, back) else seek.animateTo(target)

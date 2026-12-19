@@ -24,7 +24,12 @@ fun DiagnosticsConsentDialog(
 ) {
   AlertDialog(
       modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+      properties =
+        DialogProperties(
+          usePlatformDefaultWidth = false,
+          dismissOnBackPress = false,
+          dismissOnClickOutside = false,
+        ),
     onDismissRequest = onDecline,
     title = { Text("Keep logs on this device?") },
     text = {

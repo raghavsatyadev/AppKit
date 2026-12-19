@@ -19,7 +19,31 @@ object SemVer {
       val diff = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
       if (diff != 0) return diff
     }
-    return 0
+    val preA = prereleaseParts(a)
+    val preB = prereleaseParts(b)
+    if (preA.isEmpty() && preB.isEmpty()) return 0
+    if (preA.isEmpty()) return 1
+    if (preB.isEmpty()) return -1
+    for (i in 0 until minOf(preA.size, preB.size)) {
+      val pa = preA[i]
+      val pb = preB[i]
+      if (pa == pb) continue
+      val numA = pa.toLongOrNull()
+      val numB = pb.toLongOrNull()
+      return when {
+        numA != null && numB != null -> numA.compareTo(numB)
+        numA != null -> -1
+        numB != null -> 1
+        else -> pa.compareTo(pb)
+      }
+    }
+    return preA.size.compareTo(preB.size)
+  }
+
+  private fun prereleaseParts(version: String): List<String> {
+    val noBuild = clean(version).substringBefore('+')
+    val idx = noBuild.indexOf('-')
+    return if (idx < 0) emptyList() else noBuild.substring(idx + 1).split('.').filter { it.isNotEmpty() }
   }
 
   /** [candidate] is a later version than [current]. */

@@ -5,6 +5,7 @@ package io.github.raghavsatyadev.appkit.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.motion.AppMotion
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.theme.ui.ThemeIcons
 import io.github.raghavsatyadev.appkit.theme.ui.UiContrast
 import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
@@ -106,7 +108,8 @@ val LocalTabBarInset = staticCompositionLocalOf { 0.dp }
 @Composable
 private fun FloatingTabItem(tab: FloatingTab, selected: Boolean, onClick: () -> Unit) {
   val colors = MaterialTheme.colorScheme
-  val fastEffects = AppMotion.effects<Color>(fast = true)
+  val motionOn = animationsEnabled()
+  val fastEffects = if (motionOn) AppMotion.effects<Color>(fast = true) else snap()
   val container by
     animateColorAsState(
       if (selected) colors.primary else Color.Transparent,
@@ -123,7 +126,7 @@ private fun FloatingTabItem(tab: FloatingTab, selected: Boolean, onClick: () -> 
   val iconScale by
     animateFloatAsState(
       if (selected) 1.08f else 1f,
-      AppMotion.spatial(fast = true),
+      if (motionOn) AppMotion.spatial(fast = true) else snap(),
       label = "tab-icon-scale",
     )
   CompositionLocalProvider(LocalContentColor provides content) {
@@ -138,7 +141,7 @@ private fun FloatingTabItem(tab: FloatingTab, selected: Boolean, onClick: () -> 
           indication = ripple(),
           interactionSource = null,
         )
-        .semantics { contentDescription = tab.label }
+        .then(if (!selected) Modifier.semantics { contentDescription = tab.label } else Modifier)
         .padding(12.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Center,
@@ -155,10 +158,11 @@ private fun FloatingTabItem(tab: FloatingTab, selected: Boolean, onClick: () -> 
       AnimatedVisibility(
         visible = selected,
         enter =
-          expandHorizontally(AppMotion.spatial<IntSize>()) + fadeIn(AppMotion.effects<Float>()),
+          if (motionOn) expandHorizontally(AppMotion.spatial<IntSize>()) + fadeIn(AppMotion.effects<Float>())
+          else fadeIn(snap()),
         exit =
-          shrinkHorizontally(AppMotion.spatial<IntSize>()) +
-            fadeOut(AppMotion.effects<Float>(fast = true)),
+          if (motionOn) shrinkHorizontally(AppMotion.spatial<IntSize>()) + fadeOut(AppMotion.effects<Float>(fast = true))
+          else fadeOut(snap()),
       ) {
         Text(
           tab.label,

@@ -1,15 +1,18 @@
 package io.github.raghavsatyadev.appkit.diagnostics.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -22,23 +25,30 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.diagnostics.BugReportDraft
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.GitHubIssuePayload
 import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BugReportDialog(
   draft: BugReportDraft,
@@ -54,10 +64,17 @@ fun BugReportDialog(
   var includeCrashTrace by remember(draft) { mutableStateOf(draft.crashReport != null) }
   var includeLogs by remember(draft) { mutableStateOf(logsOptedIn && draft.crashReport != null) }
   var showPreview by remember { mutableStateOf(false) }
+  var recentLogs by remember(draft, logsOptedIn) { mutableStateOf<List<String>>(emptyList()) }
+
+  LaunchedEffect(draft, logsOptedIn, includeLogs) {
+    if (logsOptedIn && includeLogs && recentLogs.isEmpty()) {
+      recentLogs = withContext(Dispatchers.Default) { DiagnosticsManager.recentRedactedLogs() }
+    }
+  }
 
   val payload =
-    remember(selectedKind, title, description, draft.crashReport, includeDeviceInfo, includeCrashTrace, includeLogs) {
-      DiagnosticsManager.buildIssuePayload(
+    remember(selectedKind, title, description, draft.crashReport, includeDeviceInfo, includeCrashTrace, includeLogs, recentLogs) {
+      DiagnosticsManager.buildIssuePayloadWithLogs(
         kind = selectedKind,
         title = title,
         userDescription = description,
@@ -65,6 +82,7 @@ fun BugReportDialog(
         includeDeviceInfo = includeDeviceInfo,
         includeCrashTrace = includeCrashTrace,
         includeLogs = includeLogs,
+        recentLogs = recentLogs,
       )
     }
 
@@ -85,7 +103,10 @@ fun BugReportDialog(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
           ReportKind.entries.forEach { kind ->
             if (kind == ReportKind.CRASH && draft.crashReport == null) return@forEach
             FilterChip(
@@ -198,10 +219,47 @@ private fun CheckboxRow(
   onCheckedChange: (Boolean) -> Unit,
 ) {
   Row(
-    modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
+    modifier =
+      Modifier.fillMaxWidth()
+        .heightIn(min = 48.dp)
+        .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Checkbox)
+        .padding(horizontal = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+    Checkbox(checked = checked, onCheckedChange = null)
     Text(text = label, style = MaterialTheme.typography.bodySmall)
+  }
+}
+
+@Preview(name = "Bug report light", showBackground = true)
+@Composable
+private fun BugReportDialogLightPreview() {
+  MaterialTheme(colorScheme = lightColorScheme()) {
+    Surface {
+      BugReportDialog(
+        draft = BugReportDraft(ReportKind.BUG, "Button misaligned", "Seen on settings screen."),
+        logsOptedIn = true,
+        onSubmitGitHub = {},
+        onCopyReport = {},
+        onDismiss = {},
+      )
+    }
+  }
+}
+
+@Preview(name = "Bug report dark", showBackground = true)
+@Composable
+private fun BugReportDialogDarkPreview() {
+  MaterialTheme(colorScheme = darkColorScheme()) {
+    Surface {
+      BugReportDialog(
+        draft = BugReportDraft(ReportKind.FEEDBACK),
+        logsOptedIn = false,
+        onSubmitGitHub = {},
+        onCopyReport = {},
+        onDismiss = {},
+      )
+    }
   }
 }

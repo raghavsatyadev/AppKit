@@ -4,9 +4,12 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -142,6 +145,7 @@ private fun CaptionButton(
     val interaction = remember { MutableInteractionSource() }
     val composeHovered by interaction.collectIsHoveredAsState()
     val composePressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val hovered = externalHover ?: composeHovered
     val pressed = if (externalHover != null) externalPressed else composePressed
     val background by animateColorAsState(
@@ -175,7 +179,12 @@ private fun CaptionButton(
             Modifier.width(CaptionButtonWidth)
                 .fillMaxHeight()
                 .background(background)
+                .then(
+                    if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary)
+                    else Modifier
+                )
                 .hoverable(interaction)
+                .focusable(interactionSource = interaction)
                 .clickable(
                     interactionSource = interaction,
                     indication = null,

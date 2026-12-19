@@ -65,10 +65,13 @@ fun OnboardingScaffold(
   pageCount: Int,
   onDone: () -> Unit,
   modifier: Modifier = Modifier,
-  pagerState: PagerState = rememberPagerState { pageCount },
+  pagerState: PagerState = rememberPagerState { pageCount.coerceAtLeast(1) },
   labels: OnboardingLabels = OnboardingLabels(),
   page: @Composable (index: Int) -> Unit,
 ) {
+  if (pageCount <= 0) {
+    return
+  }
   val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
   val last = pagerState.currentPage >= pageCount - 1
@@ -80,11 +83,15 @@ fun OnboardingScaffold(
           .navigationBarsPadding()
           .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         TextButton(onClick = onDone, shapes = ButtonDefaults.shapes()) { Text(labels.skip) }
-        Spacer(Modifier.weight(1f))
-        PageDots(pagerState.currentPage, pageCount, labels.page)
-        Spacer(Modifier.weight(1f))
+        PageDots(
+          current = pagerState.currentPage.coerceIn(0, pageCount - 1),
+          count = pageCount,
+          describe = labels.page,
+          modifier = Modifier.padding(horizontal = 8.dp),
+        )
         Button(
           onClick = {
             if (last) {
@@ -162,12 +169,18 @@ fun OnboardingIconArt(icon: ImageVector, modifier: Modifier = Modifier) {
 
 /** Page dots: the current one grows into a cookie shape in the primary colour. */
 @Composable
-private fun PageDots(current: Int, count: Int, describe: (Int, Int) -> String) {
+private fun PageDots(
+  current: Int,
+  count: Int,
+  describe: (Int, Int) -> String,
+  modifier: Modifier = Modifier,
+) {
+  if (count <= 0) return
   val label = describe(current + 1, count)
   val cookie = MaterialShapes.Cookie9Sided.toShape()
   val circle = MaterialShapes.Circle.toShape()
   Row(
-    Modifier.semantics { contentDescription = label },
+    modifier.semantics { contentDescription = label },
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {

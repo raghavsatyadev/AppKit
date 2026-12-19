@@ -258,7 +258,8 @@ internal constructor(
           while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             if (event.type == PointerEventType.Press) {
-              press = topLeft + event.changes.first().position
+              val first = event.changes.firstOrNull() ?: continue
+              press = topLeft + first.position
             }
           }
         }

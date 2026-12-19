@@ -52,13 +52,19 @@ internal actual suspend fun platformDownload(
       open(url, if (from > 0) headers + ("Range" to "bytes=$from-") else headers)
     try {
       val code = connection.responseCode
-      // 416: the cached part is already the whole file.
-      if (code != 416) {
+      if (code == 416) {
+        // Only treat 416 as complete when we can verify the cached .part matches the expected size.
+        if (expectedSize <= 0L || part.length() != expectedSize) {
+          part.delete()
+          throw UpdateHttpException(code, "Cached partial download mismatch")
+        }
+      } else {
         if (code != 200 && code != 206) throw UpdateHttpException(code, "Download answered $code")
         val resumed = code == 206
         var done = if (resumed) from else 0L
         val length = connection.contentLengthLong.takeIf { it > 0 }
         val total = length?.let { done + it } ?: expectedSize.takeIf { it > 0 }
+        var lastEmitNs = 0L
         connection.inputStream.use { input ->
           FileOutputStream(part, resumed).use { out ->
             val buffer = ByteArray(64 * 1024)
@@ -68,7 +74,11 @@ internal actual suspend fun platformDownload(
               if (read < 0) break
               out.write(buffer, 0, read)
               done += read
-              onProgress(done, total)
+              val nowNs = System.nanoTime()
+              if (nowNs - lastEmitNs >= 50_000_000L || (total != null && done >= total)) {
+                lastEmitNs = nowNs
+                onProgress(done, total)
+              }
             }
           }
         }

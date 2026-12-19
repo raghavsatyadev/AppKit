@@ -1,30 +1,33 @@
 package io.github.raghavsatyadev.appkit.updater.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.updater.AppUpdateState
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.window.DialogProperties
+import kotlin.math.roundToInt
 
 /** Shows [updates]' state as a dialog; nothing for [AppUpdateState.Idle] or a disabled updater. */
 @Composable
@@ -106,7 +109,9 @@ private fun Body(state: AppUpdateState, strings: UpdateStrings, showReleaseNotes
     is AppUpdateState.UpToDate -> Text(strings.upToDateBody(state.version))
     is AppUpdateState.Available ->
       if (showReleaseNotes && state.notes.isNotBlank()) {
-        val formattedNotes = formatReleaseNotes(state.notes, MaterialTheme.colorScheme.primary)
+        val linkColor = MaterialTheme.colorScheme.primary
+        val formattedNotes =
+          remember(state.notes, linkColor) { formatReleaseNotes(state.notes, linkColor) }
         if (formattedNotes.isNotEmpty()) {
           Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
             Text(
@@ -119,11 +124,19 @@ private fun Body(state: AppUpdateState, strings: UpdateStrings, showReleaseNotes
         }
       }
     is AppUpdateState.Downloading -> {
-      val progress = state.progress
-      if (progress == null) {
+      val raw = state.progress
+      if (raw == null) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
       } else {
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+        val clamped = raw.coerceIn(0f, 1f)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          LinearProgressIndicator(progress = { clamped }, modifier = Modifier.fillMaxWidth())
+          Text(
+            text = "${(clamped * 100f).roundToInt()}%",
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
       }
     }
     is AppUpdateState.NeedsPermission -> Text(strings.permissionBody)

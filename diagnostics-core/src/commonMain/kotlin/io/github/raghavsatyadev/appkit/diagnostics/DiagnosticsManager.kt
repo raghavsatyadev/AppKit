@@ -59,7 +59,7 @@ object DiagnosticsManager {
         showConsentPrompt = promptOnFirstRun && !hasAsked && !consentPromptDeferred,
         pendingCrash = pendingCrash,
         localLogBytes = if (enabled) platform.localLogBytes() else 0L,
-        localLogEntryCount = ringBuffer.size,
+        localLogEntryCount = withDiagnosticsLock { ringBuffer.size },
       )
   }
 
@@ -74,7 +74,7 @@ object DiagnosticsManager {
       installHandlerInternal(p)
     } else {
       p.uninstallCrashHandler()
-      ringBuffer.clear()
+      withDiagnosticsLock { ringBuffer.clear() }
       p.clearAllLocalFiles()
     }
     _state.update {
@@ -84,7 +84,7 @@ object DiagnosticsManager {
         showConsentPrompt = false,
         pendingCrash = if (enabled) it.pendingCrash else null,
         localLogBytes = if (enabled) p.localLogBytes() else 0L,
-        localLogEntryCount = ringBuffer.size,
+        localLogEntryCount = withDiagnosticsLock { ringBuffer.size },
       )
     }
   }
@@ -120,16 +120,20 @@ object DiagnosticsManager {
     val redacted = LogRedactor.redact(fullMessage, cfg.extraRedactionPatterns)
     val entry = LogEntry(timestampMs = p.nowMs(), level = level, tag = tag, message = redacted)
 
-    if (ringBuffer.size >= cfg.maxLogEntries) {
-      ringBuffer.removeFirst()
-    }
-    ringBuffer.addLast(entry)
+    val entryCount =
+      withDiagnosticsLock {
+        if (ringBuffer.size >= cfg.maxLogEntries) {
+          ringBuffer.removeFirst()
+        }
+        ringBuffer.addLast(entry)
+        ringBuffer.size
+      }
     p.appendLogLine(entry.formatLine(), cfg.maxLogFileBytes)
 
     _state.update {
       it.copy(
         localLogBytes = p.localLogBytes(),
-        localLogEntryCount = ringBuffer.size,
+        localLogEntryCount = entryCount,
       )
     }
   }
@@ -158,6 +162,8 @@ object DiagnosticsManager {
   }
 
   fun closeBugReport() {
+    val closingCrash = _state.value.activeBugReport?.crashReport != null
+    if (closingCrash) platform?.clearPendingCrash()
     _state.update { it.copy(activeBugReport = null) }
   }
 
@@ -187,7 +193,9 @@ object DiagnosticsManager {
     val p = platform ?: return emptyList()
     if (!_state.value.isEnabled) return emptyList()
     val fromDisk = p.readRecentLogLines(maxLines)
-    val source = if (fromDisk.isNotEmpty()) fromDisk else ringBuffer.takeLast(maxLines).map { it.formatLine() }
+    val source =
+      if (fromDisk.isNotEmpty()) fromDisk
+      else withDiagnosticsLock { ringBuffer.takeLast(maxLines).map { it.formatLine() } }
     return source.map { LogRedactor.redact(it, cfg.extraRedactionPatterns) }
   }
 
@@ -200,18 +208,41 @@ object DiagnosticsManager {
     includeCrashTrace: Boolean,
     includeLogs: Boolean,
   ): GitHubIssuePayload? {
-    val cfg = config ?: return null
     val logs = if (includeLogs && _state.value.isEnabled) recentRedactedLogs() else emptyList()
+    return buildIssuePayloadWithLogs(
+      kind = kind,
+      title = title,
+      userDescription = userDescription,
+      crashReport = crashReport,
+      includeDeviceInfo = includeDeviceInfo,
+      includeCrashTrace = includeCrashTrace,
+      includeLogs = includeLogs,
+      recentLogs = logs,
+    )
+  }
+
+  fun buildIssuePayloadWithLogs(
+    kind: ReportKind,
+    title: String,
+    userDescription: String,
+    crashReport: CrashReport?,
+    includeDeviceInfo: Boolean,
+    includeCrashTrace: Boolean,
+    includeLogs: Boolean,
+    recentLogs: List<String>,
+  ): GitHubIssuePayload? {
+    val cfg = config ?: return null
+    val enabled = _state.value.isEnabled
     return GitHubIssueBuilder.build(
       config = cfg,
       kind = kind,
       title = title,
       userDescription = userDescription,
       crashReport = crashReport,
-      recentLogs = logs,
+      recentLogs = if (includeLogs && enabled) recentLogs else emptyList(),
       includeDeviceInfo = includeDeviceInfo,
       includeCrashTrace = includeCrashTrace,
-      includeLogs = includeLogs && _state.value.isEnabled,
+      includeLogs = includeLogs && enabled,
     )
   }
 
@@ -231,6 +262,10 @@ object DiagnosticsManager {
             if (payload.wasTruncated) "Opened GitHub. Full redacted logs copied to clipboard."
             else "Opened GitHub issue in browser.",
         )
+      }
+    } else {
+      _state.update {
+        it.copy(lastStatusMessage = "Could not open browser. Copy the report instead.")
       }
     }
     return opened
@@ -257,7 +292,7 @@ object DiagnosticsManager {
 
   fun clearAllLocalData() {
     val p = platform ?: return
-    ringBuffer.clear()
+    withDiagnosticsLock { ringBuffer.clear() }
     p.clearAllLocalFiles()
     _state.update {
       it.copy(
@@ -277,8 +312,12 @@ object DiagnosticsManager {
     p.installCrashHandler { summary, stackTrace ->
       if (!_state.value.isEnabled) return@installCrashHandler
       val now = p.nowMs()
-      val isLoop = lastCrashTimestampMs > 0L && (now - lastCrashTimestampMs) < CRASH_LOOP_WINDOW_MS
-      lastCrashTimestampMs = now
+      val isLoop =
+        withDiagnosticsLock {
+          val loop = lastCrashTimestampMs > 0L && (now - lastCrashTimestampMs) < CRASH_LOOP_WINDOW_MS
+          lastCrashTimestampMs = now
+          loop
+        }
       val cfg = config
       val redactedSummary = LogRedactor.redact(summary, cfg?.extraRedactionPatterns ?: emptyList())
       val redactedTrace = LogRedactor.redact(stackTrace, cfg?.extraRedactionPatterns ?: emptyList())

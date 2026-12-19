@@ -178,8 +178,20 @@ private fun OnboardingTaskIndicator(status: OnboardingSetupStatus) {
           TaskBadge(OnboardingIcons.Warning, colors.errorContainer, colors.onErrorContainer)
         OnboardingSetupStatus.InProgress ->
           CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
-        OnboardingSetupStatus.Pending,
         OnboardingSetupStatus.Skipped ->
+          Box(
+            Modifier.size(24.dp)
+              .clip(CircleShape)
+              .background(colors.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+          ) {
+            Box(
+              Modifier.size(width = 10.dp, height = 2.dp)
+                .clip(CircleShape)
+                .background(colors.onSurfaceVariant)
+            )
+          }
+        OnboardingSetupStatus.Pending ->
           Box(Modifier.size(24.dp).border(2.dp, colors.outlineVariant, CircleShape))
       }
     }

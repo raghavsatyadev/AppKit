@@ -3,9 +3,12 @@ package io.github.raghavsatyadev.appkit.desktop.tray
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +43,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -48,6 +52,7 @@ import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberDialogState
 import java.awt.GraphicsEnvironment
+import java.awt.MouseInfo
 import java.awt.Point
 import java.awt.Rectangle
 import java.awt.Toolkit
@@ -120,7 +125,8 @@ fun TrayFlyoutWindow(
       window.addWindowFocusListener(listener)
       onDispose { window.removeWindowFocusListener(listener) }
     }
-    LaunchedEffect(request) {
+    LaunchedEffect(request, winHeightDp, logicalOrigin) {
+      dialogState.size = DpSize(FLYOUT_WIDTH_DP.dp, winHeightDp.dp)
       window.setLocation(logicalOrigin.x, logicalOrigin.y)
       window.toFront()
       window.requestFocus()
@@ -187,9 +193,11 @@ object TrayFlyoutIcons {
 private fun FlyoutItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
   val interactionSource = remember { MutableInteractionSource() }
   val hovered by interactionSource.collectIsHoveredAsState()
+  val focused by interactionSource.collectIsFocusedAsState()
+  val highlighted = hovered || focused
   val bg by
     animateColorAsState(
-      targetValue = if (hovered) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f) else Color.Transparent,
+      targetValue = if (highlighted) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f) else Color.Transparent,
       animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
       label = "trayItemHover",
     )
@@ -199,8 +207,18 @@ private fun FlyoutItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
         .height(36.dp)
         .clip(FlyoutItemShape)
         .background(bg, FlyoutItemShape)
+        .then(
+          if (focused) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, FlyoutItemShape)
+          else Modifier
+        )
         .hoverable(interactionSource)
-        .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+        .focusable(interactionSource = interactionSource)
+        .clickable(
+          interactionSource = interactionSource,
+          indication = null,
+          role = Role.Button,
+          onClick = onClick,
+        )
         .padding(horizontal = 10.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -233,23 +251,32 @@ fun resolveFlyoutLogicalOrigin(
   winHeightDp: Int,
 ): Point {
   val ge = GraphicsEnvironment.getLocalGraphicsEnvironment()
+  // MouseInfo returns the pointer in AWT's logical virtual coordinate space, avoiding double-scaling
+  // on mixed-DPI multi-monitor Windows setups where gc.bounds is already logically scaled.
+  val pointer = runCatching { MouseInfo.getPointerInfo()?.location }.getOrNull()
   val gc =
-    ge.screenDevices
-      .map { it.defaultConfiguration }
-      .firstOrNull { cfg ->
-        val sx = cfg.defaultTransform.scaleX.takeIf { it > 0.0 } ?: 1.0
-        val sy = cfg.defaultTransform.scaleY.takeIf { it > 0.0 } ?: 1.0
-        val b = cfg.bounds
-        xPx >= (b.x * sx).toInt() &&
-          xPx < ((b.x + b.width) * sx).toInt() &&
-          yPx >= (b.y * sy).toInt() &&
-          yPx < ((b.y + b.height) * sy).toInt()
-      } ?: ge.defaultScreenDevice.defaultConfiguration
+    if (pointer != null) {
+      ge.screenDevices.map { it.defaultConfiguration }.firstOrNull { it.bounds.contains(pointer) }
+    } else {
+      null
+    }
+      ?: ge.screenDevices
+        .map { it.defaultConfiguration }
+        .firstOrNull { cfg ->
+          val sx = cfg.defaultTransform.scaleX.takeIf { it > 0.0 } ?: 1.0
+          val sy = cfg.defaultTransform.scaleY.takeIf { it > 0.0 } ?: 1.0
+          val b = cfg.bounds
+          xPx >= (b.x * sx).toInt() &&
+            xPx < ((b.x + b.width) * sx).toInt() &&
+            yPx >= (b.y * sy).toInt() &&
+            yPx < ((b.y + b.height) * sy).toInt()
+        }
+      ?: ge.defaultScreenDevice.defaultConfiguration
 
   val scaleX = gc.defaultTransform.scaleX.takeIf { it > 0.0 } ?: 1.0
   val scaleY = gc.defaultTransform.scaleY.takeIf { it > 0.0 } ?: 1.0
-  val logicalX = (xPx / scaleX).roundToInt()
-  val logicalY = (yPx / scaleY).roundToInt()
+  val logicalX = pointer?.x ?: (xPx / scaleX).roundToInt()
+  val logicalY = pointer?.y ?: (yPx / scaleY).roundToInt()
 
   val maxBounds =
     if (gc == ge.defaultScreenDevice.defaultConfiguration) {

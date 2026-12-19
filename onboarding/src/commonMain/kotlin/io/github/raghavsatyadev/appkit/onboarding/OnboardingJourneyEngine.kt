@@ -156,7 +156,9 @@ class OnboardingFlowState(
 
   /** Returns to a saved position, preferring [stepId] in case the path changed meanwhile. */
   internal fun restoreStep(index: Int, stepId: String) {
-    rawStepIndex = steps.indexOfFirst { it.id == stepId }.takeIf { it >= 0 } ?: index
+    rawStepIndex =
+      steps.indexOfFirst { it.id == stepId }.takeIf { it >= 0 }
+        ?: if (steps.isEmpty()) 0 else index.coerceIn(0, steps.lastIndex)
   }
 
   private fun clampIndex() {

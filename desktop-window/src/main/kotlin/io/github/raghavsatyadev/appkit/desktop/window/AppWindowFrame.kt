@@ -87,7 +87,19 @@ fun FrameWindowScope.AppWindowFrame(
     }
     val hook = caption
     if (hook == null) {
-        content()
+        if (!Platform.isWindows()) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = titleBarActions,
+                )
+                Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+            }
+        } else {
+            content()
+        }
         return
     }
     val density = LocalDensity.current
@@ -155,6 +167,9 @@ private fun FrameWindowScope.MacFrame(
         }
         onDispose {}
     }
+    val density = LocalDensity.current
+    var actionsWidthPx by remember(window) { mutableStateOf(0) }
+    val endReserve = maxOf(MacButtonsWidth, with(density) { actionsWidthPx.toDp() } + 16.dp)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth()) {
         WindowDraggableArea {
@@ -162,7 +177,7 @@ private fun FrameWindowScope.MacFrame(
                 Row(
                     Modifier.fillMaxWidth()
                         .height(MacTitleBarHeight)
-                        .padding(start = MacButtonsWidth, end = MacButtonsWidth),
+                        .padding(start = MacButtonsWidth, end = endReserve),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -181,7 +196,10 @@ private fun FrameWindowScope.MacFrame(
         }
             // Outside the draggable area so the actions get their own clicks.
             Row(
-                Modifier.align(Alignment.CenterEnd).height(MacTitleBarHeight).padding(end = 8.dp),
+                Modifier.align(Alignment.CenterEnd)
+                    .height(MacTitleBarHeight)
+                    .padding(end = 8.dp)
+                    .onSizeChanged { actionsWidthPx = it.width },
                 verticalAlignment = Alignment.CenterVertically,
                 content = actions,
             )

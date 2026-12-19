@@ -7,6 +7,7 @@ import javax.jmdns.JmDNS
 import javax.jmdns.ServiceInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,7 +32,7 @@ class LanAnnouncer(
   private var dnsSd: Process? = null
 
   override fun start(scope: CoroutineScope): Job =
-    scope.launch {
+    scope.launch(Dispatchers.IO) {
       try {
         endpoint.collect { current ->
           withdraw()

@@ -61,6 +61,7 @@ class BackupCrypto(
 
   /** Locks [payload] with this device's own [key]: only this device opens it. */
   suspend fun lock(payload: ByteArray, key: DeviceKey): ByteArray {
+    require(key.id.size in 0..255) { "Device key id must fit in one byte (0..255 bytes)" }
     val kdfHeader = header(KDF_DEVICE, byteArrayOf(key.id.size.toByte()) + key.id)
     return seal(kdfHeader, aesKey(key.key), payload)
   }

@@ -55,6 +55,7 @@ internal fun DiagnosticsSettingsContent(modifier: Modifier = Modifier) {
   DiagnosticsSettingsBody(
     isEnabled = state.isEnabled,
     localLogBytes = state.localLogBytes,
+    statusMessage = state.lastStatusMessage,
     onEnabledChange = { DiagnosticsManager.setOptIn(it) },
     onReportBug = { DiagnosticsManager.openBugReport(ReportKind.BUG) },
     onClearLogs = { DiagnosticsManager.clearAllLocalData() },
@@ -70,6 +71,7 @@ internal fun DiagnosticsSettingsBody(
   onReportBug: () -> Unit,
   onClearLogs: () -> Unit,
   modifier: Modifier = Modifier,
+  statusMessage: String? = null,
 ) {
   Column(
     modifier = modifier.fillMaxWidth(),
@@ -120,6 +122,13 @@ internal fun DiagnosticsSettingsBody(
         ) {
           Text("Clear Logs")
         }
+      }
+      if (!statusMessage.isNullOrBlank()) {
+        Text(
+          text = statusMessage,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.primary,
+        )
       }
     }
   }

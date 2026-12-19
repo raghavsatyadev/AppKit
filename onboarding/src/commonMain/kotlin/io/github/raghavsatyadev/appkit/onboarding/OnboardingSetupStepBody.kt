@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -28,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -53,7 +53,8 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
   val colors = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
   val isDone = item.status is OnboardingSetupStatus.Completed
-  val narrow = isNarrowWindow()
+  val isBusy = item.status is OnboardingSetupStatus.InProgress
+  val fontScale = LocalDensity.current.fontScale
 
   Surface(
     modifier =
@@ -71,10 +72,12 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
           },
       ),
   ) {
-    Column(
-      modifier = Modifier.padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+      val narrow = maxWidth / fontScale < 280.dp
+      Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -151,6 +154,7 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
               haptics.tick()
               item.onAction()
             },
+            enabled = !isBusy,
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -162,6 +166,7 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
               haptics.tick()
               item.onAction()
             },
+            enabled = !isBusy,
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -169,19 +174,9 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
           }
         }
       }
+      }
     }
   }
-}
-
-/**
- * True on a watch or at a large font size, where an icon and a pill beside the text leave it no
- * width.
- */
-@Composable
-private fun isNarrowWindow(): Boolean {
-  val widthPx = LocalWindowInfo.current.containerSize.width
-  val density = LocalDensity.current
-  return widthPx > 0 && with(density) { widthPx.toDp() } / density.fontScale < 280.dp
 }
 
 @Composable

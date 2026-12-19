@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
@@ -32,6 +37,7 @@ import androidx.compose.ui.unit.dp
  * One row of an [OverflowMenu]. A non-null [selected] makes it a radio choice and replaces [icon];
  * [startsGroup] draws a divider above it.
  */
+@Immutable
 class OverflowMenuItem(
   val label: String,
   val icon: Painter? = null,
@@ -70,6 +76,13 @@ fun OverflowMenu(
         if (item.startsGroup && index > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp))
         DropdownMenuItem(
           text = { Text(item.label) },
+          modifier =
+            if (item.selected != null) {
+              Modifier.semantics {
+                role = Role.RadioButton
+                selected = item.selected
+              }
+            } else Modifier,
           leadingIcon =
             when {
               item.selected != null -> {

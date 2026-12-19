@@ -108,7 +108,10 @@ class AndroidGitHubUpdater(
     job =
       scope.launch {
         val apk = apkFile(update.version)
-        if (!apk.exists()) {
+        val cachedValid =
+          apk.exists() && (update.sizeBytes <= 0L || apk.length() == update.sizeBytes)
+        if (!cachedValid) {
+          if (apk.exists()) apk.delete()
           _state.value = AppUpdateState.Downloading(update.version, null)
           clearOlderDownloads(apk)
           val downloaded =
@@ -162,13 +165,17 @@ class AndroidGitHubUpdater(
       Log.w(TAG, "PackageInstaller failed (${reason.getOrNull()}); opening the system installer")
     }
     withContext(Dispatchers.Main) {
-      val uri = AppKitUpdateFileProvider.uriFor(context, apk)
       val opened =
-        start(
-          Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, APK_MIME)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        )
+        runCatching {
+            val uri = AppKitUpdateFileProvider.uriFor(context, apk)
+            start(
+              Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, APK_MIME)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            )
+          }
+          .onFailure { Log.w(TAG, "file provider uri failed", it) }
+          .getOrDefault(false)
       _state.value = if (opened) AppUpdateState.Idle else AppUpdateState.Failed()
     }
   }

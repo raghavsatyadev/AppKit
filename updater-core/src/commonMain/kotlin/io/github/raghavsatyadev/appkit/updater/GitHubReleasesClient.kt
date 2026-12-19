@@ -47,7 +47,8 @@ class GitHubReleasesClient(
       if (includePrereleases) {
         json
           .decodeFromString<List<GitHubReleaseDto>>(response.body)
-          .firstOrNull { !it.draft }
+          .filter { !it.draft }
+          .maxWithOrNull { a, b -> SemVer.compare(a.tagName, b.tagName) }
       } else {
         json.decodeFromString<GitHubReleaseDto>(response.body).takeIf { !it.draft && !it.prerelease }
       } ?: return null

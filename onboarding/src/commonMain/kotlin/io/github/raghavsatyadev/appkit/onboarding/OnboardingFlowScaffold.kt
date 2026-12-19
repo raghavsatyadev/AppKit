@@ -120,7 +120,8 @@ fun OnboardingFlowScaffold(
         targetState = step,
         transitionSpec = {
           if (!motionOn) {
-            fadeIn() togetherWith fadeOut()
+            fadeIn(androidx.compose.animation.core.snap()) togetherWith
+              fadeOut(androidx.compose.animation.core.snap())
           } else {
             val dir = state.lastDirection
             (slideInHorizontally { fullWidth -> dir * (fullWidth / 4) } + fadeIn()) togetherWith

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -39,6 +41,7 @@ fun OnboardingTextInputStepBody(
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
     step.fields.forEachIndexed { index, field ->
       OnboardingTextFieldRow(
+        stepId = step.id,
         field = field,
         value = answers.fieldValue(step.id, field),
         isLast = index == step.fields.lastIndex,
@@ -51,15 +54,17 @@ fun OnboardingTextInputStepBody(
 
 @Composable
 private fun OnboardingTextFieldRow(
+  stepId: String,
   field: OnboardingTextField,
   value: String,
   isLast: Boolean,
   onValueChange: (String) -> Unit,
 ) {
-  var hadFocus by remember(field.id) { mutableStateOf(false) }
+  var hadFocus by remember(stepId, field.id) { mutableStateOf(false) }
   val labels = LocalOnboardingFlowLabels.current
-  var visited by remember(field.id) { mutableStateOf(false) }
-  var revealed by remember(field.id) { mutableStateOf(false) }
+  val focusManager = LocalFocusManager.current
+  var visited by remember(stepId, field.id) { mutableStateOf(false) }
+  var revealed by remember(stepId, field.id) { mutableStateOf(false) }
   // An error while the first characters are still being typed is noise: wait until the field is
   // left.
   val error = if (visited && value.isNotBlank()) field.validate(value) else null
@@ -87,6 +92,10 @@ private fun OnboardingTextFieldRow(
             isLast -> ImeAction.Done
             else -> ImeAction.Next
           },
+      ),
+    keyboardActions =
+      KeyboardActions(
+        onDone = { focusManager.clearFocus() },
       ),
     visualTransformation =
       if (field.secret && !revealed) PasswordVisualTransformation() else VisualTransformation.None,

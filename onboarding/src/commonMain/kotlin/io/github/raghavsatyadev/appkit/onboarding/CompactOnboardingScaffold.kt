@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +57,8 @@ fun CompactOnboardingScaffold(
     modifier =
       modifier
         .fillMaxSize()
+        .systemBarsPadding()
+        .imePadding()
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 14.dp, vertical = 14.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -80,6 +86,16 @@ fun CompactOnboardingScaffold(
       OnboardingStepBody(step = step, state = state)
     }
 
+    val blockingReason = state.blockingReason
+    if (permission == null && !state.canAdvance && !blockingReason.isNullOrBlank()) {
+      Text(
+        text = blockingReason,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+      )
+    }
+
     Button(
       onClick = {
         if (state.isLastStep && permission == null) haptics.confirm() else haptics.tick()
@@ -93,7 +109,13 @@ fun CompactOnboardingScaffold(
     }
 
     if (permission != null && !permission.required) {
-      TextButton(onClick = { state.advance() }, shapes = ButtonDefaults.shapes()) {
+      TextButton(
+        onClick = {
+          haptics.tick()
+          state.advance()
+        },
+        shapes = ButtonDefaults.shapes(),
+      ) {
         Text(permission.notNowLabel)
       }
     }
