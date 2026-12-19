@@ -89,6 +89,7 @@ private fun OnboardingTaskRow(task: OnboardingTask) {
   val colors = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
   val status = task.status
+  val spokenState = status.spokenState(LocalOnboardingFlowLabels.current)
   val attention = (status as? OnboardingSetupStatus.NeedsAttention)?.message
   val detail = attention ?: task.detail
   val sizeMotion =
@@ -98,7 +99,7 @@ private fun OnboardingTaskRow(task: OnboardingTask) {
   Row(
     modifier =
       Modifier.fillMaxWidth()
-        .semantics(mergeDescendants = false) { stateDescription = status.spokenState() }
+        .semantics(mergeDescendants = false) { stateDescription = spokenState }
         .then(sizeMotion),
     horizontalArrangement = Arrangement.spacedBy(16.dp),
   ) {
@@ -211,13 +212,13 @@ private fun OnboardingTaskCompletion(title: String, message: String?) {
   }
 }
 
-private fun OnboardingSetupStatus.spokenState(): String =
+private fun OnboardingSetupStatus.spokenState(labels: OnboardingFlowLabels): String =
   when (this) {
-    OnboardingSetupStatus.Pending -> "Not started"
-    OnboardingSetupStatus.InProgress -> "In progress"
-    OnboardingSetupStatus.Completed -> "Done"
-    OnboardingSetupStatus.Skipped -> "Skipped"
-    is OnboardingSetupStatus.NeedsAttention -> "Action needed"
+    OnboardingSetupStatus.Pending -> labels.notStarted
+    OnboardingSetupStatus.InProgress -> labels.settingUp
+    OnboardingSetupStatus.Completed -> labels.completed
+    OnboardingSetupStatus.Skipped -> labels.skipped
+    is OnboardingSetupStatus.NeedsAttention -> labels.needsAttention
   }
 
 private fun sampleTaskStep(done: Boolean) =

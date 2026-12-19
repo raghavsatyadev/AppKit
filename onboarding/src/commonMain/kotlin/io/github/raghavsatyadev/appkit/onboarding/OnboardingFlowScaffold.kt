@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,7 +34,19 @@ data class OnboardingFlowLabels(
   val stepOf: (current: Int, count: Int) -> String = { current, count ->
     "Step $current of $count"
   },
+  val required: String = "Required",
+  val settingUp: String = "Setting up",
+  val completed: String = "Done",
+  val skipped: String = "Skipped",
+  val needsAttention: String = "Action needed",
+  /** Spoken by screen readers for a task that has not begun. */
+  val notStarted: String = "Not started",
+  val showSecret: String = "Show",
+  val hideSecret: String = "Hide",
 )
+
+/** Labels of the surrounding scaffold, for the step bodies. */
+internal val LocalOnboardingFlowLabels = staticCompositionLocalOf { OnboardingFlowLabels() }
 
 /**
  * Adaptive Material 3 Expressive onboarding scaffold driven by [OnboardingFlowState].
@@ -115,9 +129,13 @@ fun OnboardingFlowScaffold(
         modifier = Modifier.fillMaxSize(),
       ) { activeStep ->
         if (isWide) {
-          WideOnboardingPane(step = activeStep, state = state)
+          CompositionLocalProvider(LocalOnboardingFlowLabels provides labels) {
+            WideOnboardingPane(step = activeStep, state = state)
+          }
         } else {
-          PhoneOnboardingPane(step = activeStep, state = state)
+          CompositionLocalProvider(LocalOnboardingFlowLabels provides labels) {
+            PhoneOnboardingPane(step = activeStep, state = state)
+          }
         }
       }
     }

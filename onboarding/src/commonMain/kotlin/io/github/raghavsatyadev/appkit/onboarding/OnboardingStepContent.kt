@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -318,6 +319,7 @@ fun OnboardingReadyStepBody(
 ) {
   val colors = MaterialTheme.colorScheme
   if (step.summaryItems.isEmpty()) return
+  val hasIcons = step.summaryItems.any { it.icon != null }
   Surface(
     shape = RoundedCornerShape(22.dp),
     color = colors.surfaceContainerLow,
@@ -333,19 +335,24 @@ fun OnboardingReadyStepBody(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          Box(
-            modifier =
-              Modifier.size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(colors.primaryContainer),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              imageVector = item.icon ?: OnboardingIcons.Check,
-              contentDescription = null,
-              tint = colors.onPrimaryContainer,
-              modifier = Modifier.size(18.dp),
-            )
+          // No stand-in check mark: the row may say that something is not set up.
+          if (item.icon != null) {
+            Box(
+              modifier =
+                Modifier.size(34.dp)
+                  .clip(RoundedCornerShape(10.dp))
+                  .background(colors.primaryContainer),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(18.dp),
+              )
+            }
+          } else if (hasIcons) {
+            Spacer(Modifier.size(34.dp))
           }
           Column(Modifier.weight(1f)) {
             Text(

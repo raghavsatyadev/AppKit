@@ -57,6 +57,7 @@ private fun OnboardingTextFieldRow(
   onValueChange: (String) -> Unit,
 ) {
   var hadFocus by remember(field.id) { mutableStateOf(false) }
+  val labels = LocalOnboardingFlowLabels.current
   var visited by remember(field.id) { mutableStateOf(false) }
   var revealed by remember(field.id) { mutableStateOf(false) }
   // An error while the first characters are still being typed is noise: wait until the field is
@@ -93,7 +94,11 @@ private fun OnboardingTextFieldRow(
       if (field.secret) {
         {
           TextButton(onClick = { revealed = !revealed }, shapes = ButtonDefaults.shapes()) {
-            Text(if (revealed) "Hide" else "Show", maxLines = 1, softWrap = false)
+            Text(
+              if (revealed) labels.hideSecret else labels.showSecret,
+              maxLines = 1,
+              softWrap = false,
+            )
           }
         }
       } else null,

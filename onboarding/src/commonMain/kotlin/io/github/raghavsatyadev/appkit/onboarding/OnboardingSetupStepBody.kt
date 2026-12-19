@@ -111,7 +111,7 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
             )
             if (item.required && !isDone) {
               Text(
-                text = "Required",
+                text = LocalOnboardingFlowLabels.current.required,
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.primary,
                 fontWeight = FontWeight.SemiBold,
@@ -186,13 +186,15 @@ private fun isNarrowWindow(): Boolean {
 
 @Composable
 private fun OnboardingSetupStatusPill(status: OnboardingSetupStatus) {
+  val labels = LocalOnboardingFlowLabels.current
   val (label, tone) =
     when (status) {
-      OnboardingSetupStatus.Pending -> "Pending" to StatusTone.Muted
-      OnboardingSetupStatus.InProgress -> "Setting up" to StatusTone.Active
-      OnboardingSetupStatus.Completed -> "Done" to StatusTone.Positive
-      OnboardingSetupStatus.Skipped -> "Skipped" to StatusTone.Muted
-      is OnboardingSetupStatus.NeedsAttention -> "Action needed" to StatusTone.Negative
+      // The button already says what can be done, and an optional item is not waiting on anyone.
+      OnboardingSetupStatus.Pending -> return
+      OnboardingSetupStatus.InProgress -> labels.settingUp to StatusTone.Active
+      OnboardingSetupStatus.Completed -> labels.completed to StatusTone.Positive
+      OnboardingSetupStatus.Skipped -> labels.skipped to StatusTone.Muted
+      is OnboardingSetupStatus.NeedsAttention -> labels.needsAttention to StatusTone.Negative
     }
   StatusPill(text = label, tone = tone)
 }
