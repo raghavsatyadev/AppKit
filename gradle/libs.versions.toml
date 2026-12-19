@@ -7,7 +7,7 @@
 # flag newer versions of every library in the `update-libs` bundle.
 
 [versions]
-appkit = "0.2.15"
+appkit = "0.2.16"
 
 # SDK
 minSdk = "24"
@@ -42,6 +42,7 @@ navigation3-mp = "1.2.0"
 profileinstaller = "1.4.1"
 room3 = "3.1.0-alpha04"
 room-sqlite = "2.8.0-alpha04"
+sealite = "1.0.2"
 splashscreen = "1.2.0"
 startup = "1.2.0"
 work-manager = "2.12.0"
@@ -101,6 +102,7 @@ appkit-desktop-window = { module = "com.github.raghavsatyadev.AppKit:desktop-win
 appkit-desktop-tray = { module = "com.github.raghavsatyadev.AppKit:desktop-tray", version.ref = "appkit" }
 appkit-lan-discovery = { module = "com.github.raghavsatyadev.AppKit:lan-discovery", version.ref = "appkit" }
 appkit-backup-crypto = { module = "com.github.raghavsatyadev.AppKit:backup-crypto", version.ref = "appkit" }
+appkit-encrypted-database = { module = "com.github.raghavsatyadev.AppKit:encrypted-database", version.ref = "appkit" }
 appkit-core-utils = { module = "com.github.raghavsatyadev.AppKit:core-utils", version.ref = "appkit" }
 appkit-sample-mode = { module = "com.github.raghavsatyadev.AppKit:sample-mode", version.ref = "appkit" }
 appkit-benchmark-support = { module = "com.github.raghavsatyadev.AppKit:benchmark-support", version.ref = "appkit" }
@@ -188,6 +190,8 @@ ktor-server-websockets = { module = "io.ktor:ktor-server-websockets", version.re
 room3-runtime-mp = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
 room3-compiler-mp = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
 room-sqlite-bundled-mp = { module = "androidx.sqlite:sqlite-bundled", version.ref = "room-sqlite" }
+room-sqlite-mp = { module = "androidx.sqlite:sqlite", version.ref = "room-sqlite" }
+sealite = { module = "io.github.pasichdev:sealite", version.ref = "sealite" }
 
 # Coil
 coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }

@@ -25,6 +25,7 @@ Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module s
 | `desktop-tray` | Desktop system tray icon and menu. JVM only. |
 | `lan-discovery` | Finds devices running the same app on the local network, and announces this one (`LanAnnouncer` on desktop, `NsdAnnouncer` on Android). |
 | `backup-crypto` | Encryption helpers for backups, and `SecretStore`s backed by DPAPI, the Keychain and the Android Keystore. |
+| `encrypted-database` | Android only. A Room driver that keeps the database file encrypted (SQLCipher through [Sealite](https://github.com/pasichDev/Sealite)) with a key held by the Android Keystore, and moves the data of an existing plain database across. |
 | `core-utils` | Helpers with no UI: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, JSON decode helpers, validators and the fuzzy settings search engine. |
 | `sample-mode` | Demo data mode for screenshots and store listings: the `SampleMode` switch, a banner and a Settings entry, plus an Android intent-extra toggle for test runs. |
 | `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers: shell and permission grants, start-and-wait, find/click text, dismiss dialogs and settle. Add it to a `com.android.test` module. |
