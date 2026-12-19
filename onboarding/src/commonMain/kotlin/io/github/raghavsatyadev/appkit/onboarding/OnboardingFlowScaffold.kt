@@ -16,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 
 /** Labels for [OnboardingFlowScaffold] and [CompactOnboardingScaffold]. */
@@ -67,6 +69,7 @@ fun OnboardingFlowScaffold(
   handleSystemBack: Boolean = true,
   topBarTrailing: (@Composable () -> Unit)? = null,
 ) {
+  LaunchedEffect(Unit) { DiagnosticsManager.deferConsentPrompt() }
   val step = state.currentStep ?: return
   val haptics = rememberAppHaptics()
   val motionOn = animationsEnabled()

@@ -22,6 +22,8 @@ object DiagnosticsManager {
   private val ringBuffer = ArrayDeque<LogEntry>()
   private var lastCrashTimestampMs: Long = 0L
 
+  private var consentPromptDeferred = false
+
   fun initialize(
     config: DiagnosticsConfig,
     platform: DiagnosticsPlatform,
@@ -54,7 +56,7 @@ object DiagnosticsManager {
         initialized = true,
         hasAskedConsent = hasAsked,
         isEnabled = enabled,
-        showConsentPrompt = promptOnFirstRun && !hasAsked,
+        showConsentPrompt = promptOnFirstRun && !hasAsked && !consentPromptDeferred,
         pendingCrash = pendingCrash,
         localLogBytes = if (enabled) platform.localLogBytes() else 0L,
         localLogEntryCount = ringBuffer.size,
@@ -89,6 +91,15 @@ object DiagnosticsManager {
 
   fun dismissConsentPrompt() {
     setOptIn(false)
+  }
+
+  /**
+   * Holds the first-run consent prompt back until the next app start, without recording an answer.
+   * The onboarding scaffolds call this so the prompt never covers a setup guide.
+   */
+  fun deferConsentPrompt() {
+    consentPromptDeferred = true
+    _state.update { it.copy(showConsentPrompt = false) }
   }
 
   fun showConsentPrompt() {

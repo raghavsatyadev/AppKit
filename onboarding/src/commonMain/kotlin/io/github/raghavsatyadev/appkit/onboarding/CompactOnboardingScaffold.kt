@@ -18,12 +18,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 
 /**
  * Compact onboarding scaffold tuned for Wear OS and very narrow viewports (`< 300.dp`). Uses a
@@ -37,6 +39,7 @@ fun CompactOnboardingScaffold(
   onSkip: (() -> Unit)? = null,
   handleSystemBack: Boolean = true,
 ) {
+  LaunchedEffect(Unit) { DiagnosticsManager.deferConsentPrompt() }
   val step = state.currentStep ?: return
   val haptics = rememberAppHaptics()
   if (handleSystemBack) OnboardingSystemBack(state)

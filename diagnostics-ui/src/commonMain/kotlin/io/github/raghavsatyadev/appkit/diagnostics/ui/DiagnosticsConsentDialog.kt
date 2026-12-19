@@ -26,21 +26,20 @@ fun DiagnosticsConsentDialog(
       modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDecline,
-    title = { Text("Enable local crash & bug logs?") },
+    title = { Text("Keep logs on this device?") },
     text = {
       Column {
         Text(
           text =
-            "If you opt in, $appName can save crash traces and recent redacted diagnostic logs " +
-              "strictly on this device so you can include them when reporting a bug.",
+            "$appName can keep crash details and recent activity, so you can add them to a bug " +
+              "report.",
           style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(10.dp))
         Text(
           text =
-            "Nothing is ever uploaded automatically. You always review the redacted report and " +
-              "explicitly choose whether to open a GitHub issue. You can change or clear this " +
-              "anytime in Settings.",
+            "Nothing is sent unless you send a report, and you see it first. You can change this " +
+              "or clear the logs in Settings.",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -48,7 +47,7 @@ fun DiagnosticsConsentDialog(
     },
     confirmButton = {
       Button(onClick = onEnable) {
-        Text("Enable local logs")
+        Text("Keep logs")
       }
     },
     dismissButton = {

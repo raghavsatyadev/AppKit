@@ -1,10 +1,17 @@
 package io.github.raghavsatyadev.appkit.diagnostics.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.GitHubIssuePayload
+import kotlinx.coroutines.delay
+
+private const val CONSENT_PROMPT_DELAY_MS = 1_500L
 
 /**
  * Drop-in host composable that displays the opt-in consent prompt, pending crash dialog, and
@@ -19,6 +26,13 @@ fun DiagnosticsHost(
   val appName = DiagnosticsManager.currentConfig()?.appName ?: "This app"
 
   if (state.showConsentPrompt) {
+    // Gives a setup guide time to appear and hold the prompt back, so it never flashes over it.
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+      delay(CONSENT_PROMPT_DELAY_MS)
+      settled = true
+    }
+    if (!settled) return
     DiagnosticsConsentDialog(
       appName = appName,
       onEnable = { DiagnosticsManager.setOptIn(true) },
