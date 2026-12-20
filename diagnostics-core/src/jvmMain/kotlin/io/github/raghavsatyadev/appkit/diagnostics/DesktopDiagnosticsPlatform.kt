@@ -236,24 +236,44 @@ class DesktopDiagnosticsPlatform(
   }
 
   companion object {
+    private const val DIR_NAME = "diagnostics"
     private const val KEY_HAS_ASKED = "has_asked_consent"
     private const val KEY_ENABLED = "diagnostics_enabled"
     private const val KEY_LAST_CRASH_TS = "last_crash_ts"
 
+    /**
+     * On Windows this is `%LOCALAPPDATA%\<id>-data\diagnostics`. Never `<id>` itself: per-user
+     * installers put the app in `%LOCALAPPDATA%\<AppName>`, the same folder, and every update deletes
+     * it together with the saved consent.
+     */
     private fun resolveAppDir(appId: String): File {
       val safeId = appId.lowercase().replace(Regex("[^a-z0-9._-]+"), "-")
       val os = System.getProperty("os.name", "").lowercase()
+      if (os.startsWith("windows")) {
+        val base =
+          System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }?.let(::File)
+            ?: File(System.getProperty("user.home"), "AppData/Local")
+        val dir = File(File(base, "$safeId-data"), DIR_NAME)
+        moveOldFiles(File(File(base, safeId), DIR_NAME), dir)
+        return dir
+      }
       val base =
-        when {
-          os.contains("win") ->
-            System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }?.let(::File)
-              ?: File(System.getProperty("user.home"), "AppData/Local")
-          os.contains("mac") -> File(System.getProperty("user.home"), "Library/Application Support")
-          else ->
-            System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }?.let(::File)
-              ?: File(System.getProperty("user.home"), ".local/share")
+        if (os.contains("mac")) {
+          File(System.getProperty("user.home"), "Library/Application Support")
+        } else {
+          System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }?.let(::File)
+            ?: File(System.getProperty("user.home"), ".local/share")
         }
-      return File(File(base, safeId), "diagnostics")
+      return File(File(base, safeId), DIR_NAME)
+    }
+
+    /** Moves the files versions up to 0.2.17 kept in the install folder, if an update left them. */
+    private fun moveOldFiles(old: File, new: File) {
+      try {
+        if (new.exists() || !old.isDirectory) return
+        if (old.copyRecursively(new)) old.deleteRecursively()
+      } catch (_: Throwable) {
+      }
     }
   }
 }
