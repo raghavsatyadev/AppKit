@@ -6,6 +6,8 @@ import com.sun.jna.platform.win32.WinCrypt
 import com.sun.jna.platform.win32.WinError
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.SecureRandom
@@ -44,12 +46,19 @@ internal class DpapiDatabaseKeyStore(private val keyFile: File, appId: String) :
       it.write(sealed)
       it.fd.sync()
     }
-    Files.move(
-      temp.toPath(),
-      keyFile.toPath(),
-      StandardCopyOption.REPLACE_EXISTING,
-      StandardCopyOption.ATOMIC_MOVE,
-    )
+    try {
+      Files.move(
+        temp.toPath(),
+        keyFile.toPath(),
+        StandardCopyOption.REPLACE_EXISTING,
+        StandardCopyOption.ATOMIC_MOVE,
+      )
+    } catch (_: AtomicMoveNotSupportedException) {
+      Files.move(temp.toPath(), keyFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    } catch (_: IOException) {
+      Thread.sleep(RETRY_DELAY_MS)
+      Files.move(temp.toPath(), keyFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
     val stored = unseal()
     check(stored != null && stored.contentEquals(key)) { "Database key was not saved" }
     stored.fill(0)

@@ -74,10 +74,12 @@ internal constructor(
    * it was compared with the original, so an existing [encryptedFile] is always complete.
    */
   private fun migratePlainDatabase(plainFile: File, encryptedFile: File, key: SealiteKey) {
+    encryptedFile.parentFile?.mkdirs()
     val stagingFile = File(encryptedFile.path + STAGING_SUFFIX)
     deleteDatabaseFiles(stagingFile)
     deleteInterruptedCopies(stagingFile)
-    if (plainFile.length() == 0L) return
+    val walFile = File(plainFile.path + "-wal")
+    if (plainFile.length() == 0L && walFile.length() == 0L) return
 
     Sealite.encryptPlaintext(plainFile.path, stagingFile.path, key)
     verifyCopy(plainFile, stagingFile, key)

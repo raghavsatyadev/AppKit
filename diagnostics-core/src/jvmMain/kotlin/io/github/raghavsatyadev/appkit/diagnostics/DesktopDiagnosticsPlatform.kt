@@ -270,10 +270,25 @@ class DesktopDiagnosticsPlatform(
     /** Moves the files versions up to 0.2.17 kept in the install folder, if an update left them. */
     private fun moveOldFiles(old: File, new: File) {
       try {
-        if (new.exists() || !old.isDirectory) return
-        if (old.copyRecursively(new)) old.deleteRecursively()
+        if (!old.isDirectory) return
+        if (copyMissing(old, new)) old.deleteRecursively()
       } catch (_: Throwable) {
       }
+    }
+
+    private fun copyMissing(src: File, dst: File): Boolean {
+      if (src.isDirectory) {
+        if (!dst.exists() && !dst.mkdirs()) return false
+        val children = src.listFiles() ?: return false
+        var allOk = true
+        for (child in children) {
+          if (!copyMissing(child, File(dst, child.name))) allOk = false
+        }
+        return allOk
+      }
+      if (dst.exists()) return true
+      val parentReady = dst.parentFile?.let { it.exists() || it.mkdirs() } != false
+      return parentReady && runCatching { src.copyTo(dst) }.isSuccess
     }
   }
 }

@@ -9,5 +9,5 @@ plugins {
 
 allprojects {
   group = "com.github.raghavsatyadev.AppKit"
-  version = "0.2.18"
+  version = "0.2.19"
 }

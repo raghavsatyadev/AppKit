@@ -7,6 +7,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Lets an AI agent read and set every setting of a desktop app through files in its config folder:
@@ -23,12 +25,22 @@ class AgentSettingsFolder(
   private val pollMs: Long = 3_000L,
   private val keepExportMs: Long = 60_000L,
 ) {
+  private val mutex = Mutex()
+
   /** Applies a waiting import and answers a waiting export; call before the UI reads settings. */
   suspend fun applyPending() {
-    handleSettingsDrop(dir, importJson)
-    if (exportIfRequested(dir, exportJson) != null) return
-    val age = System.currentTimeMillis() - File(dir, SettingsTransferFiles.CURRENT).lastModified()
-    if (age > keepExportMs) deleteSettingsCopies(dir)
+    mutex.withLock {
+      handleSettingsDrop(dir, importJson)
+      if (exportIfRequested(dir, exportJson) != null) return@withLock
+      val current = File(dir, SettingsTransferFiles.CURRENT)
+      val expired = current.exists() && System.currentTimeMillis() - current.lastModified() > keepExportMs
+      if (expired) {
+        deleteSettingsCopies(dir)
+      } else {
+        val applied = File(dir, SettingsTransferFiles.APPLIED)
+        if (applied.exists()) applied.delete()
+      }
+    }
   }
 
   /** Polls [dir] for drops until [scope] ends. */
