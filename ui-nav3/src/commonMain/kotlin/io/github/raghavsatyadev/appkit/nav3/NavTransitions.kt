@@ -57,12 +57,14 @@ object NavTransitions {
    * Both screens hold still while a detail screen grows out of its card (or shrinks back into it):
    * the shared bounds carry the whole motion, and the old screen stays drawn until its last frames.
    *
-   * Both tracks must be real, timed animations that span the container's full duration. Under
-   * predictive back NavDisplay drives a SeekableTransitionState and seeks by the longest track:
-   * `EnterTransition.None`, or a fade to alpha 1, gives it nothing to seek, so the gesture stops
-   * scrubbing and the shared bounds snap to the end. A near-invisible `fadeIn(initialAlpha = 0.99f)`
-   * and a `fadeOut` delayed to the last [HOLD_FADE_DURATION] ms keep both screens on screen while
-   * the bounds move, and give the transition a seekable length of [CONTAINER_DURATION].
+   * Both tracks must be real, timed animations that span the container's full duration. On Compose
+   * Multiplatform targets, NavDisplay drives a SeekableTransitionState under predictive back and
+   * seeks by the longest track: `EnterTransition.None`, or a fade to alpha 1, gives it nothing to
+   * seek, so the gesture stops scrubbing and the shared bounds snap to the end. On Android, nav3
+   * 1.3 defers the transition during the gesture and seeks shared bounds through `SeekToTarget`.
+   * A near-invisible `fadeIn(initialAlpha = 0.99f)` and a `fadeOut` delayed to the last
+   * [HOLD_FADE_DURATION] ms keep both screens on screen while the bounds move, and give the
+   * transition a seekable length of [CONTAINER_DURATION].
    */
   fun hold(): ContentTransform =
     fadeIn(tween(CONTAINER_DURATION), initialAlpha = 0.99f) togetherWith

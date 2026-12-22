@@ -42,6 +42,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -70,7 +71,15 @@ internal constructor(
   private val progress = Animatable(0f)
   private val layerPaint = Paint()
   private var job: Job? = null
+  private var pending: (() -> Unit)? = null
   private var generation = 0L
+
+  private fun commitChange(change: () -> Unit) {
+    if (pending === change) {
+      pending = null
+      change()
+    }
+  }
 
   /**
    * Set while a change waits for the host to record the next frame into [layer]. Read in draw, so
@@ -97,9 +106,12 @@ internal constructor(
   fun start(center: Offset, change: () -> Unit) {
     val gen = ++generation
     job?.cancel()
+    pending?.let(::commitChange)
+    pending = change
     still = null
     captureRequest = null
-    job = scope.launch {
+    // Undispatched, so the body (and its `finally`) always runs, even if the scope ends right away.
+    job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
       try {
         val before = themeKey()
         val request = CompletableDeferred<Unit>()
@@ -108,13 +120,13 @@ internal constructor(
         captureRequest = null
         val image = if (recorded) runCatching { layer.toImageBitmap() }.getOrNull() else null
         if (image == null) {
-          change()
+          commitChange(change)
           return@launch
         }
         origin = center - hostOffset
         progress.snapTo(0f)
         still = image
-        change()
+        commitChange(change)
         val shown =
           withTimeoutOrNull(THEME_WAIT_MILLIS) {
             snapshotFlow { themeKey() }.first { it != before }
@@ -123,6 +135,7 @@ internal constructor(
           progress.animateTo(1f, RevealSpec)
         }
       } finally {
+        commitChange(change)
         // A cancelled job must never clear the state of the reveal that replaced it.
         if (generation == gen) {
           captureRequest = null

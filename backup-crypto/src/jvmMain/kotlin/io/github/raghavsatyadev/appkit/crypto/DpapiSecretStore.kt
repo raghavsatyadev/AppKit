@@ -22,6 +22,8 @@ class DpapiSecretStore(
 
   override val available = true
 
+  override fun has(name: String): Boolean = Files.exists(file(name))
+
   override fun get(name: String): String? {
     val file = file(name)
     if (!Files.exists(file)) return null
@@ -50,8 +52,12 @@ class DpapiSecretStore(
     Files.createDirectories(dir)
     val sealed = Crypt32Util.cryptProtectData(value.toByteArray(Charsets.UTF_8), entropyBytes, FLAGS, "", null)
     val temp = Files.createTempFile(dir, name, ".tmp")
-    Files.write(temp, sealed)
-    Files.move(temp, file(name), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    try {
+      Files.write(temp, sealed)
+      Files.move(temp, file(name), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    } finally {
+      Files.deleteIfExists(temp)
+    }
   }
 
   override fun remove(name: String) {

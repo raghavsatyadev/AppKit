@@ -73,9 +73,12 @@ object DiagnosticsManager {
       p.pruneOldFiles(cfg.maxRetentionDays)
       installHandlerInternal(p)
     } else {
+      _state.update { it.copy(isEnabled = false) }
       p.uninstallCrashHandler()
-      withDiagnosticsLock { ringBuffer.clear() }
-      p.clearAllLocalFiles()
+      withDiagnosticsLock {
+        ringBuffer.clear()
+        p.clearAllLocalFiles()
+      }
     }
     _state.update {
       it.copy(
@@ -122,13 +125,14 @@ object DiagnosticsManager {
 
     val entryCount =
       withDiagnosticsLock {
+        if (!_state.value.isEnabled) return@withDiagnosticsLock null
         if (ringBuffer.size >= cfg.maxLogEntries) {
           ringBuffer.removeFirst()
         }
         ringBuffer.addLast(entry)
+        p.appendLogLine(entry.formatLine(), cfg.maxLogFileBytes)
         ringBuffer.size
-      }
-    p.appendLogLine(entry.formatLine(), cfg.maxLogFileBytes)
+      } ?: return
 
     _state.update {
       it.copy(
@@ -251,13 +255,14 @@ object DiagnosticsManager {
     if (payload.wasTruncated) {
       p.copyToClipboard("${config?.appName ?: "App"} Diagnostic Report", payload.fullMarkdown)
     }
+    val sentCrash = _state.value.activeBugReport?.crashReport != null
     val opened = p.openUrl(payload.url)
     if (opened) {
-      p.clearPendingCrash()
+      if (sentCrash) p.clearPendingCrash()
       _state.update {
         it.copy(
           activeBugReport = null,
-          pendingCrash = null,
+          pendingCrash = if (sentCrash) null else it.pendingCrash,
           lastStatusMessage =
             if (payload.wasTruncated) "Opened GitHub. Full redacted logs copied to clipboard."
             else "Opened GitHub issue in browser.",
@@ -292,8 +297,10 @@ object DiagnosticsManager {
 
   fun clearAllLocalData() {
     val p = platform ?: return
-    withDiagnosticsLock { ringBuffer.clear() }
-    p.clearAllLocalFiles()
+    withDiagnosticsLock {
+      ringBuffer.clear()
+      p.clearAllLocalFiles()
+    }
     _state.update {
       it.copy(
         pendingCrash = null,

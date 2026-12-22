@@ -14,3 +14,8 @@ internal actual suspend fun platformDownload(
   headers: Map<String, String>,
   onProgress: (done: Long, total: Long?) -> Unit,
 ): Unit = throw UnsupportedOperationException("GitHub self-update is not available on iOS")
+
+internal actual suspend fun platformFileSha256(path: String): String =
+  throw UnsupportedOperationException("GitHub self-update is not available on iOS")
+
+internal actual fun platformDeleteFile(path: String) = Unit

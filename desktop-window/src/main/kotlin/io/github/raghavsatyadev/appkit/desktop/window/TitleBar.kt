@@ -6,8 +6,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -183,8 +181,6 @@ private fun CaptionButton(
                     if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary)
                     else Modifier
                 )
-                .hoverable(interaction)
-                .focusable(interactionSource = interaction)
                 .clickable(
                     interactionSource = interaction,
                     indication = null,

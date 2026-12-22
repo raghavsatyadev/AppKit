@@ -173,9 +173,13 @@ class AndroidDiagnosticsPlatform(
         if (match.reason == ApplicationExitInfo.REASON_ANR) "ANR (Application Not Responding)"
         else "Native crash (signal ${match.status})"
       val trace =
-        try {
-          match.traceInputStream?.bufferedReader()?.use { it.readText().take(6000) }.orEmpty()
-        } catch (_: Throwable) {
+        if (match.reason == ApplicationExitInfo.REASON_ANR) {
+          try {
+            match.traceInputStream?.bufferedReader()?.use { it.readText().take(6000) }.orEmpty()
+          } catch (_: Throwable) {
+            ""
+          }
+        } else {
           ""
         }
       val desc = match.description?.takeIf { it.isNotBlank() } ?: kindLabel

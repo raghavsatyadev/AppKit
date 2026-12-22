@@ -156,9 +156,17 @@ class OnboardingFlowState(
 
   /** Returns to a saved position, preferring [stepId] in case the path changed meanwhile. */
   internal fun restoreStep(index: Int, stepId: String) {
-    rawStepIndex =
+    val target =
       steps.indexOfFirst { it.id == stepId }.takeIf { it >= 0 }
         ?: if (steps.isEmpty()) 0 else index.coerceIn(0, steps.lastIndex)
+    val missingSecretIndex =
+      (0 until target).firstOrNull { i ->
+        val step = steps[i] as? OnboardingStep.TextInputStep ?: return@firstOrNull false
+        step.fields.any { field ->
+          field.secret && field.required && answers.fieldValue(step.id, field).isBlank()
+        }
+      }
+    rawStepIndex = missingSecretIndex ?: target
   }
 
   private fun clampIndex() {

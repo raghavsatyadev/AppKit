@@ -11,11 +11,16 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -124,11 +129,7 @@ fun EmptyState(
     enter = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), 0.92f),
     modifier = modifier.fillMaxSize(),
   ) {
-    Column(
-      Modifier.fillMaxSize().padding(32.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    CenteredScrollableColumn(contentPadding = 32.dp) {
       Box(contentAlignment = Alignment.Center) {
         DriftingShape(color = MaterialTheme.colorScheme.primaryContainer, size = 160.dp)
         Icon(
@@ -164,11 +165,7 @@ fun ErrorState(
   modifier: Modifier = Modifier,
   retryLabel: String = "Retry",
 ) {
-  Column(
-    modifier.fillMaxSize().padding(32.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
+  CenteredScrollableColumn(modifier = modifier, contentPadding = 32.dp) {
     Icon(
       AppKitIcons.ErrorOutline,
       contentDescription = null,
@@ -182,6 +179,29 @@ fun ErrorState(
       modifier = Modifier.widthIn(max = 480.dp),
     )
     Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(retryLabel) }
+  }
+}
+
+@Composable
+internal fun CenteredScrollableColumn(
+  modifier: Modifier = Modifier,
+  contentPadding: Dp = 32.dp,
+  verticalSpacing: Dp = 16.dp,
+  content: @Composable ColumnScope.() -> Unit,
+) {
+  BoxWithConstraints(modifier.fillMaxSize()) {
+    val columnModifier =
+      if (constraints.hasBoundedHeight) {
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+      } else {
+        Modifier.fillMaxSize()
+      }
+    Column(
+      columnModifier.padding(contentPadding),
+      verticalArrangement = Arrangement.spacedBy(verticalSpacing, Alignment.CenterVertically),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      content = content,
+    )
   }
 }
 

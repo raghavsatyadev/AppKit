@@ -13,14 +13,19 @@ import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.appkit.updater.GitHubReleasesClient
 import io.github.raghavsatyadev.appkit.updater.SemVer
 import java.io.File
+import java.io.FileInputStream
+import java.security.MessageDigest
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -57,6 +62,7 @@ class AndroidGitHubUpdater(
 
   private var offer: AppUpdate? = null
   private var job: Job? = null
+  private var installJob: Job? = null
   private var checkedThisSession = false
 
   /** The user asked for the running check, so "up to date" and failures show too. */
@@ -68,8 +74,8 @@ class AndroidGitHubUpdater(
       context.packageManager.canRequestPackageInstalls()
 
   override fun check(manual: Boolean) {
+    if (installJob?.isActive == true) return
     val busy = job?.isActive == true
-    if (busy && _state.value is AppUpdateState.Downloading) return
     if (manual) {
       showResult = true
       _state.value = AppUpdateState.Checking
@@ -84,6 +90,8 @@ class AndroidGitHubUpdater(
     job =
       scope.launch {
         val result = runCatching { client.latestRelease() }.onFailure(::logUnlessCancel)
+        (result.exceptionOrNull() as? CancellationException)?.let { throw it }
+        coroutineContext.ensureActive()
         if (result.isSuccess) prefs.edit().putLong(LAST_CHECK, System.currentTimeMillis()).apply()
         val latest = result.getOrNull()
         val isNewer = latest != null && SemVer.isNewerVersion(latest.tag, currentVersion)
@@ -105,11 +113,16 @@ class AndroidGitHubUpdater(
   override fun install() {
     val update = offer ?: return
     if (job?.isActive == true) return
-    job =
+    installJob =
       scope.launch {
         val apk = apkFile(update.version)
+        val expectedSha = update.sha256?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         val cachedValid =
-          apk.exists() && (update.sizeBytes <= 0L || apk.length() == update.sizeBytes)
+          apk.exists() &&
+            (update.sizeBytes <= 0L || apk.length() == update.sizeBytes) &&
+            (expectedSha == null || runCatching { fileSha256(apk) }.getOrNull() == expectedSha)
+        // Dismissed while hashing: keep the file and leave the state alone.
+        coroutineContext.ensureActive()
         if (!cachedValid) {
           if (apk.exists()) apk.delete()
           _state.value = AppUpdateState.Downloading(update.version, null)
@@ -117,10 +130,15 @@ class AndroidGitHubUpdater(
           val downloaded =
             runCatching {
                 client.download(update, apk.absolutePath) { progress ->
-                  _state.value = AppUpdateState.Downloading(update.version, progress)
+                  _state.update {
+                    if (it is AppUpdateState.Downloading) AppUpdateState.Downloading(update.version, progress)
+                    else it
+                  }
                 }
               }
               .onFailure(::logUnlessCancel)
+          // A socket error after a dismiss must not reopen the dialog.
+          coroutineContext.ensureActive()
           if (downloaded.isFailure) {
             val error = downloaded.exceptionOrNull()
             if (error is CancellationException) throw error
@@ -134,10 +152,13 @@ class AndroidGitHubUpdater(
         }
         installApk(apk)
       }
+    job = installJob
   }
 
   override fun dismiss() {
     showResult = false
+    installJob?.cancel()
+    installJob = null
     job?.cancel()
     job = null
     _state.value = AppUpdateState.Idle
@@ -211,4 +232,19 @@ class AndroidGitHubUpdater(
 
   private fun apkFile(version: String): File =
     File(File(context.cacheDir, UPDATES_DIR), "$apkPrefix-v$version.apk")
+
+  private suspend fun fileSha256(file: File): String =
+    withContext(Dispatchers.IO) {
+      val digest = MessageDigest.getInstance("SHA-256")
+      val buffer = ByteArray(64 * 1024)
+      FileInputStream(file).use { input ->
+        while (true) {
+          coroutineContext.ensureActive()
+          val read = input.read(buffer)
+          if (read < 0) break
+          digest.update(buffer, 0, read)
+        }
+      }
+      digest.digest().joinToString("") { "%02x".format(it) }
+    }
 }

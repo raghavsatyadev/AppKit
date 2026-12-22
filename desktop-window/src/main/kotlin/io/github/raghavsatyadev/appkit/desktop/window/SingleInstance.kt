@@ -129,7 +129,8 @@ class SingleInstance(private val dir: File) {
             onHandoff()
             return@thread
           }
-          onShow(decodeArgs(line))
+          runCatching { onShow(decodeArgs(line)) }
+            .onFailure { DesktopLog("appkit.single-instance").warn("Could not handle message", it) }
         }
       }
     }

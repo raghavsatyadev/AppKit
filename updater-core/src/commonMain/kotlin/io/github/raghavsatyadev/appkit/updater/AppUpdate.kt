@@ -16,6 +16,7 @@ data class AppUpdate(
   val downloadUrl: String?,
   val sizeBytes: Long,
   val assetName: String?,
+  val sha256: String? = null,
 ) {
   /** The release carries an asset this platform can install. */
   val hasAsset: Boolean

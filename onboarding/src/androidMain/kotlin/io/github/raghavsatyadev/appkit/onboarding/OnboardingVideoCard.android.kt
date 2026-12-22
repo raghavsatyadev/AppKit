@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.appkit.onboarding
 
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.widget.VideoView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,11 +61,16 @@ actual fun OnboardingVideoCard(
           factory = { context ->
             VideoView(context).apply {
               videoViewRef = this
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE)
+              }
               setOnPreparedListener { mediaPlayer ->
                 mediaPlayer.isLooping = true
                 mediaPlayer.setVolume(0f, 0f)
                 isVideoReady = true
-                start()
+                if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                  start()
+                }
               }
               setOnErrorListener { _, _, _ ->
                 hasError = true
@@ -78,7 +85,12 @@ actual fun OnboardingVideoCard(
             }
           },
           update = { view ->
-            if (!hasError && !view.isPlaying && isVideoReady) {
+            if (
+              !hasError &&
+                !view.isPlaying &&
+                isVideoReady &&
+                lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            ) {
               runCatching { view.start() }
             }
           },

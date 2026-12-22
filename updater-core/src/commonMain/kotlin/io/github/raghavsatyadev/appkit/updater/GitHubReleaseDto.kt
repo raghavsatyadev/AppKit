@@ -18,4 +18,5 @@ internal data class GitHubAssetDto(
   val name: String,
   @SerialName("browser_download_url") val downloadUrl: String,
   val size: Long = 0,
+  val digest: String? = null,
 )

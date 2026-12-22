@@ -18,6 +18,12 @@ class KeychainSecretStore(private val service: String, private val label: String
 
   override val available = true
 
+  override fun has(name: String): Boolean {
+    val result = run(listOf("find-generic-password", "-s", service, "-a", SecretStore.checkName(name)))
+    // A timeout or a locked keychain is not a missing item.
+    return result == null || result.first != ITEM_NOT_FOUND
+  }
+
   override fun get(name: String): String? {
     val result = run(listOf("find-generic-password", "-s", service, "-a", SecretStore.checkName(name), "-w"))
     if (result == null || result.first != 0) return null
@@ -42,11 +48,22 @@ class KeychainSecretStore(private val service: String, private val label: String
     try {
       val process = ProcessBuilder(listOf(SECURITY) + args).redirectError(ProcessBuilder.Redirect.DISCARD).start()
       process.outputStream.use { out -> input?.let { out.write(it.toByteArray(Charsets.UTF_8)) } }
-      val output = process.inputStream.bufferedReader().readText()
+      var output = ""
+      val reader =
+        Thread(
+            { output = runCatching { process.inputStream.bufferedReader().readText() }.getOrDefault("") },
+            "keychain-read",
+          )
+          .apply {
+            isDaemon = true
+            start()
+          }
       if (!process.waitFor(TIMEOUT_S, TimeUnit.SECONDS)) {
         process.destroyForcibly()
+        reader.join(1_000)
         null
       } else {
+        reader.join(1_000)
         process.exitValue() to output
       }
     } catch (e: Exception) {
@@ -55,6 +72,8 @@ class KeychainSecretStore(private val service: String, private val label: String
     }
 
   private companion object {
+    /** Exit code of `security` for errSecItemNotFound. */
+    const val ITEM_NOT_FOUND = 44
     const val SECURITY = "/usr/bin/security"
     const val TIMEOUT_S = 15L
   }

@@ -3,17 +3,22 @@ package io.github.raghavsatyadev.appkit.lan
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -45,26 +50,50 @@ class NsdDiscovery(
         return@flow
       }
     }
-    emitAll(search())
+    emitAll(
+      search().retryWhen { cause, _ ->
+        if (cause is IOException) {
+          delay(5.seconds)
+          true
+        } else {
+          false
+        }
+      }
+    )
   }
 
   private fun search(): Flow<List<DiscoveredService>> = callbackFlow {
     val found = ConcurrentHashMap<String, DiscoveredService>()
+    val resolveJobs = ConcurrentHashMap<String, Job>()
+    // Call while holding `found`, so an older list can't be sent after a newer one.
     fun send() = trySend(found.values.sortedBy { it.name })
     val listener =
       object : NsdManager.DiscoveryListener {
         override fun onServiceFound(info: NsdServiceInfo) {
-          launch {
-            found[info.serviceName] = resolve(info) ?: return@launch
-            send()
-          }
+          val name = info.serviceName
+          val job =
+            launch {
+              val resolved = resolve(info) ?: return@launch
+              synchronized(found) {
+                ensureActive()
+                found[name] = resolved
+                send()
+              }
+            }
+          resolveJobs.put(name, job)?.cancel()
+          job.invokeOnCompletion { resolveJobs.remove(name, job) }
         }
 
         override fun onServiceLost(info: NsdServiceInfo) {
-          if (found.remove(info.serviceName) != null) send()
+          synchronized(found) {
+            resolveJobs.remove(info.serviceName)?.cancel()
+            if (found.remove(info.serviceName) != null) send()
+          }
         }
 
-        override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
+        override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
+          close(IOException("NSD start failed: $errorCode"))
+        }
 
         override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
 
@@ -72,17 +101,27 @@ class NsdDiscovery(
 
         override fun onDiscoveryStopped(serviceType: String) = Unit
       }
-    send()
+    synchronized(found) { send() }
     nsd.discoverServices(type, NsdManager.PROTOCOL_DNS_SD, listener)
     awaitClose { runCatching { nsd.stopServiceDiscovery(listener) } }
   }
 
   private suspend fun resolve(info: NsdServiceInfo): DiscoveredService? =
-    withTimeoutOrNull(resolveTimeout) {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        resolveWithCallback(info)
-      } else {
-        resolving.withLock { resolveLegacy(info) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      withTimeoutOrNull(resolveTimeout) { resolveWithCallback(info) }
+    } else {
+      resolving.withLock {
+        // A timed-out resolve can't be cancelled before Android 14 and keeps the only slot busy, so
+        // wait for it instead of dropping the next service.
+        repeat(LEGACY_ATTEMPTS) { attempt ->
+          val outcome = withTimeoutOrNull(resolveTimeout) { resolveLegacy(info) } ?: return@withLock null
+          if (outcome.alreadyActive && attempt < LEGACY_ATTEMPTS - 1) {
+            delay(1.seconds)
+          } else {
+            return@withLock outcome.service
+          }
+        }
+        null
       }
     }
 
@@ -112,19 +151,31 @@ class NsdDiscovery(
     }
   }
 
+  private data class LegacyResolveResult(
+    val service: DiscoveredService?,
+    val alreadyActive: Boolean = false,
+  )
+
   @Suppress("DEPRECATION")
-  private suspend fun resolveLegacy(info: NsdServiceInfo): DiscoveredService? =
+  private suspend fun resolveLegacy(info: NsdServiceInfo): LegacyResolveResult =
     suspendCancellableCoroutine { continuation ->
       nsd.resolveService(
         info,
         object : NsdManager.ResolveListener {
           override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
-            if (continuation.isActive) continuation.resume(null)
+            if (continuation.isActive) {
+              continuation.resume(
+                LegacyResolveResult(
+                  service = null,
+                  alreadyActive = errorCode == NsdManager.FAILURE_ALREADY_ACTIVE,
+                )
+              )
+            }
           }
 
           override fun onServiceResolved(resolved: NsdServiceInfo) {
             val service = toService(resolved, listOfNotNull(resolved.host?.hostAddress))
-            if (continuation.isActive) continuation.resume(service)
+            if (continuation.isActive) continuation.resume(LegacyResolveResult(service = service))
           }
         },
       )
@@ -143,6 +194,7 @@ class NsdDiscovery(
     )
 
   private companion object {
+    const val LEGACY_ATTEMPTS = 10
     val EXECUTOR = Executors.newSingleThreadExecutor()
   }
 }

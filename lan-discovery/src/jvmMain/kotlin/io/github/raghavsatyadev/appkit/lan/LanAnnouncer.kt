@@ -48,7 +48,12 @@ class LanAnnouncer(
     if (isMac) return announceMac(at)
     try {
       val created = JmDNS.create(InetAddress.getByName(at.host), instanceName)
-      created.registerService(serviceInfo(at.port))
+      try {
+        created.registerService(serviceInfo(at.port))
+      } catch (e: Exception) {
+        runCatching { created.close() }
+        throw e
+      }
       dns = created
       log.info("Announced $type on ${at.host}:${at.port}")
     } catch (e: Exception) {

@@ -193,21 +193,24 @@ internal class WindowsTrayIcon(
   }
 
   private fun run() {
+    val registeredClass = "$className-${System.nanoTime()}"
+    var instance: WinDef.HMODULE? = null
+    var registered = false
     try {
-      val instance = Kernel32.INSTANCE.GetModuleHandle(null)
+      instance = Kernel32.INSTANCE.GetModuleHandle(null)
       val windowClass =
         WinUser.WNDCLASSEX().apply {
           hInstance = instance
           lpfnWndProc = windowProc
-          lpszClassName = className
+          lpszClassName = registeredClass
         }
-      User32.INSTANCE.RegisterClassEx(windowClass)
+      registered = User32.INSTANCE.RegisterClassEx(windowClass).toInt() != 0
       // A hidden top-level window rather than a message-only one: only top-level windows get the
       // TaskbarCreated broadcast after Explorer restarts.
       val window =
         User32.INSTANCE.CreateWindowEx(
           0,
-          className,
+          registeredClass,
           tooltip,
           0,
           0,
@@ -233,6 +236,10 @@ internal class WindowsTrayIcon(
       User32.INSTANCE.DispatchMessage(message)
     }
     if (ownsIcon) User32.INSTANCE.DestroyIcon(icon)
+    if (registered && instance != null) {
+      User32.INSTANCE.UnregisterClass(registeredClass, instance)
+    }
+    hwnd = null
   }
 
   private fun addIcon(window: WinDef.HWND) {

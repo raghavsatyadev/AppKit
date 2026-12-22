@@ -120,11 +120,11 @@ internal constructor(
   /** Keeps a database that no key opens any more, so nothing is destroyed, and starts afresh. */
   private fun setAside(encryptedFile: File) {
     logError("The encrypted database cannot be read; starting a new one")
-    unreadableDir.mkdirs()
+    val bucket = File(unreadableDir, System.currentTimeMillis().toString())
+    bucket.mkdirs()
     for (suffix in listOf("") + SIDE_FILE_SUFFIXES) {
       val file = File(encryptedFile.path + suffix)
-      val target = File(unreadableDir, file.name)
-      target.delete()
+      val target = File(bucket, file.name)
       if (file.exists() && !file.renameTo(target)) {
         throw IOException("Could not set the unreadable database aside")
       }

@@ -17,6 +17,9 @@ interface SecretStore {
 
   fun get(name: String): String?
 
+  /** `true` when an entry for [name] exists in the store, even if it could not be decrypted. */
+  fun has(name: String): Boolean = get(name) != null
+
   fun put(name: String, value: String)
 
   fun remove(name: String)
@@ -81,6 +84,7 @@ class SecretStoreDeviceKeys(private val secrets: SecretStore, private val name: 
       secrets.get(name)?.let { runCatching { Base64.decode(it.trim()) }.getOrNull() }?.takeIf {
         it.size == ID_BYTES + KEY_BYTES
       }
+    if (stored == null && secrets.has(name)) return null
     val bytes =
       stored
         ?: CryptographySystem.getDefaultRandom().nextBytes(ID_BYTES + KEY_BYTES).also {

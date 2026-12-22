@@ -30,6 +30,13 @@ class KeystoreSecretStore(private val dir: File, private val keyAlias: String = 
   }
 
   @Synchronized
+  override fun has(name: String): Boolean {
+    val base = File(dir, "${SecretStore.checkName(name)}.sealed")
+    val backup = File("${base.path}.bak")
+    return base.exists() || backup.exists()
+  }
+
+  @Synchronized
   override fun get(name: String): String? {
     val file = file(name)
     val bytes =

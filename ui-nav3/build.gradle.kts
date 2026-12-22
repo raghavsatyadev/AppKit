@@ -35,5 +35,13 @@ kotlin {
       implementation(libs.compose.foundation)
       api(libs.compose.ui)
     }
+
+    androidMain.dependencies {
+      api(libs.navigation3.runtime)
+      api(libs.navigation3.ui)
+      api(libs.androidx.compose.animation)
+      api(libs.androidx.compose.foundation)
+      api(libs.androidx.compose.ui)
+    }
   }
 }

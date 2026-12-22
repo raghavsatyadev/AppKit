@@ -58,9 +58,22 @@ class JvmMdnsProbe(
   /** A [LanDiscovery] that probes the multicast group every [interval]. */
   fun asDiscovery(interval: Duration = 3.seconds): LanDiscovery = LanDiscovery {
     flow<List<DiscoveredService>> {
+        // One entry per service and address, with the rounds it has missed.
+        val tracked = LinkedHashMap<String, Pair<DiscoveredService, Int>>()
         emit(emptyList())
         while (true) {
-          emit(discoverMulticast().sortedBy { it.name })
+          val round = discoverMulticast().associateBy { "${it.serviceType}:${it.name}:${it.address}" }
+          for ((key, service) in round) tracked[key] = service to 0
+          val iterator = tracked.entries.iterator()
+          while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.key !in round) {
+              val missed = entry.value.second + 1
+              if (missed >= 3) iterator.remove()
+              else entry.setValue(entry.value.first to missed)
+            }
+          }
+          emit(tracked.values.map { it.first }.sortedWith(compareBy({ it.name }, { it.serviceType }, { it.address })))
           delay(interval)
         }
       }

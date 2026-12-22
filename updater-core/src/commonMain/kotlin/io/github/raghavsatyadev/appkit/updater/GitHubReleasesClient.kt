@@ -70,11 +70,30 @@ class GitHubReleasesClient(
       val size = total ?: update.sizeBytes.takeIf { it > 0 }
       onProgress(size?.let { (done.toFloat() / it).coerceIn(0f, 1f) })
     }
+    val expectedSha = update.sha256?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+    if (expectedSha != null) {
+      val actualSha = platformFileSha256(targetPath)
+      if (!actualSha.equals(expectedSha, ignoreCase = true)) {
+        platformDeleteFile(targetPath)
+        error("Downloaded file checksum mismatch")
+      }
+    }
   }
 
   private fun GitHubReleaseDto.toAppUpdate(): AppUpdate {
     val asset =
       assetSelector(assets.map { ReleaseAsset(it.name, it.downloadUrl, it.size) })
+    val sha256 =
+      asset?.let { chosen ->
+        assets
+          .firstOrNull { it.downloadUrl == chosen.downloadUrl }
+          ?.digest
+          ?.takeIf { it.startsWith("sha256:", ignoreCase = true) }
+          ?.substring(7)
+          ?.trim()
+          ?.lowercase()
+          ?.takeIf { it.isNotEmpty() }
+      }
     return AppUpdate(
       version = SemVer.clean(tagName),
       tag = tagName,
@@ -82,6 +101,7 @@ class GitHubReleasesClient(
       downloadUrl = asset?.downloadUrl,
       sizeBytes = asset?.sizeBytes ?: 0L,
       assetName = asset?.name,
+      sha256 = sha256,
     )
   }
 

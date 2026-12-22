@@ -51,7 +51,7 @@ class WindowsCaption private constructor(private val hwnd: WinDef.HWND) {
     /** Hover and press state of the maximise button, which Compose cannot see. */
     val maxButton: StateFlow<MaxButtonState> = maxState.asStateFlow()
 
-    private var previous: Pointer? = null
+    @Volatile private var previous: Pointer? = null
     private var trackingLeave = false
 
     // Kept in a field: JNA callbacks must stay reachable while Windows can call them.
@@ -62,8 +62,10 @@ class WindowsCaption private constructor(private val hwnd: WinDef.HWND) {
     private val children = CopyOnWriteArraySet<ChildHook>()
 
     private fun install(): Boolean {
-        previous = Api.INSTANCE.SetWindowLongPtr(hwnd, GWLP_WNDPROC, proc)
+        previous = Api.INSTANCE.GetWindowLongPtr(hwnd, GWLP_WNDPROC)
         if (previous == null) return false
+        val prev = Api.INSTANCE.SetWindowLongPtr(hwnd, GWLP_WNDPROC, proc) ?: return false
+        previous = prev
         live += this
         hookChildren()
         // Makes Windows ask for the new client area at once.
@@ -151,7 +153,7 @@ class WindowsCaption private constructor(private val hwnd: WinDef.HWND) {
 
     /** Sends the child's title-bar, maximise-button and resize points on to the frame. */
     private inner class ChildHook(private val child: WinDef.HWND) {
-        private var previous: Pointer? = null
+        @Volatile private var previous: Pointer? = null
 
         private val proc = WinUser.WindowProc { window, message, wParam, lParam ->
             when (message) {
@@ -167,8 +169,11 @@ class WindowsCaption private constructor(private val hwnd: WinDef.HWND) {
         }
 
         fun install(): Boolean {
-            previous = Api.INSTANCE.SetWindowLongPtr(child, GWLP_WNDPROC, proc)
-            return previous != null
+            previous = Api.INSTANCE.GetWindowLongPtr(child, GWLP_WNDPROC)
+            if (previous == null) return false
+            val prev = Api.INSTANCE.SetWindowLongPtr(child, GWLP_WNDPROC, proc) ?: return false
+            previous = prev
+            return true
         }
 
         private fun forward(
@@ -261,6 +266,8 @@ class WindowsCaption private constructor(private val hwnd: WinDef.HWND) {
 
     @Suppress("FunctionName")
     private interface Api : StdCallLibrary {
+        fun GetWindowLongPtr(window: WinDef.HWND, index: Int): Pointer?
+
         fun SetWindowLongPtr(window: WinDef.HWND, index: Int, proc: WinUser.WindowProc): Pointer?
 
         fun CallWindowProc(

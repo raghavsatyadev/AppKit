@@ -48,8 +48,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.10")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.10")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.20")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.20")
 }
 ```
 
@@ -65,7 +65,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.10")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.20")
     }
   }
 }
@@ -98,7 +98,7 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.10`.
+The current version is `0.2.20`.
 
 | Version | Changes |
 | --- | --- |

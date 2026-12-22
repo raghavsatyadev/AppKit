@@ -21,3 +21,9 @@ internal expect suspend fun platformDownload(
   headers: Map<String, String>,
   onProgress: (done: Long, total: Long?) -> Unit,
 )
+
+/** Returns the lowercase hex SHA-256 digest of the file at [path]. */
+internal expect suspend fun platformFileSha256(path: String): String
+
+/** Deletes the file at [path] if it exists. */
+internal expect fun platformDeleteFile(path: String)

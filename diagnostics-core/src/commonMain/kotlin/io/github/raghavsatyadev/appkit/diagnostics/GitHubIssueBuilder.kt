@@ -60,22 +60,32 @@ object GitHubIssueBuilder {
         )
       encodedBody = encode(compact)
       if (encodedBody.length > MAX_ENCODED_BODY_CHARS) {
-        val minimal =
-          buildMarkdown(
-            config = config,
-            kind = kind,
-            userDescription = userDescription,
-            crashReport = crashReport,
-            recentLogs = emptyList(),
-            includeDeviceInfo = includeDeviceInfo,
-            includeCrashTrace = false,
-            includeLogs = false,
-            maxStackChars = 0,
-            maxLogLines = 0,
-            truncationNotice =
-              "Full redacted diagnostics were copied to your clipboard (too long for a URL). Paste them here before submitting.",
-          )
-        encodedBody = encode(minimal)
+        var descLimit = 2000
+        while (true) {
+          var desc =
+            if (userDescription.length > descLimit) userDescription.take(descLimit) else userDescription
+          if (desc.isNotEmpty() && desc.last().isHighSurrogate()) {
+            desc = desc.dropLast(1)
+          }
+          val minimal =
+            buildMarkdown(
+              config = config,
+              kind = kind,
+              userDescription = desc,
+              crashReport = crashReport,
+              recentLogs = emptyList(),
+              includeDeviceInfo = includeDeviceInfo,
+              includeCrashTrace = false,
+              includeLogs = false,
+              maxStackChars = 0,
+              maxLogLines = 0,
+              truncationNotice =
+                "Full redacted diagnostics were copied to your clipboard (too long for a URL). Paste them here before submitting.",
+            )
+          encodedBody = encode(minimal)
+          if (encodedBody.length <= MAX_ENCODED_BODY_CHARS || descLimit == 0) break
+          descLimit /= 2
+        }
       }
     }
 

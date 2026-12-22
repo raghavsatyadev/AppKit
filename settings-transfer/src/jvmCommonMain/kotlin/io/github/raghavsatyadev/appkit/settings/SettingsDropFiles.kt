@@ -1,6 +1,13 @@
 package io.github.raghavsatyadev.appkit.settings
 
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.logging.Level
+import java.util.logging.Logger
+
+private val log = Logger.getLogger("appkit.settings")
+private val handledDrops = ConcurrentHashMap<String, Pair<Long, Long>>()
 
 /**
  * The shared drop-folder steps: if [dir] holds `settings-import.json`, applies it with [import],
@@ -9,7 +16,13 @@ import java.io.File
  */
 internal suspend fun handleSettingsDrop(dir: File, import: suspend (String) -> String): Boolean {
   val drop = File(dir, SettingsTransferFiles.IMPORT)
-  if (!drop.isFile) return false
+  val path = drop.absolutePath
+  if (!drop.isFile) {
+    handledDrops.remove(path)
+    return false
+  }
+  val fingerprint = drop.length() to drop.lastModified()
+  if (handledDrops[path] == fingerprint) return false
   val result =
     try {
       import(drop.readText())
@@ -18,8 +31,17 @@ internal suspend fun handleSettingsDrop(dir: File, import: suspend (String) -> S
     } catch (e: Exception) {
       SettingsImportResult.failureJson(e.message)
     }
-  File(dir, SettingsTransferFiles.RESULT).writeText(result)
-  drop.delete()
+  try {
+    File(dir, SettingsTransferFiles.RESULT).writeText(result)
+  } catch (e: IOException) {
+    log.log(Level.WARNING, "Could not write settings import result", e)
+  }
+  if (drop.delete() || !drop.exists()) {
+    handledDrops.remove(path)
+  } else {
+    handledDrops[path] = fingerprint
+    log.warning("Could not delete handled settings drop: $path")
+  }
   return true
 }
 

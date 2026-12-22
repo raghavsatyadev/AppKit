@@ -131,10 +131,9 @@ fun OnboardingScene(
   modifier: Modifier = Modifier,
   art: @Composable () -> Unit,
 ) {
-  Column(
-    modifier.fillMaxSize().padding(24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+  CenteredScrollableColumn(
+    modifier = modifier,
+    contentPadding = 24.dp,
   ) {
     art()
     Text(

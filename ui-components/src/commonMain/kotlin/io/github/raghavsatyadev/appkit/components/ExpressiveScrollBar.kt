@@ -124,13 +124,15 @@ fun ExpressiveScrollBar(
             label = "IconAlpha"
         )
 
+        val availableHeightPx by rememberUpdatedState(with(density) { constraintsMaxHeight.toPx() })
+
         fun getScrollStats(): ScrollMetrics =
             computeScrollMetrics(
                 listState = listState,
                 gridState = gridState,
                 listMetricsTracker = listMetricsTracker,
                 gridMetricsTracker = gridMetricsTracker,
-                availableHeight = with(density) { constraintsMaxHeight.toPx() },
+                availableHeight = availableHeightPx,
                 handleHeightPx = with(density) { minHeight.toPx() },
             )
 
@@ -246,7 +248,7 @@ fun ExpressiveScrollBar(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
+                .pointerInput(listState, gridState) {
                     detectTapGestures(
                         onPress = {
                             isPressed = true
@@ -258,7 +260,7 @@ fun ExpressiveScrollBar(
                         }
                     )
                 }
-                .pointerInput(Unit) {
+                .pointerInput(listState, gridState) {
                     var grabOffset = 0f
 
                     detectDragGestures(

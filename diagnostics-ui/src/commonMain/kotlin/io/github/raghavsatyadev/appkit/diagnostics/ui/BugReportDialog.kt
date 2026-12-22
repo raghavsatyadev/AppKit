@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,20 +58,42 @@ fun BugReportDialog(
   onCopyReport: (GitHubIssuePayload) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  var selectedKind by remember(draft) { mutableStateOf(draft.kind) }
-  var title by remember(draft) { mutableStateOf(draft.initialTitle) }
-  var description by remember(draft) { mutableStateOf(draft.initialDescription) }
-  var includeDeviceInfo by remember(draft) { mutableStateOf(true) }
-  var includeCrashTrace by remember(draft) { mutableStateOf(draft.crashReport != null) }
-  var includeLogs by remember(draft) { mutableStateOf(logsOptedIn && draft.crashReport != null) }
+  var selectedKindName by
+    rememberSaveable(draft.kind, draft.initialTitle, draft.initialDescription) {
+      mutableStateOf(draft.kind.name)
+    }
+  val selectedKind = ReportKind.entries.firstOrNull { it.name == selectedKindName } ?: draft.kind
+  var title by
+    rememberSaveable(draft.kind, draft.initialTitle, draft.initialDescription) {
+      mutableStateOf(draft.initialTitle)
+    }
+  var description by
+    rememberSaveable(draft.kind, draft.initialTitle, draft.initialDescription) {
+      mutableStateOf(draft.initialDescription)
+    }
+  var includeDeviceInfo by
+    rememberSaveable(draft.kind, draft.initialTitle, draft.initialDescription) {
+      mutableStateOf(true)
+    }
+  var includeCrashTrace by
+    rememberSaveable(draft.kind, draft.initialTitle, draft.initialDescription) {
+      mutableStateOf(draft.crashReport != null)
+    }
+  var includeLogs by
+    rememberSaveable(draft.kind, draft.initialTitle, draft.initialDescription) {
+      mutableStateOf(logsOptedIn && draft.crashReport != null)
+    }
   var showPreview by remember { mutableStateOf(false) }
   var recentLogs by remember(draft, logsOptedIn) { mutableStateOf<List<String>>(emptyList()) }
+  var logsLoaded by remember(draft, logsOptedIn) { mutableStateOf(false) }
 
   LaunchedEffect(draft, logsOptedIn, includeLogs) {
-    if (logsOptedIn && includeLogs && recentLogs.isEmpty()) {
+    if (logsOptedIn && includeLogs && !logsLoaded) {
       recentLogs = withContext(Dispatchers.Default) { DiagnosticsManager.recentRedactedLogs() }
+      logsLoaded = true
     }
   }
+  val loadingLogs = logsOptedIn && includeLogs && !logsLoaded
 
   val payload =
     remember(selectedKind, title, description, draft.crashReport, includeDeviceInfo, includeCrashTrace, includeLogs, recentLogs) {
@@ -88,7 +111,7 @@ fun BugReportDialog(
 
   AlertDialog(
       modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+      properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     onDismissRequest = onDismiss,
     title = { Text("Report Bug or Feedback") },
     text = {
@@ -111,7 +134,7 @@ fun BugReportDialog(
             if (kind == ReportKind.CRASH && draft.crashReport == null) return@forEach
             FilterChip(
               selected = selectedKind == kind,
-              onClick = { selectedKind = kind },
+              onClick = { selectedKindName = kind.name },
               label = { Text(kind.label) },
             )
           }
@@ -188,6 +211,7 @@ fun BugReportDialog(
           }
           Spacer(Modifier.height(2.dp))
           OutlinedButton(
+            enabled = !loadingLogs,
             onClick = { onCopyReport(payload) },
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -198,7 +222,7 @@ fun BugReportDialog(
     },
     confirmButton = {
       Button(
-        enabled = payload != null,
+        enabled = payload != null && !loadingLogs,
         onClick = { payload?.let(onSubmitGitHub) },
       ) {
         Text("Open GitHub Issue")

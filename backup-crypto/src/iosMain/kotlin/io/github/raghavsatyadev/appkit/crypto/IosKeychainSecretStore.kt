@@ -25,6 +25,7 @@ import platform.Foundation.create
 import platform.Security.SecItemAdd
 import platform.Security.SecItemCopyMatching
 import platform.Security.SecItemDelete
+import platform.Security.errSecItemNotFound
 import platform.Security.errSecSuccess
 import platform.Security.kSecAttrAccessible
 import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -44,6 +45,15 @@ import platform.posix.memcpy
  */
 class IosKeychainSecretStore(private val service: String) : SecretStore {
   override val available = true
+
+  override fun has(name: String): Boolean {
+    val query = query(SecretStore.checkName(name))
+    CFDictionaryAddValue(query, kSecMatchLimit, kSecMatchLimitOne)
+    val status = SecItemCopyMatching(query, null)
+    CFRelease(query)
+    // A locked keychain is not a missing item.
+    return status != errSecItemNotFound
+  }
 
   override fun get(name: String): String? = memScoped {
     val query = query(SecretStore.checkName(name))

@@ -1,9 +1,11 @@
 package io.github.raghavsatyadev.appkit.updater
 
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -71,6 +73,7 @@ internal actual suspend fun platformDownload(
             while (true) {
               coroutineContext.ensureActive()
               val read = input.read(buffer)
+              coroutineContext.ensureActive()
               if (read < 0) break
               out.write(buffer, 0, read)
               done += read
@@ -93,4 +96,23 @@ internal actual suspend fun platformDownload(
     if (target.exists()) target.delete()
     if (!part.renameTo(target)) error("Could not move the download into place")
   }
+}
+
+internal actual suspend fun platformFileSha256(path: String): String =
+  withContext(Dispatchers.IO) {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    FileInputStream(File(path)).use { input ->
+      while (true) {
+        coroutineContext.ensureActive()
+        val read = input.read(buffer)
+        if (read < 0) break
+        digest.update(buffer, 0, read)
+      }
+    }
+    digest.digest().joinToString("") { "%02x".format(it) }
+  }
+
+internal actual fun platformDeleteFile(path: String) {
+  File(path).delete()
 }

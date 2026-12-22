@@ -63,7 +63,11 @@ fun UpdateDialog(
 ) {
   if (state is AppUpdateState.Idle) return
   AlertDialog(
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+      properties =
+        DialogProperties(
+          usePlatformDefaultWidth = false,
+          dismissOnClickOutside = state !is AppUpdateState.Downloading,
+        ),
     onDismissRequest = onDismiss,
     modifier = modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     title = { Text(title(state, strings)) },
