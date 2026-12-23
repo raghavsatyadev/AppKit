@@ -7,7 +7,7 @@
 # flag newer versions of every library in the `update-libs` bundle.
 
 [versions]
-appkit = "0.2.21"
+appkit = "0.2.22"
 
 # SDK
 minSdk = "24"
@@ -50,6 +50,7 @@ work-manager = "2.12.0"
 # Third party
 coil = "3.7.0"
 cryptography = "0.6.0"
+dbus-java = "5.2.2"
 jmdns = "3.6.5"
 jna = "5.19.1"
 koin = "4.3.0-Beta1"
@@ -199,6 +200,8 @@ coil-compose-mp = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coi
 coil-network-ktor-mp = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 
 # Desktop / network / crypto
+dbus-java-core = { module = "com.github.hypfvieh:dbus-java-core", version.ref = "dbus-java" }
+dbus-java-transport-native-unixsocket = { module = "com.github.hypfvieh:dbus-java-transport-native-unixsocket", version.ref = "dbus-java" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
 jmdns = { module = "org.jmdns:jmdns", version.ref = "jmdns" }
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography" }
@@ -495,6 +498,8 @@ update-libs = [
     "coil",
     "coil-compose-mp",
     "coil-network-ktor-mp",
+    "dbus-java-core",
+    "dbus-java-transport-native-unixsocket",
     "jna-platform",
     "jmdns",
     "cryptography-core",

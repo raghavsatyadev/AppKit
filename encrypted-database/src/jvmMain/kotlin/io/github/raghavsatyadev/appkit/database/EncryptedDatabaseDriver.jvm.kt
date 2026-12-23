@@ -3,22 +3,40 @@ package io.github.raghavsatyadev.appkit.database
 import java.io.File
 import java.util.logging.Logger
 
-/**
- * Whether [EncryptedDatabaseDriver] works on this computer. Only Windows so far: elsewhere keep the
- * database on the plain driver.
- */
-val encryptedDatabaseAvailable: Boolean =
-  System.getProperty("os.name").orEmpty().startsWith("Windows")
+private val osName: String = System.getProperty("os.name").orEmpty()
+private val isWindows: Boolean = osName.startsWith("Windows")
+private val isLinux: Boolean = osName.startsWith("Linux")
 
 /**
- * An [EncryptedDatabaseDriver] for Windows, whose key is sealed with DPAPI for this Windows user in
- * [keyDir]. Check [encryptedDatabaseAvailable] first.
+ * Whether [EncryptedDatabaseDriver] has a usable system key store on this computer.
+ *
+ * On Windows this is always true (DPAPI). On Linux it probes the D-Bus Secret Service default
+ * collection lazily with a bounded timeout and caches the result without showing an unlock prompt.
+ * Elsewhere keep a new database on the plain driver.
+ */
+val encryptedDatabaseAvailable: Boolean by lazy {
+  when {
+    isWindows -> true
+    isLinux -> SecretServiceDatabaseKeyStore.isAvailable()
+    else -> false
+  }
+}
+
+/**
+ * An [EncryptedDatabaseDriver] for Windows (DPAPI in [keyDir]) or Linux (the system Secret Service
+ * keyring over D-Bus, keyed by [appId] and [keyFileName]).
+ *
+ * Check [encryptedDatabaseAvailable] before encrypting a brand-new database; once an encrypted
+ * database file already exists on disk, always pass it to this driver rather than falling back to
+ * plain, so a temporarily locked or unavailable keyring fails cleanly instead of opening an empty
+ * database.
  *
  * Never change [appId], [keyDir] or [keyFileName] once released: users' data opens only with them.
  *
  * @param appId keeps other apps of this user from reading the key by accident.
  * @param plainFile the unencrypted database of an older version, or null when there never was one.
- * @param keyDir the key's folder. A database whose key is lost goes to `unreadable_database` in it.
+ * @param keyDir the key's folder on Windows, and where `unreadable_database` lives on all desktop
+ *   systems if a key is permanently lost.
  */
 fun EncryptedDatabaseDriver(
   appId: String,
@@ -26,9 +44,14 @@ fun EncryptedDatabaseDriver(
   keyDir: File,
   keyFileName: String = "database-key.dpapi",
 ): EncryptedDatabaseDriver {
-  check(encryptedDatabaseAvailable) { "No key store for the database on this system" }
+  val keyStore: DatabaseKeyStore =
+    when {
+      isWindows -> DpapiDatabaseKeyStore(File(keyDir, keyFileName), appId)
+      isLinux -> SecretServiceDatabaseKeyStore(appId = appId, keyName = keyFileName)
+      else -> error("No key store for the database on this system")
+    }
   return EncryptedDatabaseDriver(
-    keyStore = DpapiDatabaseKeyStore(File(keyDir, keyFileName), appId),
+    keyStore = keyStore,
     plainFile = plainFile,
     unreadableDir = File(keyDir, "unreadable_database"),
   )

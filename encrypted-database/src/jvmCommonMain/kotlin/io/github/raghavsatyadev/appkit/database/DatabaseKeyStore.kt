@@ -8,8 +8,26 @@ internal interface DatabaseKeyStore {
    */
   fun load(): ByteArray?
 
+  /**
+   * Returns the stored key that [opens] the existing database, or null when no stored key does.
+   * Stores that can hold several keys override this to try each of them.
+   */
+  fun loadFor(opens: (ByteArray) -> Boolean): ByteArray? {
+    val key = load() ?: return null
+    if (opens(key)) return key
+    key.fill(0)
+    return null
+  }
+
   /** Creates a new key and returns it only once its protected copy is on disk. */
   fun create(): ByteArray
+
+  /**
+   * Whether "no key opens the database" is final. When false, the key may only be out of reach (it
+   * can live in another keyring), so the driver asks the user instead of starting a new database.
+   */
+  val lostKeyIsFinal: Boolean
+    get() = true
 }
 
 internal const val DATABASE_KEY_BYTES = 32

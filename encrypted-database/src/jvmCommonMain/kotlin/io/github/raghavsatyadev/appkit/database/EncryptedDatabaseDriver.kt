@@ -18,10 +18,14 @@ import java.io.IOException
  * dispatcher, off the main thread. A failed preparation is not remembered, so the next open tries
  * again. There is no fallback to an unencrypted database.
  *
+ * Call [prepare] first to do this work, and see its errors, before Room opens the database: Room
+ * opens a failing database twice, which would show an unlock prompt twice.
+ *
  * The key cannot leave the device, so exclude the encrypted file from backup and device transfer.
  *
  * @param plainFile the unencrypted database of an older version. It is deleted after its data was
- *   copied and checked. It does not need to exist; null when the app never had one.
+ *   copied and checked. One that did not come from that copy is kept in [unreadableDir]. It does
+ *   not need to exist; null when the app never had one.
  * @param unreadableDir receives a database whose key is lost.
  */
 class EncryptedDatabaseDriver
@@ -39,21 +43,38 @@ internal constructor(
 
   override fun open(fileName: String): SQLiteConnection = prepared(File(fileName)).open(fileName)
 
+  /**
+   * Loads the key and moves an older plain database across, as the first [open] would. Later opens
+   * reuse the result, so they ask for nothing. Throws [DatabaseKeyStoreException] when the key
+   * cannot be read now; calling it again tries again. Blocks: call it off the main thread.
+   */
+  fun prepare(fileName: String) {
+    prepared(File(fileName))
+  }
+
+  /**
+   * Gives up on a database whose key is missing ([DatabaseKeyStoreException.Reason.KEY_MISSING]):
+   * moves it into the `unreadable_database` folder, so the next open starts an empty one. Only call
+   * this after the user agreed. Does nothing when the database can be opened after all.
+   */
+  @Synchronized
+  fun startEmpty(fileName: String) {
+    if (driver == null) driver = prepareWith(File(fileName), mayReplace = true)
+  }
+
   @Synchronized
   private fun prepared(encryptedFile: File): SealiteDriver =
-    driver ?: prepare(encryptedFile).also { driver = it }
+    driver
+      ?: prepareWith(encryptedFile, mayReplace = keyStore.lostKeyIsFinal).also { driver = it }
 
-  private fun prepare(encryptedFile: File): SealiteDriver {
+  private fun prepareWith(encryptedFile: File, mayReplace: Boolean): SealiteDriver {
     require(encryptedFile != plainFile) { "The encrypted database needs its own file name" }
-    val keyBytes = loadKey(encryptedFile)
+    val keyBytes = loadKey(encryptedFile, mayReplace)
     val key = SealiteKey.raw(keyBytes)
     try {
-      if (Sealite.check(encryptedFile.path, key) == Sealite.CheckResult.WrongKey) {
-        setAside(encryptedFile)
-      }
       if (plainFile != null) {
         if (!encryptedFile.exists()) migratePlainDatabase(plainFile, encryptedFile, key)
-        deleteDatabaseFiles(plainFile)
+        removePlainDatabase(plainFile, encryptedFile)
       }
       return SealiteDriver(key)
     } finally {
@@ -62,12 +83,36 @@ internal constructor(
     }
   }
 
-  private fun loadKey(encryptedFile: File): ByteArray =
-    keyStore.load()
-      ?: run {
-        if (encryptedFile.exists()) setAside(encryptedFile)
-        keyStore.create()
+  private fun loadKey(encryptedFile: File, mayReplace: Boolean): ByteArray {
+    if (!encryptedFile.exists()) return keyStore.load() ?: keyStore.create()
+    keyStore.loadFor { opens(encryptedFile, it) }?.let { return it }
+    if (!mayReplace) {
+      throw DatabaseKeyStoreException(
+        DatabaseKeyStoreException.Reason.KEY_MISSING,
+        "No stored key opens the encrypted database",
+      )
+    }
+    // The new key comes first: if saving it fails, the old database is still in its place.
+    val key = keyStore.load() ?: keyStore.create()
+    try {
+      setAside(encryptedFile, "The encrypted database cannot be read; starting a new one")
+    } catch (e: IOException) {
+      key.fill(0)
+      throw e
+    }
+    return key
+  }
+
+  private fun opens(encryptedFile: File, keyBytes: ByteArray): Boolean {
+    val copy = keyBytes.copyOf()
+    try {
+      return SealiteKey.raw(copy).use {
+        Sealite.check(encryptedFile.path, it) != Sealite.CheckResult.WrongKey
       }
+    } finally {
+      copy.fill(0)
+    }
+  }
 
   /**
    * Copies the unencrypted database into [encryptedFile]. The copy gets its final name only after
@@ -78,12 +123,13 @@ internal constructor(
     val stagingFile = File(encryptedFile.path + STAGING_SUFFIX)
     deleteDatabaseFiles(stagingFile)
     deleteInterruptedCopies(stagingFile)
-    val walFile = File(plainFile.path + "-wal")
-    if (plainFile.length() == 0L && walFile.length() == 0L) return
+    if (isEmpty(plainFile)) return
 
     Sealite.encryptPlaintext(plainFile.path, stagingFile.path, key)
     verifyCopy(plainFile, stagingFile, key)
     for (suffix in SIDE_FILE_SUFFIXES) File(stagingFile.path + suffix).delete()
+    // Proves later that this exact plain file was copied, should its deletion be cut off.
+    migratedMarker(encryptedFile).writeText("${fingerprint(plainFile)}\n${walFile(plainFile).length()}")
     if (!stagingFile.renameTo(encryptedFile)) {
       throw IOException("Could not move the encrypted database into place")
     }
@@ -117,16 +163,48 @@ internal constructor(
     }
   }
 
-  /** Keeps a database that no key opens any more, so nothing is destroyed, and starts afresh. */
-  private fun setAside(encryptedFile: File) {
-    logError("The encrypted database cannot be read; starting a new one")
+  /**
+   * Deletes [plainFile] once its data is in [encryptedFile]. A plain database that was written after
+   * that copy (by an older version of the app) holds data found nowhere else, so it is kept.
+   */
+  private fun removePlainDatabase(plainFile: File, encryptedFile: File) {
+    val marker = migratedMarker(encryptedFile)
+    if (isEmpty(plainFile) || isCopied(plainFile, marker)) {
+      deleteDatabaseFiles(plainFile)
+    } else {
+      setAside(plainFile, "Keeping an unencrypted database that was not copied")
+    }
+    if (!plainFile.exists()) marker.delete()
+  }
+
+  private fun migratedMarker(encryptedFile: File) = File(encryptedFile.path + MARKER_SUFFIX)
+
+  /** The write-ahead log is deleted before the database itself, so it may be gone already. */
+  private fun isCopied(plainFile: File, marker: File): Boolean {
+    if (!marker.exists()) return false
+    val lines = marker.readLines()
+    val wal = walFile(plainFile)
+    return lines.getOrNull(0) == fingerprint(plainFile) &&
+      (!wal.exists() || lines.getOrNull(1) == wal.length().toString())
+  }
+
+  private fun isEmpty(plainFile: File): Boolean =
+    plainFile.length() == 0L && walFile(plainFile).length() == 0L
+
+  private fun walFile(database: File) = File(database.path + "-wal")
+
+  private fun fingerprint(file: File): String = "${file.length()} ${file.lastModified()}"
+
+  /** Moves a database that is not used any more out of the way, so nothing is destroyed. */
+  private fun setAside(database: File, reason: String) {
+    logError(reason)
     val bucket = File(unreadableDir, System.currentTimeMillis().toString())
     bucket.mkdirs()
     for (suffix in listOf("") + SIDE_FILE_SUFFIXES) {
-      val file = File(encryptedFile.path + suffix)
+      val file = File(database.path + suffix)
       val target = File(bucket, file.name)
       if (file.exists() && !file.renameTo(target)) {
-        throw IOException("Could not set the unreadable database aside")
+        throw IOException("Could not move the old database aside")
       }
     }
   }
@@ -151,6 +229,7 @@ internal constructor(
 
   private companion object {
     const val STAGING_SUFFIX = ".migrating"
+    const val MARKER_SUFFIX = ".migrated"
     const val LOCK_SUFFIX = ".lck"
     val SIDE_FILE_SUFFIXES = listOf("-wal", "-shm", "-journal")
     val SCHEMA_CHECKS =

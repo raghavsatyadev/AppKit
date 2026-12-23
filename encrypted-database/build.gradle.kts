@@ -41,6 +41,9 @@ kotlin {
     jvmMain.dependencies {
       // DPAPI (Crypt32Util) for DpapiDatabaseKeyStore.
       implementation(libs.jna.platform)
+      // D-Bus Secret Service for SecretServiceDatabaseKeyStore on Linux.
+      implementation(libs.dbus.java.core)
+      implementation(libs.dbus.java.transport.native.unixsocket)
     }
   }
 }
