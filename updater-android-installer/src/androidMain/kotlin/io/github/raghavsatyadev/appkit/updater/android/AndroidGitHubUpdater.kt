@@ -179,11 +179,13 @@ class AndroidGitHubUpdater(
           logUnlessCancel(t)
           Result.failure(t)
         }
-      if (reason.isSuccess && reason.getOrNull() == null) {
+      val why = reason.getOrNull()
+      // A declined install is an answer, not a failure: never ask again through the other installer.
+      if (reason.isSuccess && (why == null || why == PackageInstallerSession.DECLINED)) {
         _state.value = AppUpdateState.Idle
         return
       }
-      Log.w(TAG, "PackageInstaller failed (${reason.getOrNull()}); opening the system installer")
+      Log.w(TAG, "PackageInstaller failed ($why); opening the system installer")
     }
     withContext(Dispatchers.Main) {
       val opened =

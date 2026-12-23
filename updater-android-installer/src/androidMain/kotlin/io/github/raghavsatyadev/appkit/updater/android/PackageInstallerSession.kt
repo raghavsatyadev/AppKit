@@ -18,6 +18,9 @@ import kotlinx.coroutines.withContext
 
 /** Installs an APK through a [PackageInstaller] session (no FileProvider, no ACTION_VIEW). */
 internal object PackageInstallerSession {
+  /** [install]'s reason when the user closed Android's own install question. */
+  const val DECLINED = "The install was cancelled"
+
   /**
    * `null` once [apk] is installed; otherwise Android's reason. With [silent], Android 12+ skips
    * the "Install?" confirmation when it allows; when one is needed it is started by [startConfirm],
@@ -65,13 +68,18 @@ internal object PackageInstallerSession {
       val action = "${context.packageName}.APPKIT_UPDATE_INSTALL.$id"
       val receiver =
         object : BroadcastReceiver() {
+          private var asked = false
+
           override fun onReceive(c: Context, intent: Intent) {
             val status =
               intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
               @Suppress("DEPRECATION")
               val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-              if (confirm != null && runCatching { startConfirm(confirm) }.getOrDefault(false)) return
+              if (confirm != null && runCatching { startConfirm(confirm) }.getOrDefault(false)) {
+                asked = true
+                return
+              }
               runCatching { context.unregisterReceiver(this) }
               runCatching { installer.abandonSession(id) }
               if (cont.isActive) cont.resume("Android needs the user to confirm the install")
@@ -79,10 +87,13 @@ internal object PackageInstallerSession {
             }
             runCatching { context.unregisterReceiver(this) }
             val why =
-              if (status == PackageInstaller.STATUS_SUCCESS) null
-              else
-                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-                  ?: "Android did not install the update"
+              when {
+                status == PackageInstaller.STATUS_SUCCESS -> null
+                asked && status == PackageInstaller.STATUS_FAILURE_ABORTED -> DECLINED
+                else ->
+                  intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                    ?: "Android did not install the update"
+              }
             if (cont.isActive) cont.resume(why)
           }
         }
