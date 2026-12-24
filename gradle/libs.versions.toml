@@ -7,7 +7,7 @@
 # flag newer versions of every library in the `update-libs` bundle.
 
 [versions]
-appkit = "0.2.23"
+appkit = "0.2.24"
 
 # SDK
 minSdk = "24"

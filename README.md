@@ -48,8 +48,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.23")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.23")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.24")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.24")
 }
 ```
 
@@ -65,7 +65,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.23")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.24")
     }
   }
 }
@@ -98,10 +98,11 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.23`.
+The current version is `0.2.24`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.24` | Licence notice corrected: seven files in `ui-components` (drag to select, scroll bar, segmented item shapes) are GPL-3.0-or-later, not MIT. |
 | `0.2.23` | AppKit is now MIT licensed. Removed `SettingsFuzzySearchEngine` and `StreamingBackupCrypto`, which came from GPL-3 code. |
 | `0.2.10` | Dialogs and message cards keep their 520 dp width on wide windows instead of stretching from edge to edge. |
 | `0.2.9` | Onboarding: new text input, permission, live task and custom steps, feature lists in walkthroughs, and a centred layout for steps without a graphic. Passwords typed into a step are never saved with the answers. |
@@ -130,4 +131,14 @@ JDK 21. From the repo root:
 
 ## License
 
-[MIT](LICENSE). The bundled Google Sans Flex font keeps its own licence, the SIL Open Font License 1.1.
+[MIT](LICENSE), except these files in `ui-components`, which come from [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayer) and stay under [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt):
+
+- `DragSelectionTracker.kt`
+- `DragToSelect.kt`
+- `DragToSelectGeometry.kt`
+- `ExpressiveScrollBar.kt`
+- `ExpressiveScrollBarLayout.kt`
+- `ExpressiveScrollBarMetrics.kt`
+- `SegmentedItemShape.kt`
+
+The bundled Google Sans Flex font keeps its own licence, the SIL Open Font License 1.1.
