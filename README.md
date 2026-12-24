@@ -48,8 +48,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.25")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.25")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.26")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.26")
 }
 ```
 
@@ -65,7 +65,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.25")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.26")
     }
   }
 }
@@ -98,11 +98,12 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.25`.
+The current version is `0.2.26`.
 
 | Version | Changes |
 | --- | --- |
-| `0.2.25` | All of AppKit is MIT: the PixelPlayerOSS authors agreed to MIT for the seven files that were GPL-3.0-or-later. |
+| `0.2.26` | Shorter licence headers. No code change. |
+| `0.2.25` | All of AppKit is MIT, including the seven files that were GPL-3.0-or-later. |
 | `0.2.24` | Licence notice corrected: seven files in `ui-components` (drag to select, scroll bar, segmented item shapes) are GPL-3.0-or-later, not MIT. |
 | `0.2.23` | AppKit is now MIT licensed. Removed `SettingsFuzzySearchEngine` and `StreamingBackupCrypto`, which came from GPL-3 code. |
 | `0.2.10` | Dialogs and message cards keep their 520 dp width on wide windows instead of stretching from edge to edge. |
@@ -132,6 +133,6 @@ JDK 21. From the repo root:
 
 ## License
 
-[MIT](LICENSE). Drag to select, the scroll bar and the segmented item shapes in `ui-components` come from [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayer) and are used under MIT with the authors' permission.
+[MIT](LICENSE). Drag to select, the scroll bar and the segmented item shapes in `ui-components` come from [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayer) and are used under MIT.
 
 The bundled Google Sans Flex font keeps its own licence, the SIL Open Font License 1.1.

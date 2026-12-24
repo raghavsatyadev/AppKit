@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From PixelPlayerOSS (https://github.com/PixelPlayerHQ/PixelPlayer), adapted for AppKit.
-// Copyright (c) 2026 Theo Vilardo and PixelPlayerOSS contributors. Used under MIT with their permission.
+// Copyright (c) 2026 Theo Vilardo and PixelPlayerOSS contributors. MIT License.
 package io.github.raghavsatyadev.appkit.components
 
 import kotlin.math.sign
