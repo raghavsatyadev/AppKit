@@ -26,7 +26,7 @@ Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module s
 | `lan-discovery` | Finds devices running the same app on the local network, and announces this one (`LanAnnouncer` on desktop, `NsdAnnouncer` on Android). |
 | `backup-crypto` | Encryption helpers for backups, and `SecretStore`s backed by DPAPI, the Keychain and the Android Keystore. |
 | `encrypted-database` | Android, Windows and Linux. A Room driver that keeps the database file encrypted (SQLCipher through [Sealite](https://github.com/pasichDev/Sealite)) with a key held by the Android Keystore, sealed with Windows DPAPI, or stored in the Linux Secret Service keyring over D-Bus, and moves the data of an existing plain database across. |
-| `core-utils` | Helpers with no UI: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, JSON decode helpers, validators and the fuzzy settings search engine. |
+| `core-utils` | Helpers with no UI: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, JSON decode helpers and validators. |
 | `sample-mode` | Demo data mode for screenshots and store listings: the `SampleMode` switch, a banner and a Settings entry, plus an Android intent-extra toggle for test runs. |
 | `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers: shell and permission grants, start-and-wait, find/click text, dismiss dialogs and settle. Add it to a `com.android.test` module. |
 | `catalog` | The shared Gradle version catalog: every library and plugin version my apps use, all AppKit modules, bundles, and the `update-libs` bundle. |
@@ -48,8 +48,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.22")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.22")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.23")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.23")
 }
 ```
 
@@ -65,7 +65,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.22")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.23")
     }
   }
 }
@@ -98,10 +98,11 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.22`.
+The current version is `0.2.23`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.23` | AppKit is now MIT licensed. Removed `SettingsFuzzySearchEngine` and `StreamingBackupCrypto`, which came from GPL-3 code. |
 | `0.2.10` | Dialogs and message cards keep their 520 dp width on wide windows instead of stretching from edge to edge. |
 | `0.2.9` | Onboarding: new text input, permission, live task and custom steps, feature lists in walkthroughs, and a centred layout for steps without a graphic. Passwords typed into a step are never saved with the answers. |
 | `0.2.8` | Onboarding: setup cards stack the status under the text at large font sizes, so words no longer break. |
@@ -126,3 +127,7 @@ JDK 21. From the repo root:
 ```bash
 ./gradlew build --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 ```
+
+## License
+
+[MIT](LICENSE). The bundled Google Sans Flex font keeps its own licence, the SIL Open Font License 1.1.

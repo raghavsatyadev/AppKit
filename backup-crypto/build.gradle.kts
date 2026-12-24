@@ -1,6 +1,4 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
@@ -24,17 +22,6 @@ kotlin {
 
   iosArm64()
   iosSimulatorArm64()
-
-  // jvmCommonMain: javax.crypto streaming shared by Android and desktop.
-  @OptIn(ExperimentalKotlinGradlePluginApi::class)
-  applyDefaultHierarchyTemplate {
-    common {
-      group("jvmCommon") {
-        withJvm()
-        withCompilations { it.platformType == KotlinPlatformType.androidJvm }
-      }
-    }
-  }
 
   sourceSets {
     commonMain.dependencies {
