@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // From PixelPlayerOSS (https://github.com/PixelPlayerHQ/PixelPlayer), adapted for AppKit.
-// Not covered by the MIT licence of the rest of AppKit.
+// Copyright (c) 2026 Theo Vilardo and PixelPlayerOSS contributors. Used under MIT with their permission.
 package io.github.raghavsatyadev.appkit.components
 
 import androidx.compose.foundation.lazy.LazyListItemInfo
