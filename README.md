@@ -48,8 +48,8 @@ Then add the modules you need:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.26")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.26")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.27")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.27")
 }
 ```
 
@@ -65,7 +65,7 @@ place:
 dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.26")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.27")
     }
   }
 }
@@ -98,10 +98,11 @@ dependencies {
 
 ## Releases
 
-The current version is `0.2.26`.
+The current version is `0.2.27`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.27` | The updater picks the APK for the device's ABI, else a universal APK. Apps with their own asset selector are unchanged. |
 | `0.2.26` | Shorter licence headers. No code change. |
 | `0.2.25` | All of AppKit is MIT, including the seven files that were GPL-3.0-or-later. |
 | `0.2.24` | Licence notice corrected: seven files in `ui-components` (drag to select, scroll bar, segmented item shapes) are GPL-3.0-or-later, not MIT. |

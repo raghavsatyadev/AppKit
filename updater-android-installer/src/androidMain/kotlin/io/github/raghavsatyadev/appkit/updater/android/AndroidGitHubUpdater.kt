@@ -115,7 +115,7 @@ class AndroidGitHubUpdater(
     if (job?.isActive == true) return
     installJob =
       scope.launch {
-        val apk = apkFile(update.version)
+        val apk = apkFile(update)
         val expectedSha = update.sha256?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         val cachedValid =
           apk.exists() &&
@@ -232,8 +232,11 @@ class AndroidGitHubUpdater(
     if (error !is CancellationException) Log.w(TAG, "update", error)
   }
 
-  private fun apkFile(version: String): File =
-    File(File(context.cacheDir, UPDATES_DIR), "$apkPrefix-v$version.apk")
+  /** Keyed by the asset too: a `.part` of one ABI's APK must never be resumed with another's. */
+  private fun apkFile(update: AppUpdate): File {
+    val asset = update.assetName.orEmpty().removeSuffix(".apk").replace(Regex("[^A-Za-z0-9._-]"), "_")
+    return File(File(context.cacheDir, UPDATES_DIR), "$apkPrefix-v${update.version}-$asset.apk")
+  }
 
   private suspend fun fileSha256(file: File): String =
     withContext(Dispatchers.IO) {
