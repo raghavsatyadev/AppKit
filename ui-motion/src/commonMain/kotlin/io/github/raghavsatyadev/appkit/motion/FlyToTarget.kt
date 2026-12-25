@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -268,7 +269,11 @@ private fun FlightToken(
   val haptics by rememberUpdatedState(LocalHapticFeedback.current)
   val hapticsOn by rememberUpdatedState(hapticsEnabled)
   LaunchedEffect(flight) {
-    withTimeoutOrNull(flight.durationMillis.toLong()) {
+    // The spring runs on the scaled clock, so the timeout budget grows with the system's
+    // animator duration scale (never below 1x) instead of snapping the token mid-flight.
+    val scale = (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f).coerceAtLeast(1f)
+    val budgetMs = (flight.durationMillis * scale).toLong().coerceAtLeast(1L)
+    withTimeoutOrNull(budgetMs) {
       flight.progress.animateTo(
         1f,
         spring(dampingRatio = 0.84f, stiffness = 320f, visibilityThreshold = 0.008f),

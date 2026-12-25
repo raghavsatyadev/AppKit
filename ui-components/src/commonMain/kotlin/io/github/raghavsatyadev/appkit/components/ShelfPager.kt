@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -71,6 +72,7 @@ fun <T> ShelfPager(
   neighborScale: Float = 0.94f,
   showIndicator: Boolean = true,
   onSettledItemChanged: (index: Int, item: T) -> Unit = { _, _ -> },
+  pageDescription: ((page: Int, pageCount: Int) -> String)? = null,
   cardContent: @Composable (index: Int, item: T, isCentered: Boolean) -> Unit,
 ) {
   val motion = animationsEnabled()
@@ -125,14 +127,19 @@ fun <T> ShelfPager(
     }
     if (showIndicator && items.size > 1) {
       Spacer(Modifier.height(8.dp))
-      PagerIndicator(pagerState, items.size, motion)
+      PagerIndicator(pagerState, items.size, motion, pageDescription)
     }
   }
 }
 
 /** Reads the current page here, so a page change does not recompose the pager. */
 @Composable
-private fun PagerIndicator(pagerState: PagerState, pageCount: Int, motion: Boolean) {
+private fun PagerIndicator(
+  pagerState: PagerState,
+  pageCount: Int,
+  motion: Boolean,
+  pageDescription: ((page: Int, pageCount: Int) -> String)?,
+) {
   val scope = rememberCoroutineScope()
   ShelfPageIndicator(
     pageCount = pageCount,
@@ -142,24 +149,28 @@ private fun PagerIndicator(pagerState: PagerState, pageCount: Int, motion: Boole
         if (motion) pagerState.animateScrollToPage(page) else pagerState.scrollToPage(page)
       }
     },
+    pageDescription = pageDescription ?: { page: Int, count: Int -> "${page + 1} / $count" },
   )
 }
 
 /**
  * A pill for [currentPage] among dots for the other pages. More than eight pages show a window of
- * eight around the current one. Dots are tappable when [onPageClick] is given.
+ * eight around the current one. Dots are tappable when [onPageClick] is given; their touch targets
+ * are at least 48dp tall. [pageDescription] labels each page for accessibility and defaults to a
+ * locale-neutral `"1 / 4"`; pass localised text (e.g. from string resources) in other languages.
  */
 @Composable
 fun ShelfPageIndicator(
   pageCount: Int,
   currentPage: Int,
   onPageClick: ((Int) -> Unit)? = null,
+  pageDescription: (page: Int, pageCount: Int) -> String = { page, count -> "${page + 1} / $count" },
   modifier: Modifier = Modifier,
 ) {
   if (pageCount <= 0) return
   val visible = minOf(pageCount, MAX_DOTS)
   val first = (currentPage - visible / 2).coerceIn(0, pageCount - visible)
-  val position = "Page ${currentPage + 1} of $pageCount"
+  val position = pageDescription(currentPage, pageCount)
   Row(
     modifier =
       if (onPageClick == null) modifier.semantics { contentDescription = position } else modifier,
@@ -170,13 +181,14 @@ fun ShelfPageIndicator(
       key(page) {
         PageDot(
           active = page == currentPage,
+          interactive = onPageClick != null,
           modifier =
             if (onPageClick == null) {
               Modifier
             } else {
               Modifier.clickable { onPageClick(page) }
                 .semantics {
-                  contentDescription = "Page ${page + 1} of $pageCount"
+                  contentDescription = pageDescription(page, pageCount)
                   selected = page == currentPage
                 }
             },
@@ -187,7 +199,7 @@ fun ShelfPageIndicator(
 }
 
 @Composable
-private fun PageDot(active: Boolean, modifier: Modifier = Modifier) {
+private fun PageDot(active: Boolean, interactive: Boolean, modifier: Modifier = Modifier) {
   val motion = animationsEnabled()
   val width =
     animateDpAsState(
@@ -201,7 +213,11 @@ private fun PageDot(active: Boolean, modifier: Modifier = Modifier) {
         else MaterialTheme.colorScheme.outlineVariant,
       animationSpec = AppMotion.effectsOrSnap(motion, fast = true),
     )
-  Box(modifier.height(32.dp).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
+  // Interactive dots keep a 48dp touch target; the visual pill itself stays 7dp tall.
+  Box(
+    modifier.heightIn(min = if (interactive) 48.dp else 32.dp).padding(horizontal = 4.dp),
+    contentAlignment = Alignment.Center,
+  ) {
     Box(
       Modifier.layout { measurable, _ ->
           val dotWidth = width.value.roundToPx().coerceAtLeast(0)

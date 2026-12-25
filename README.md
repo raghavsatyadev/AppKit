@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/release-0.2.28-1b6b46?style=flat-square" alt="Release 0.2.28">
+  <img src="https://img.shields.io/badge/release-0.2.29-1b6b46?style=flat-square" alt="Release 0.2.29">
   <img src="https://img.shields.io/badge/targets-Android%20%7C%20JVM%20%7C%20iOS%20%7C%20Linux-3b4cca?style=flat-square" alt="Targets: Android, JVM, iOS, Linux">
   <img src="https://img.shields.io/badge/license-MIT-d97706?style=flat-square" alt="MIT license">
 </p>
@@ -18,7 +18,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/module-overview-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/module-overview-light.svg">
-    <img src="docs/images/module-overview-light.svg" width="92%" alt="AppKit 0.2.28 module overview diagram showing 20 library modules and the shared Gradle version catalog">
+    <img src="docs/images/module-overview-light.svg" width="92%" alt="AppKit 0.2.29 module overview diagram showing 20 library modules and the shared Gradle version catalog">
   </picture>
 </p>
 
@@ -55,7 +55,7 @@
 
 ```text
 Inspect https://github.com/raghavsatyadev/AppKit before changing my build.
-Review the modules, Maven coordinates and version catalog at tag 0.2.28, check that
+Review the modules, Maven coordinates and version catalog at tag 0.2.29, check that
 Play builds do not include updater-android-installer, report every file you plan to
 edit, and wait for my approval before adding repositories or dependencies.
 ```
@@ -72,7 +72,7 @@ dependencyResolutionManagement {
   }
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.28")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.29")
     }
   }
 }
@@ -91,8 +91,8 @@ You can also skip the catalog and add individual Maven coordinates directly:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.28")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.28")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.29")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.29")
 }
 ```
 
@@ -150,10 +150,11 @@ Used by 15 repos: 12 on `0.2.27` (BulkYoutubeSearch, CameraButton, CashbackPicke
 
 ## Releases
 
-The current version is `0.2.28`.
+The current version is `0.2.29`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.29` | `FlyToTarget` scales its flight timeout with the system animator duration scale, so tokens no longer snap mid-flight at 2x; `ShelfPageIndicator` gains a `pageDescription` parameter (default `"1 / 4"`, no English text) and interactive dots have 48dp touch targets.
 | `0.2.28` | Playful motion: `FlyToTarget` in `ui-motion`; `ShelfPager`, `ShelfPageIndicator` and `PlayfulMotionSampleScreen` in `ui-components`. |
 | `0.2.27` | Updater picks the APK matching the device ABI, falling back to a universal APK. Custom asset selectors remain unchanged. |
 | `0.2.26` | Shorter license headers. No code change. |
