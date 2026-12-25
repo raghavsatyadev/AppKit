@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/release-0.2.27-1b6b46?style=flat-square" alt="Release 0.2.27">
+  <img src="https://img.shields.io/badge/release-0.2.28-1b6b46?style=flat-square" alt="Release 0.2.28">
   <img src="https://img.shields.io/badge/targets-Android%20%7C%20JVM%20%7C%20iOS%20%7C%20Linux-3b4cca?style=flat-square" alt="Targets: Android, JVM, iOS, Linux">
   <img src="https://img.shields.io/badge/license-MIT-d97706?style=flat-square" alt="MIT license">
 </p>
@@ -18,7 +18,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/module-overview-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/module-overview-light.svg">
-    <img src="docs/images/module-overview-light.svg" width="92%" alt="AppKit 0.2.27 module overview diagram showing 20 library modules and the shared Gradle version catalog">
+    <img src="docs/images/module-overview-light.svg" width="92%" alt="AppKit 0.2.28 module overview diagram showing 20 library modules and the shared Gradle version catalog">
   </picture>
 </p>
 
@@ -55,7 +55,7 @@
 
 ```text
 Inspect https://github.com/raghavsatyadev/AppKit before changing my build.
-Review the modules, Maven coordinates and version catalog at tag 0.2.27, check that
+Review the modules, Maven coordinates and version catalog at tag 0.2.28, check that
 Play builds do not include updater-android-installer, report every file you plan to
 edit, and wait for my approval before adding repositories or dependencies.
 ```
@@ -72,7 +72,7 @@ dependencyResolutionManagement {
   }
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.27")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.28")
     }
   }
 }
@@ -91,8 +91,8 @@ You can also skip the catalog and add individual Maven coordinates directly:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.27")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.27")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.28")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.28")
 }
 ```
 
@@ -118,8 +118,8 @@ For local development against an unpublished checkout, run `./gradlew publishToM
 | `diagnostics-ui` | Settings switch and report section (`DiagnosticsSettingsSection`), flat dialog (`DiagnosticsDialog` without a nested card), top-bar button (`DiagnosticsButton`) and `DiagnosticsHost` (delays the consent prompt by 1,500 ms so setup guides stay uncovered). |
 | `theme-reveal` | Light and dark modes only (`AppThemeMode`, coercing legacy `"SYSTEM"` or `"follow_system"` values), a 36 dp soft-edged circular theme reveal from the tapped button, and matching system bars. No Material dependency. |
 | `theme-ui` | Material 3 Expressive theme with bundled Google Sans Flex typography, brand color schemes, contrast helpers, `ExpressiveThemeToggleButton` and tonal `ExpressiveThemeSwitchRow`. |
-| `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger, `LiquidRipple` and `LuminousEnergy`. No Material dependency. |
-| `ui-components` | Shared widgets: `FloatingTabBar`, `OverflowMenu` (radio choices, dividers and badge), `AboutSection`, `CelebrationOverlay`, `StatusPill`, `IconTooltip`, `PrivacyPolicyLink`, `PreviewHost`, `OnboardingScaffold`, `DragToSelect`, `ExpressiveScrollBar` and `SegmentedItemShape`. |
+| `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger, `FlyToTarget` (a token that arcs from a source into a target), `LiquidRipple` and `LuminousEnergy`. No Material dependency. |
+| `ui-components` | Shared widgets: `FloatingTabBar`, `OverflowMenu` (radio choices, dividers and badge), `AboutSection`, `CelebrationOverlay`, `StatusPill`, `IconTooltip`, `PrivacyPolicyLink`, `PreviewHost`, `OnboardingScaffold`, `DragToSelect`, `ExpressiveScrollBar`, `SegmentedItemShape`, `ShelfPager` (tilting card pager) and `PlayfulMotionSampleScreen`. |
 | `ui-nav3` | Navigation 3 helpers: matching push, pop and predictive back transitions, fade-through tab metadata, seekable container-transform tracks and in-screen predictive back (`rememberPredictiveBack`). |
 | `onboarding` | First-run flows with 8 step types (`ChoiceStep`, `SetupStep`, `WalkthroughStep`, `TextInputStep`, `TaskStep`, `PermissionStep`, `CustomStep`, `ReadyStep`), phone/desktop/watch scaffolds, graphic/video/interactive media, system Back handling, saveable state and in-memory-only `secrets`. |
 | `updater-core` | Zero-HTTP-library GitHub Releases client with HTTPS checks, partial download resume, SHA-256 verification, `NoOpAppUpdates` for Play/iOS builds, and ABI-aware APK selection with universal fallback. |
@@ -150,10 +150,11 @@ Used by 15 repos: 12 on `0.2.27` (BulkYoutubeSearch, CameraButton, CashbackPicke
 
 ## Releases
 
-The current version is `0.2.27`.
+The current version is `0.2.28`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.28` | Playful motion: `FlyToTarget` in `ui-motion`; `ShelfPager`, `ShelfPageIndicator` and `PlayfulMotionSampleScreen` in `ui-components`. |
 | `0.2.27` | Updater picks the APK matching the device ABI, falling back to a universal APK. Custom asset selectors remain unchanged. |
 | `0.2.26` | Shorter license headers. No code change. |
 | `0.2.25` | All of AppKit is MIT, including the seven `ui-components` files from PixelPlayerOSS (previously marked GPL-3.0-or-later in `0.2.24`). |
