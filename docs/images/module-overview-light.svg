@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Google Sans Flex','Inter','Segoe UI',system-ui,-apple-system,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#949BA8"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="800" fill="#FAF8F4"/>
+
+  <!-- Header -->
+  
+    <g transform="translate(40,36)">
+      <rect width="54" height="54" rx="14" fill="#FFFFFF" stroke="#CBC5B8" stroke-width="1.2"/>
+      <polygon points="27,11 40,18.5 27,26 14,18.5" fill="#C4541C"/>
+      <polygon points="14,18.5 27,26 27,42 14,34.5" fill="#533FD0"/>
+      <polygon points="27,26 40,18.5 40,34.5 27,42" fill="#0B7F75"/>
+      <polygon points="27,20 33,23.5 27,27 21,23.5" fill="#181A1F" opacity="0.25"/>
+    </g>
+  <text x="110" y="61" font-size="28" font-weight="700" letter-spacing="-0.5" fill="#181A1F">AppKit</text>
+  <rect x="200" y="42" width="66" height="23" rx="11.5" fill="#EFECFD"/>
+  <text x="233" y="57.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#533FD0">v0.2.27</text>
+  <text x="110" y="84" font-size="13.5" fill="#545B66">20 Kotlin &amp; Compose Multiplatform library modules + 1 shared Gradle version catalog  ·  MIT  ·  JitPack</text>
+
+  <!-- Right stat pills -->
+  <g transform="translate(868,42)">
+    <rect x="0" y="0" width="114" height="44" rx="11" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+    <text x="57" y="21" text-anchor="middle" font-size="16" font-weight="700" fill="#181A1F">20</text>
+    <text x="57" y="35" text-anchor="middle" font-size="10.2" fill="#757D8A">library modules</text>
+
+    <rect x="126" y="0" width="114" height="44" rx="11" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+    <text x="183" y="21" text-anchor="middle" font-size="16" font-weight="700" fill="#181A1F">137</text>
+    <text x="183" y="35" text-anchor="middle" font-size="10.2" fill="#757D8A">catalog libraries</text>
+
+    <rect x="252" y="0" width="120" height="44" rx="11" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+    <text x="312" y="21" text-anchor="middle" font-size="16" font-weight="700" fill="#181A1F">15 apps</text>
+    <text x="312" y="35" text-anchor="middle" font-size="10.2" fill="#757D8A">powered today</text>
+  </g>
+
+  <!-- Module groups -->
+  
+    <line x1="424" y1="240" x2="448" y2="240" stroke="#949BA8" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="832" y1="240" x2="856" y2="240" stroke="#949BA8" stroke-width="1.6" marker-end="url(#arr)"/>
+    
+  
+    <g>
+      <rect x="40" y="126" width="384" height="228" rx="16" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+      <rect x="56" y="141" width="8" height="22" rx="4" fill="#533FD0"/>
+      <text x="73" y="157" font-size="14.5" font-weight="700" fill="#181A1F">Theme &amp; Motion</text>
+      <rect x="354" y="141" width="54" height="22" rx="11" fill="#EFECFD"/>
+      <text x="381" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#533FD0">3 mod</text>
+      
+      <rect x="54" y="178" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="65" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:theme-reveal</text>
+      <text x="65" y="211" font-size="10.2" fill="#545B66">Light/Dark only, 36 dp circular reveal</text>
+      <rect x="372" y="184" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="387.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="350" y="184" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="359.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="328" y="184" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="337.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="54" y="230" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="65" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:theme-ui</text>
+      <text x="65" y="263" font-size="10.2" fill="#545B66">M3 Expressive, Google Sans Flex, switch</text>
+      <rect x="372" y="236" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="387.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="350" y="236" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="359.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="328" y="236" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="337.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="54" y="282" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="65" y="300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:ui-motion</text>
+      <text x="65" y="315" font-size="10.2" fill="#545B66">AppMotion tokens, reduced-motion, ripple</text>
+      <rect x="372" y="288" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="387.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="350" y="288" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="359.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="328" y="288" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="337.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      <text x="56" y="341" font-size="10" fill="#757D8A">theme-ui -&gt; theme-reveal  ·  no Material in reveal/motion</text>
+    </g>
+  
+    <g>
+      <rect x="448" y="126" width="384" height="228" rx="16" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+      <rect x="464" y="141" width="8" height="22" rx="4" fill="#0B7F75"/>
+      <text x="481" y="157" font-size="14.5" font-weight="700" fill="#181A1F">UI &amp; Navigation</text>
+      <rect x="762" y="141" width="54" height="22" rx="11" fill="#E5F5F3"/>
+      <text x="789" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0B7F75">3 mod</text>
+      
+      <rect x="462" y="178" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="473" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:ui-components</text>
+      <text x="473" y="211" font-size="10.2" fill="#545B66">FloatingTabBar, OverflowMenu, About, shapes</text>
+      <rect x="780" y="184" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="795.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="758" y="184" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="767.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="736" y="184" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="745.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="462" y="230" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="473" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:ui-nav3</text>
+      <text x="473" y="263" font-size="10.2" fill="#545B66">Nav3 push/pop &amp; predictive back transitions</text>
+      <rect x="780" y="236" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="795.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="758" y="236" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="767.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="736" y="236" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="745.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="462" y="282" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="473" y="300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:sample-mode</text>
+      <text x="473" y="315" font-size="10.2" fill="#545B66">Demo data switch, banner &amp; entry card</text>
+      <rect x="780" y="288" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="795.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="758" y="288" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="767.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="736" y="288" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="745.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      <text x="464" y="341" font-size="10" fill="#757D8A">ui-components -&gt; theme-ui + ui-motion  ·  ui-nav3 -&gt; ui-motion</text>
+    </g>
+  
+    <g>
+      <rect x="856" y="126" width="384" height="228" rx="16" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+      <rect x="872" y="141" width="8" height="22" rx="4" fill="#C4541C"/>
+      <text x="889" y="157" font-size="14.5" font-weight="700" fill="#181A1F">Onboarding &amp; Diagnostics</text>
+      <rect x="1170" y="141" width="54" height="22" rx="11" fill="#FDEEE6"/>
+      <text x="1197" y="156" text-anchor="middle" font-size="10.5" font-weight="600" fill="#C4541C">3 mod</text>
+      
+      <rect x="870" y="178" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="881" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:onboarding</text>
+      <text x="881" y="211" font-size="10.2" fill="#545B66">8 step types, phone/desktop/watch, Back</text>
+      <rect x="1188" y="184" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="1203.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="1166" y="184" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1175.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1144" y="184" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1153.0" y="196.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="870" y="230" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="881" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:diagnostics-core</text>
+      <text x="881" y="263" font-size="10.2" fill="#545B66">Opt-in local logs, PII redactor, issue URL</text>
+      <rect x="1188" y="236" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="1203.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="1166" y="236" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1175.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1144" y="236" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1153.0" y="248.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="870" y="282" width="356" height="44" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="881" y="300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:diagnostics-ui</text>
+      <text x="881" y="315" font-size="10.2" fill="#545B66">Settings section, flat dialog, top-bar button</text>
+      <rect x="1188" y="288" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="1203.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="1166" y="288" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1175.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1144" y="288" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1153.0" y="300.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      <text x="872" y="341" font-size="10" fill="#757D8A">diagnostics-ui -&gt; core  ·  onboarding -&gt; ui + diagnostics-core</text>
+    </g>
+  
+    <g>
+      <rect x="40" y="374" width="384" height="248" rx="16" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+      <rect x="56" y="389" width="8" height="22" rx="4" fill="#B53355"/>
+      <text x="73" y="405" font-size="14.5" font-weight="700" fill="#181A1F">Updater &amp; Distribution</text>
+      <rect x="354" y="389" width="54" height="22" rx="11" fill="#FBE9EE"/>
+      <text x="381" y="404" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B53355">3 mod</text>
+      
+      <rect x="54" y="426" width="356" height="46" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="65" y="444" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:updater-core</text>
+      <text x="65" y="459" font-size="10.2" fill="#545B66">GitHub Releases client, SHA-256, ABI pick</text>
+      <rect x="372" y="432" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="387.0" y="444.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="350" y="432" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="359.0" y="444.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="328" y="432" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="337.0" y="444.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="54" y="480" width="356" height="46" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="65" y="498" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:updater-ui</text>
+      <text x="65" y="513" font-size="10.2" fill="#545B66">UpdateDialog with Markdown &amp; links</text>
+      <rect x="372" y="486" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="387.0" y="498.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="350" y="486" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="359.0" y="498.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="328" y="486" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="337.0" y="498.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="54" y="534" width="356" height="46" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="65" y="552" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:updater-android-installer</text>
+      <text x="65" y="567" font-size="10.2" fill="#545B66">PackageInstaller (Dev/Git only, never Play)</text>
+      <rect x="384" y="540" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="393.0" y="552.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      <text x="56" y="609" font-size="10" fill="#757D8A">No REQUEST_INSTALL_PACKAGES in library manifest</text>
+    </g>
+  
+    <g>
+      <rect x="448" y="374" width="384" height="248" rx="16" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+      <rect x="464" y="389" width="8" height="22" rx="4" fill="#1E60A8"/>
+      <text x="481" y="405" font-size="14.5" font-weight="700" fill="#181A1F">Desktop Shell &amp; Transfer</text>
+      <rect x="762" y="389" width="54" height="22" rx="11" fill="#E8F1FB"/>
+      <text x="789" y="404" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E60A8">3 mod</text>
+      
+      <rect x="462" y="426" width="356" height="46" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="473" y="444" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:desktop-window</text>
+      <text x="473" y="459" font-size="10.2" fill="#545B66">Frameless frame, caption, theme, single-instance</text>
+      <rect x="792" y="432" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="801.0" y="444.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+
+      <rect x="462" y="480" width="356" height="46" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="473" y="498" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:desktop-tray</text>
+      <text x="473" y="513" font-size="10.2" fill="#545B66">Windows/macOS tray icon &amp; Compose flyout</text>
+      <rect x="792" y="486" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="801.0" y="498.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+
+      <rect x="462" y="534" width="356" height="46" rx="9" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="473" y="552" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#181A1F">:settings-transfer</text>
+      <text x="473" y="567" font-size="10.2" fill="#545B66">JSON envelope &amp; on-demand agent export</text>
+      <rect x="780" y="540" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="795.0" y="552.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="758" y="540" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="767.0" y="552.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="736" y="540" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="745.0" y="552.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      <text x="464" y="609" font-size="10" fill="#757D8A">desktop-tray -&gt; desktop-window -&gt; theme-ui</text>
+    </g>
+  
+    <g>
+      <rect x="856" y="374" width="384" height="248" rx="16" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1.2"/>
+      <rect x="872" y="389" width="8" height="22" rx="4" fill="#1F6B46"/>
+      <text x="889" y="405" font-size="14.5" font-weight="700" fill="#181A1F">Security, Data &amp; Utils</text>
+      <rect x="1170" y="389" width="54" height="22" rx="11" fill="#E6F3EC"/>
+      <text x="1197" y="404" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1F6B46">5 mod</text>
+      
+      <rect x="870" y="426" width="356" height="32" rx="7" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="880" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#181A1F">:encrypted-database</text>
+      <text x="1016" y="446" font-size="9.8" fill="#545B66">Room + SQLCipher</text>
+      <rect x="1202" y="433" width="18" height="18" rx="5" fill="#FCEEE3"/>
+      <text x="1211.0" y="445.5" text-anchor="middle" font-size="10" font-weight="600" fill="#A64514">L</text>
+      <rect x="1180" y="433" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1189.0" y="445.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1158" y="433" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1167.0" y="445.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="870" y="462" width="356" height="32" rx="7" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="880" y="482" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#181A1F">:backup-crypto</text>
+      <text x="1016" y="482" font-size="9.8" fill="#545B66">AES-256-GCM + stores</text>
+      <rect x="1190" y="469" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="1205.0" y="481.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="1168" y="469" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1177.0" y="481.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1146" y="469" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1155.0" y="481.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="870" y="498" width="356" height="32" rx="7" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="880" y="518" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#181A1F">:lan-discovery</text>
+      <text x="1016" y="518" font-size="9.8" fill="#545B66">DNS-SD / NSD</text>
+      <rect x="1190" y="505" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="1205.0" y="517.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="1168" y="505" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1177.0" y="517.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1146" y="505" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1155.0" y="517.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="870" y="534" width="356" height="32" rx="7" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="880" y="554" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#181A1F">:core-utils</text>
+      <text x="1016" y="554" font-size="9.8" fill="#545B66">Resource, dates, CSV</text>
+      <rect x="1190" y="541" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="1205.0" y="553.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="1168" y="541" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="1177.0" y="553.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <rect x="1146" y="541" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1155.0" y="553.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+
+      <rect x="870" y="570" width="356" height="32" rx="7" fill="#F3F0E9" stroke="#E3DFD7" stroke-width="1"/>
+      <text x="880" y="590" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#181A1F">:benchmark-support</text>
+      <text x="1016" y="590" font-size="9.8" fill="#545B66">Macrobenchmark</text>
+      <rect x="1202" y="577" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="1211.0" y="589.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      
+    </g>
+
+  <!-- Connectors to catalog -->
+  <line x1="232" y1="622" x2="232" y2="646" stroke="#949BA8" stroke-width="1.4" stroke-dasharray="4 4"/>
+<line x1="640" y1="622" x2="640" y2="646" stroke="#949BA8" stroke-width="1.4" stroke-dasharray="4 4"/>
+<line x1="1048" y1="622" x2="1048" y2="646" stroke="#949BA8" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+  <!-- Central catalog bar -->
+  <g>
+    <rect x="40" y="646" width="1200" height="108" rx="16" fill="#F3F1FC" stroke="#C8C0EE" stroke-width="1.4"/>
+    <text x="64" y="676" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#533FD0">:catalog</text>
+    <text x="148" y="676" font-size="13.5" font-weight="600" fill="#181A1F">com.github.raghavsatyadev.AppKit:catalog:0.2.27</text>
+    <text x="64" y="699" font-size="11.8" fill="#545B66">Publishes gradle/libs.versions.toml  ·  Kotlin 2.5.0  ·  CMP 1.13.0  ·  AGP 9.6.0-rc01  ·  Nav3 1.2.0  ·  Room3 3.1.0-rc01  ·  Ktor 3.6.3  ·  update-libs bundle</text>
+
+    <!-- Consumer chips -->
+    <text x="64" y="728" font-size="11" font-weight="600" fill="#757D8A">Used by:</text>
+    <text x="118" y="728" font-size="11.2" font-weight="500" fill="#181A1F">ReleaseDeck  ·  OpenEQ  ·  SCUS  ·  WardenPlus  ·  CashbackPicker  ·  JobFinder  ·  PhoneBackup  ·  GrammarFix  ·  TVFreedom  ·  CameraButton  ·  DashLink  ·  +4 more</text>
+
+    <!-- Legend right -->
+    <g transform="translate(970,664)">
+      <rect x="22" y="0" width="224" height="32" rx="8" fill="#FFFFFF" stroke="#E3DFD7" stroke-width="1"/>
+      <rect x="31" y="7" width="18" height="18" rx="5" fill="#E4F3E9"/>
+      <text x="40" y="19.5" text-anchor="middle" font-size="10" font-weight="600" fill="#18643B">A</text>
+      <text x="53" y="20" font-size="10" fill="#545B66">Android</text>
+
+      <rect x="97" y="7" width="18" height="18" rx="5" fill="#E5EFFB"/>
+      <text x="106" y="19.5" text-anchor="middle" font-size="10" font-weight="600" fill="#1A5499">J</text>
+      <text x="119" y="20" font-size="10" fill="#545B66">JVM</text>
+
+      <rect x="148" y="7" width="30" height="18" rx="5" fill="#EEEAFD"/>
+      <text x="163" y="19.5" text-anchor="middle" font-size="10" font-weight="600" fill="#4D37B8">iOS</text>
+      <rect x="187" y="7" width="18" height="18" rx="5" fill="#FCEEE3"/>
+      <text x="196" y="19.5" text-anchor="middle" font-size="10" font-weight="600" fill="#A64514">L</text>
+      <text x="209" y="20" font-size="10" fill="#545B66">Linux</text>
+    </g>
+  </g>
+</svg>

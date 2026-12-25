@@ -1,39 +1,68 @@
-# AppKit
+<p align="center">
+  <img src="docs/images/logo.png" width="104" alt="AppKit logo">
+</p>
 
-Shared Kotlin Multiplatform and Compose Multiplatform modules for my apps. Each module is small and
-can be used on its own, so an app only pulls in what it needs.
+<h1 align="center">AppKit</h1>
 
-Targets: Android, desktop (JVM) and iOS (arm64 and simulator), unless a module says otherwise.
+<p align="center">
+  Shared Kotlin Multiplatform and Compose Multiplatform modules, plus one Gradle version catalog, built for my Android, desktop and iOS apps.
+</p>
 
-## Modules
+<p align="center">
+  <img src="https://img.shields.io/badge/release-0.2.27-1b6b46?style=flat-square" alt="Release 0.2.27">
+  <img src="https://img.shields.io/badge/targets-Android%20%7C%20JVM%20%7C%20iOS%20%7C%20Linux-3b4cca?style=flat-square" alt="Targets: Android, JVM, iOS, Linux">
+  <img src="https://img.shields.io/badge/license-MIT-d97706?style=flat-square" alt="MIT license">
+</p>
 
-| Module | What it does |
-| --- | --- |
-| `diagnostics-core` | Opt-in, local-only crash and log capture. Redacts personal data, then opens a prefilled GitHub issue (copies the report to the clipboard if the URL is too long). Coroutines only. |
-| `diagnostics-ui` | The diagnostics switch and report section for Settings (`DiagnosticsSettingsSection`), the same content in a flat dialog (`DiagnosticsDialog`, with no card inside the dialog), and `DiagnosticsButton` for a top bar. |
-| `theme-reveal` | Light and dark modes (`AppThemeMode`), the circular theme reveal from the tapped button, and system bars that follow the theme. No Material dependency. |
-| `theme-ui` | Material 3 Expressive theme: Google Sans Flex typography, brand colour schemes, contrast helpers, and the theme toggle button and switch row. |
-| `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger and ripple effects. No Material dependency. |
-| `ui-components` | Common widgets: tooltips, status pills, segmented list shapes, floating tab bar, scroll bars, drag-to-select, loading/empty/error states, confirm dialog, celebration overlay, haptics, About section, privacy link, onboarding pager and `PreviewHost`. |
-| `ui-nav3` | Navigation 3 helpers: container transforms between a card and its screen, screen transitions where Back and predictive back look the same, and in-screen predictive back. |
-| `onboarding` | First-run flows that do the real setup in place: text boxes, permissions, live tasks that tick off as they finish, choices, checklists, feature lists or your own content, with or without a graphic or video. Phone, desktop and watch layouts. System Back goes to the previous step, and the current step and answers survive navigation detours, configuration changes and process death. |
-| `updater-core` | Checks GitHub Releases for a newer build and downloads it. |
-| `updater-ui` | Update prompt and progress UI. |
-| `updater-android-installer` | Installs a downloaded APK, or a local one with `installLocalApk` (silent on Android 12+ where allowed). Android only, and only for builds that ship outside Google Play. |
-| `settings-transfer` | Exports and imports app settings as a file. |
-| `desktop-window` | Desktop window state: size, position and restore. JVM only. |
-| `desktop-tray` | Desktop system tray icon and menu. JVM only. |
-| `lan-discovery` | Finds devices running the same app on the local network, and announces this one (`LanAnnouncer` on desktop, `NsdAnnouncer` on Android). |
-| `backup-crypto` | Encryption helpers for backups, and `SecretStore`s backed by DPAPI, the Keychain and the Android Keystore. |
-| `encrypted-database` | Android, Windows and Linux. A Room driver that keeps the database file encrypted (SQLCipher through [Sealite](https://github.com/pasichDev/Sealite)) with a key held by the Android Keystore, sealed with Windows DPAPI, or stored in the Linux Secret Service keyring over D-Bus, and moves the data of an existing plain database across. |
-| `core-utils` | Helpers with no UI: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, JSON decode helpers and validators. |
-| `sample-mode` | Demo data mode for screenshots and store listings: the `SampleMode` switch, a banner and a Settings entry, plus an Android intent-extra toggle for test runs. |
-| `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers: shell and permission grants, start-and-wait, find/click text, dismiss dialogs and settle. Add it to a `com.android.test` module. |
-| `catalog` | The shared Gradle version catalog: every library and plugin version my apps use, all AppKit modules, bundles, and the `update-libs` bundle. |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/module-overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/module-overview-light.svg">
+    <img src="docs/images/module-overview-light.svg" width="92%" alt="AppKit 0.2.27 module overview diagram showing 20 library modules and the shared Gradle version catalog">
+  </picture>
+</p>
 
-## Use it
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/theme-home-dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/theme-home-light.jpg">
+    <img src="docs/images/theme-home-light.jpg" width="23%" alt="ReleaseDeck home screen with AppKit theme toggle button and Google Sans Flex typography">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/update-screen-dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/update-screen-light.jpg">
+    <img src="docs/images/update-screen-light.jpg" width="23%" alt="ReleaseDeck update screen showing version comparison, checksum verification note and release notes">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-theme-dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-theme-light.jpg">
+    <img src="docs/images/settings-theme-light.jpg" width="23%" alt="ReleaseDeck Settings showing the AppKit tonal Light and Dark theme switch row">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagnostics-settings-dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/diagnostics-settings-light.jpg">
+    <img src="docs/images/diagnostics-settings-light.jpg" width="23%" alt="SCUS Settings showing the AppKit theme switch row and opt-in Diagnostics and Logs section">
+  </picture>
+</p>
 
-AppKit is published on JitPack. Add the repository:
+<p align="center">
+  <sub>AppKit modules running inside ReleaseDeck and SCUS (light and dark follow your GitHub theme).</sub>
+</p>
+
+## Install
+
+### Install with an AI agent (recommended)
+
+```text
+Inspect https://github.com/raghavsatyadev/AppKit before changing my build.
+Review the modules, Maven coordinates and version catalog at tag 0.2.27, check that
+Play builds do not include updater-android-installer, report every file you plan to
+edit, and wait for my approval before adding repositories or dependencies.
+```
+
+### Manual install
+
+Add JitPack in `settings.gradle.kts`, attach the shared catalog if you want aligned dependency versions, and pick only the modules you need:
 
 ```kotlin
 // settings.gradle.kts
@@ -41,28 +70,6 @@ dependencyResolutionManagement {
   repositories {
     maven("https://jitpack.io")
   }
-}
-```
-
-Then add the modules you need:
-
-```kotlin
-commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.27")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.27")
-}
-```
-
-For local work, run `./gradlew publishToMavenLocal` and add `mavenLocal()` to the app's repositories.
-
-### Shared version catalog
-
-`catalog` publishes `gradle/libs.versions.toml`, so every app can take the same versions from one
-place:
-
-```kotlin
-// settings.gradle.kts
-dependencyResolutionManagement {
   versionCatalogs {
     create("appkit") {
       from("com.github.raghavsatyadev.AppKit:catalog:0.2.27")
@@ -71,30 +78,75 @@ dependencyResolutionManagement {
 }
 ```
 
-Then use it like any catalog:
-
 ```kotlin
+// build.gradle.kts (module)
 commonMain.dependencies {
   implementation(appkit.bundles.appkit.theme)
-  implementation(appkit.bundles.compose.mp)
+  implementation(appkit.appkit.ui.components)
   implementation(appkit.appkit.diagnostics.core)
 }
 ```
 
-Useful bundles: `appkit-diagnostics`, `appkit-theme`, `appkit-ui`, `appkit-updater-play-clean`
-(Play builds), `appkit-updater-git` (adds the APK installer for GitHub builds), `appkit-desktop`,
-`compose-mp`, `koin-mp`, `lifecycle-mp`, `navigation-mp`, `room-mp`, `ktor-client`, `coil-mp`,
-`kotlin`, `benchmark`, `test` and `androidTest`.
+You can also skip the catalog and add individual Maven coordinates directly:
 
-To check every third-party library for upgrades, the `update-libs` bundle lists them all. Uncomment
-this line in an Android app module and Android Studio highlights each newer version in the catalog;
-comment it out again before a real build:
+```kotlin
+commonMain.dependencies {
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.27")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.27")
+}
+```
+
+Available bundles in `catalog`: `appkit-diagnostics`, `appkit-theme`, `appkit-ui`, `appkit-updater-play-clean` (Google Play builds, no APK installer), `appkit-updater-git` (adds `updater-android-installer` for GitHub Releases builds), `appkit-desktop`, `compose-mp`, `koin-mp`, `lifecycle-mp`, `navigation-mp`, `room-mp`, `ktor-client`, `coil-mp`, `kotlin`, `benchmark`, `test` and `androidTest`.
+
+To highlight outdated third-party dependencies in Android Studio, uncomment `update-libs` inside an Android app module and comment it out again before a real build:
 
 ```kotlin
 dependencies {
-  // debugImplementation(libs.bundles.update.libs)   // or appkit.bundles.update.libs with the shared catalog
+  // debugImplementation(appkit.bundles.update.libs)
 }
 ```
+
+For local development against an unpublished checkout, run `./gradlew publishToMavenLocal` and add `mavenLocal()` to the consumer's repositories.
+
+## Modules
+
+20 library modules plus `:catalog` (21 Gradle subprojects). Targets are Android, JVM desktop and iOS (arm64 and simulator) unless noted.
+
+| Module | What it does |
+| --- | --- |
+| `diagnostics-core` | Opt-in, local-only crash and log capture with mutex locking. Redacts personal data (paths, tokens, IPs, emails) and builds a prefilled GitHub issue URL within a 4,800-character limit. Coroutines only. |
+| `diagnostics-ui` | Settings switch and report section (`DiagnosticsSettingsSection`), flat dialog (`DiagnosticsDialog` without a nested card), top-bar button (`DiagnosticsButton`) and `DiagnosticsHost` (delays the consent prompt by 1,500 ms so setup guides stay uncovered). |
+| `theme-reveal` | Light and dark modes only (`AppThemeMode`, coercing legacy `"SYSTEM"` or `"follow_system"` values), a 36 dp soft-edged circular theme reveal from the tapped button, and matching system bars. No Material dependency. |
+| `theme-ui` | Material 3 Expressive theme with bundled Google Sans Flex typography, brand color schemes, contrast helpers, `ExpressiveThemeToggleButton` and tonal `ExpressiveThemeSwitchRow`. |
+| `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger, `LiquidRipple` and `LuminousEnergy`. No Material dependency. |
+| `ui-components` | Shared widgets: `FloatingTabBar`, `OverflowMenu` (radio choices, dividers and badge), `AboutSection`, `CelebrationOverlay`, `StatusPill`, `IconTooltip`, `PrivacyPolicyLink`, `PreviewHost`, `OnboardingScaffold`, `DragToSelect`, `ExpressiveScrollBar` and `SegmentedItemShape`. |
+| `ui-nav3` | Navigation 3 helpers: matching push, pop and predictive back transitions, fade-through tab metadata, seekable container-transform tracks and in-screen predictive back (`rememberPredictiveBack`). |
+| `onboarding` | First-run flows with 8 step types (`ChoiceStep`, `SetupStep`, `WalkthroughStep`, `TextInputStep`, `TaskStep`, `PermissionStep`, `CustomStep`, `ReadyStep`), phone/desktop/watch scaffolds, graphic/video/interactive media, system Back handling, saveable state and in-memory-only `secrets`. |
+| `updater-core` | Zero-HTTP-library GitHub Releases client with HTTPS checks, partial download resume, SHA-256 verification, `NoOpAppUpdates` for Play/iOS builds, and ABI-aware APK selection with universal fallback. |
+| `updater-ui` | Update prompt and progress dialog (`UpdateDialog`) with formatted Markdown release notes and clickable links. |
+| `updater-android-installer` | Android only, for builds shipped outside Google Play. Installs downloaded or local APKs (`installLocalApk`) via `PackageInstaller` with `ACTION_VIEW` fallback, does not re-prompt after user decline, and declares no `REQUEST_INSTALL_PACKAGES` permission in the library manifest. |
+| `settings-transfer` | JSON export/import envelope (`$schema`, `schemaVersion`, `app`) and `AgentSettingsFolder` polling for `settings-import.json` and on-demand `settings-export.request` (temporary `settings.current.json` deleted after use). |
+| `desktop-window` | JVM only. Custom frameless `AppWindowFrame` and `TitleBar`, native Windows caption hit-testing and theme, animated `WindowMotion`, fractional-DPI edge fix, single-instance lock, start-at-sign-in, sleep blocker, process priority and startup logging. |
+| `desktop-tray` | JVM only. Windows and macOS system tray icon with dark app mode and a Compose `TrayFlyoutWindow`. |
+| `lan-discovery` | DNS-SD discovery and announcing on the local network (`LanDiscovery`/`LanAnnouncer` on desktop, `NsdDiscovery`/`NsdAnnouncer` on Android), preferring private IPv4 addresses. |
+| `backup-crypto` | AES-256-GCM backup encryption (`BackupCrypto`) and `SecretStore` implementations backed by Android Keystore, Windows DPAPI and macOS/iOS Keychain. |
+| `encrypted-database` | Android and JVM (Windows and Linux). Room driver encrypting database files via SQLCipher through [Sealite](https://github.com/pasichDev/Sealite), with keys in Android Keystore, Windows DPAPI or Linux Secret Service over D-Bus, plus plain-database migration. |
+| `core-utils` | Non-UI helpers: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, `decodeOrNull` and validators. |
+| `sample-mode` | Demo data mode for screenshots and store listings: `SampleMode`, `InMemorySampleMode`, `NoSampleMode`, `SampleModeBanner`, `SampleModeEntry` card (for sign-in, onboarding or empty screens) and `AndroidSampleMode.restarting`. |
+| `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers (`BenchmarkEnvironment` and `grantPermissions`) for `com.android.test` modules. |
+| `catalog` | Published Gradle version catalog containing `gradle/libs.versions.toml`: 137 libraries, all 20 AppKit library modules, shared bundles and `update-libs`. |
+
+## Privacy & Play Safety
+
+Diagnostics are off by default and stay on the device until the user opens a GitHub issue themselves. Log redaction strips paths, tokens, IPs and emails before any report is generated.
+
+No library manifest declares `REQUEST_INSTALL_PACKAGES` or `REQUEST_DELETE_PACKAGES`. Google Play builds use `appkit-updater-play-clean` (with `NoOpAppUpdates`); only Dev and GitHub Releases builds add `updater-android-installer`.
+
+Onboarding `secrets` stay in memory only and are excluded from saved state and `toString()`. `encrypted-database` keeps keys in the OS key store instead of code, preferences or logs.
+
+## Apps Using AppKit
+
+Used by 15 repos: 12 on `0.2.27` (BulkYoutubeSearch, CameraButton, CashbackPicker, DashLink, GrammarFix, JobFinder, OpenEQ, PhoneBackup, ReleaseDeck, SCUS, TVFreedom and WardenPlus) and 3 on `0.2.21` (AndroidWorld, OpenPlayer and adb-menu).
 
 ## Releases
 
@@ -102,38 +154,56 @@ The current version is `0.2.27`.
 
 | Version | Changes |
 | --- | --- |
-| `0.2.27` | The updater picks the APK for the device's ABI, else a universal APK. Apps with their own asset selector are unchanged. |
-| `0.2.26` | Shorter licence headers. No code change. |
-| `0.2.25` | All of AppKit is MIT, including the seven files that were GPL-3.0-or-later. |
-| `0.2.24` | Licence notice corrected: seven files in `ui-components` (drag to select, scroll bar, segmented item shapes) are GPL-3.0-or-later, not MIT. |
-| `0.2.23` | AppKit is now MIT licensed. Removed `SettingsFuzzySearchEngine` and `StreamingBackupCrypto`, which came from GPL-3 code. |
-| `0.2.10` | Dialogs and message cards keep their 520 dp width on wide windows instead of stretching from edge to edge. |
-| `0.2.9` | Onboarding: new text input, permission, live task and custom steps, feature lists in walkthroughs, and a centred layout for steps without a graphic. Passwords typed into a step are never saved with the answers. |
-| `0.2.8` | Onboarding: setup cards stack the status under the text at large font sizes, so words no longer break. |
-| `0.2.7` | Onboarding: the storyboard graphic sits above the video caption instead of behind it, and setup cards stay readable on a watch. |
-| `0.2.6` | Onboarding: a video caption no longer covers the storyboard subtitle. |
-| `0.2.5` | `OverflowMenu`: the shared three-dot menu that ends a top bar. |
+| `0.2.27` | Updater picks the APK matching the device ABI, falling back to a universal APK. Custom asset selectors remain unchanged. |
+| `0.2.26` | Shorter license headers. No code change. |
+| `0.2.25` | All of AppKit is MIT, including the seven `ui-components` files from PixelPlayerOSS (previously marked GPL-3.0-or-later in `0.2.24`). |
+| `0.2.24` | Temporary license notice marking seven `ui-components` files (drag-to-select, scroll bar, segmented item shapes) as GPL-3.0-or-later; resolved to MIT in `0.2.25`. |
+| `0.2.23` | AppKit relicensed under MIT; removed `SettingsFuzzySearchEngine` and `StreamingBackupCrypto`. |
+| `0.2.22` | `encrypted-database` stores Linux keys in the Secret Service keyring over D-Bus. |
+| `0.2.21` | Updater: cancelling the Android install prompt no longer asks again. |
+| `0.2.20` | `ui-nav3` predictive back follows the finger again; library upgrades and bug fixes. |
+| `0.2.19` | Hardened DPAPI key migration, WAL/parent directory handling, desktop diagnostics move and agent settings polling. |
+| `0.2.18` | Desktop diagnostics stores consent and logs in `%LOCALAPPDATA%\<id>-data\diagnostics` so updates do not reset them. |
+| `0.2.17` | `encrypted-database` adds Windows desktop support with a DPAPI-sealed key. |
+| `0.2.16` | New `encrypted-database` module: encrypted Room driver for Android with plain-database migration. |
+| `0.2.15` | `settings-transfer` writes `settings.current.json` only on request, deletes it afterwards and removes processed import files. |
+| `0.2.14` | Bug fixes in diagnostics locking and redaction, onboarding, updater, desktop tray/window and accessibility. |
+| `0.2.13` | Diagnostics delays the consent prompt while a setup guide is shown, with simpler wording. |
+| `0.2.12` | Onboarding drops the Pending badge, makes status labels translatable and removes default check marks on summary rows. |
+| `0.2.11` | `ExpressiveThemeSwitchRow` updated to a tonal card with a Light/Dark segmented pill. |
+| `0.2.10` | Dialogs and message cards keep a 520 dp width on wide windows instead of stretching edge to edge. |
+| `0.2.9` | Onboarding: text input, permission, live task and custom steps, feature lists in walkthroughs and centered layouts without a graphic. Passwords are excluded from saved answers. |
+| `0.2.8` | Onboarding: setup cards stack status below text at large font sizes. |
+| `0.2.7` | Onboarding: storyboard graphic sits above the video caption; setup cards fit watch screens. |
+| `0.2.6` | Onboarding: video caption replaces the subtitle instead of covering it. |
+| `0.2.5` | Added `OverflowMenu` for top bars. |
 | `0.2.4` | Formatted Markdown and clickable links in `UpdateDialog` release notes, plus commit-based GitHub Release changelogs. |
-| `0.2.3` | Tighter `AlertDialog` horizontal margins (`usePlatformDefaultWidth = false`), updated brand assets, and automated GitHub Releases. |
-| `0.2.2` | Flat `DiagnosticsDialog`, without a card nested inside the dialog. |
-| `0.2.1` | Onboarding handles system Back and saves its step and answers. Badges wrap on choice and setup cards. |
-| `0.2.0` | New `onboarding` module, Android Keystore `SecretStore`, `NsdAnnouncer` and local APK install. |
+| `0.2.3` | Tighter `AlertDialog` horizontal margins (`usePlatformDefaultWidth = false`), updated brand assets and automated GitHub Releases. |
+| `0.2.2` | Flat `DiagnosticsDialog` without a nested card inside the dialog. |
+| `0.2.1` | Onboarding handles system Back and saves step and answers; badges wrap on choice and setup cards. |
+| `0.2.0` | Added `onboarding`, Android Keystore `SecretStore`, `NsdAnnouncer` and local APK install. |
 
-## Diagnostics and privacy
+<details>
+<summary>Build from source &amp; developer notes</summary>
 
-Diagnostics are off until the user turns them on. Nothing is sent anywhere by the library: logs stay
-on the device, and a report is only shared when the user opens the GitHub issue themselves.
-
-## Build
-
-JDK 21. From the repo root:
+Requires JDK 21. From the repository root:
 
 ```bash
 ./gradlew build --no-daemon -Pkotlin.compiler.execution.strategy=in-process
 ```
 
-## License
+Run static catalog and invariant checks (verifies all 21 subprojects, 137 library refs, Light/Dark-only `AppThemeMode` and zero install permissions in library manifests):
 
-[MIT](LICENSE). Drag to select, the scroll bar and the segmented item shapes in `ui-components` come from [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayer) and are used under MIT.
+```bash
+python .testbench/checks/check_catalog.py
+```
 
-The bundled Google Sans Flex font keeps its own licence, the SIL Open Font License 1.1.
+Key catalog versions (`gradle/libs.versions.toml`): Gradle `9.9.4`, Kotlin `2.5.0`, AGP `9.6.0-rc01`, Compose Multiplatform `1.13.0`, Nav3 MP `1.2.0`, Room3 `3.1.0-rc01`, Sealite `1.0.2`, Ktor `3.6.3`, Koin `4.3.0-Beta1`, minSdk `24`, compileSdk/targetSdk `37`.
+
+</details>
+
+## Credits & License
+
+[MIT](LICENSE). Drag-to-select, scroll bar and segmented item shapes in `ui-components` come from [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayer) under MIT. Encrypted database support uses [Sealite](https://github.com/pasichDev/Sealite).
+
+The bundled Google Sans Flex font (`theme-ui/src/commonMain/composeResources/font/gflex_variable.ttf`) is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org).
