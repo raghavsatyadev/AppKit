@@ -23,27 +23,45 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
+import io.github.raghavsatyadev.appkit.theme.ui.AppGradientPalette
 
 /**
  * Framed media stage for onboarding steps: renders animated Canvas/vector graphics, interactive
  * mini-previews, or looping video clips with graceful storyboard fallback.
+ *
+ * The stage has a subtle tonal wash behind [media]: from [backdropPalette] when set, otherwise from
+ * the theme's primary and tertiary containers.
  */
 @Composable
 fun OnboardingMediaStage(
   media: OnboardingMedia,
   modifier: Modifier = Modifier,
   compact: Boolean = false,
+  backdropPalette: AppGradientPalette? = null,
 ) {
   val colors = MaterialTheme.colorScheme
+  val backdrop =
+    remember(backdropPalette, colors) {
+      backdropPalette?.tonalBackdropBrush(isDark = colors.surfaceContainerLow.luminance() < 0.5f)
+        ?: Brush.linearGradient(
+          listOf(
+            colors.primaryContainer.copy(alpha = 0.34f),
+            colors.surfaceContainerLow,
+            colors.tertiaryContainer.copy(alpha = 0.28f),
+          )
+        )
+    }
   val shape = RoundedCornerShape(if (compact) 20.dp else 28.dp)
   Surface(
     modifier = modifier.clip(shape),
@@ -52,18 +70,7 @@ fun OnboardingMediaStage(
     tonalElevation = 2.dp,
   ) {
     Box(
-      modifier =
-        Modifier.fillMaxSize()
-          .background(
-            Brush.linearGradient(
-              colors =
-                listOf(
-                  colors.primaryContainer.copy(alpha = 0.34f),
-                  colors.surfaceContainerLow,
-                  colors.tertiaryContainer.copy(alpha = 0.28f),
-                )
-            )
-          ),
+      modifier = Modifier.fillMaxSize().background(backdrop),
       contentAlignment = Alignment.Center,
     ) {
       when (media) {
@@ -85,6 +92,17 @@ fun OnboardingMediaStage(
       }
     }
   }
+}
+
+/** Keeps callers compiled before `backdropPalette` was added working. */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+fun OnboardingMediaStage(
+  media: OnboardingMedia,
+  modifier: Modifier = Modifier,
+  compact: Boolean = false,
+) {
+  OnboardingMediaStage(media, modifier, compact, backdropPalette = null)
 }
 
 /**
@@ -223,6 +241,32 @@ private fun OnboardingMediaStageDarkPreview() {
             )
         ),
       modifier = Modifier.padding(16.dp).size(width = 320.dp, height = 200.dp),
+    )
+  }
+}
+
+@Preview(name = "Media stage palette light", showBackground = true)
+@Composable
+private fun OnboardingMediaStagePaletteLightPreview() {
+  PreviewHost(darkTheme = false, fillMaxSize = false) {
+    OnboardingMediaStage(
+      media =
+        OnboardingMedia.Graphic { PulsingRadarGraphic(it, centerIcon = OnboardingIcons.Sparkle) },
+      modifier = Modifier.padding(16.dp).size(width = 320.dp, height = 200.dp),
+      backdropPalette = AppGradientPalette.OceanCyan,
+    )
+  }
+}
+
+@Preview(name = "Media stage palette dark", showBackground = true)
+@Composable
+private fun OnboardingMediaStagePaletteDarkPreview() {
+  PreviewHost(darkTheme = true, fillMaxSize = false) {
+    OnboardingMediaStage(
+      media =
+        OnboardingMedia.Graphic { PulsingRadarGraphic(it, centerIcon = OnboardingIcons.Sparkle) },
+      modifier = Modifier.padding(16.dp).size(width = 320.dp, height = 200.dp),
+      backdropPalette = AppGradientPalette.UltravioletSunset,
     )
   }
 }
