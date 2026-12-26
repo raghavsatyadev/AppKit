@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -84,6 +86,8 @@ fun CelebrationOverlay(
   colors: List<Color> = celebrationColors(),
 ) {
   if (!animationsEnabled() || trigger == 0) return
+  var finished by remember(trigger) { mutableStateOf(false) }
+  if (finished) return
   val progress = remember { Animatable(1f) }
   val labelScale = remember { Animatable(0f) }
   val pieces =
@@ -101,6 +105,7 @@ fun CelebrationOverlay(
       }
     }
   LaunchedEffect(trigger) {
+    finished = false
     progress.snapTo(0f)
     labelScale.snapTo(0f)
     // The label pops on a bouncy spring (it is decoration, not data) while the burst runs.
@@ -114,6 +119,7 @@ fun CelebrationOverlay(
       )
     }
     progress.animateTo(1f, tween(kind.durationMillis, easing = LinearEasing))
+    finished = true
   }
   val shapes = SHAPES.map { it.toShape() }
   val ringColor = colors.firstOrNull() ?: MaterialTheme.colorScheme.primary
@@ -167,20 +173,22 @@ fun CelebrationOverlay(
     }
     // The label, above the origin.
     CenteredAt(origin = origin.copy(y = origin.y - with(density) { 72.dp.toPx() })) {
-      Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+      Box(
         modifier =
           Modifier.graphicsLayer {
-            val p = progress.value
-            scaleX = labelScale.value
-            scaleY = labelScale.value
-            alpha = if (p >= 1f) 0f else if (p < 0.75f) 1f else (1f - p) / 0.25f
-          },
+              val p = progress.value
+              scaleX = labelScale.value
+              scaleY = labelScale.value
+              alpha = if (p >= 1f) 0f else if (p < 0.75f) 1f else (1f - p) / 0.25f
+            }
+            .background(
+              color = MaterialTheme.colorScheme.inverseSurface,
+              shape = MaterialTheme.shapes.extraLarge,
+            )
       ) {
         Text(
           label,
+          color = MaterialTheme.colorScheme.inverseOnSurface,
           style = MaterialTheme.typography.headlineMedium,
           fontWeight = FontWeight.ExtraBold,
           modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),

@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.TransformOrigin
@@ -186,7 +189,8 @@ fun ShelfPageIndicator(
             if (onPageClick == null) {
               Modifier
             } else {
-              Modifier.clickable { onPageClick(page) }
+              Modifier.clip(CircleShape)
+                .clickable { onPageClick(page) }
                 .semantics {
                   contentDescription = pageDescription(page, pageCount)
                   selected = page == currentPage
@@ -210,12 +214,15 @@ private fun PageDot(active: Boolean, interactive: Boolean, modifier: Modifier = 
     animateColorAsState(
       targetValue =
         if (active) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.outlineVariant,
+        else MaterialTheme.colorScheme.outline,
       animationSpec = AppMotion.effectsOrSnap(motion, fast = true),
     )
-  // Interactive dots keep a 48dp touch target; the visual pill itself stays 7dp tall.
+  // Interactive dots keep a 48dp tall, >=24dp wide touch target; the visual pill itself stays 7dp tall.
   Box(
-    modifier.heightIn(min = if (interactive) 48.dp else 32.dp).padding(horizontal = 4.dp),
+    modifier
+      .heightIn(min = if (interactive) 48.dp else 32.dp)
+      .widthIn(min = 24.dp)
+      .padding(horizontal = 4.dp),
     contentAlignment = Alignment.Center,
   ) {
     Box(

@@ -141,11 +141,7 @@ class WindowMotion(private val window: Window) {
   }
 
   /** Whether Windows' "Animation effects" setting is on. */
-  private fun animate(): Boolean {
-    if (!Platform.isWindows()) return false
-    val on = IntByReference(1)
-    return !Api.INSTANCE.SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, on, 0) || on.value != 0
-  }
+  private fun animate(): Boolean = Platform.isWindows() && isWindowsClientAreaAnimationEnabled()
 
   @Suppress("FunctionName")
   private interface Api : StdCallLibrary {
@@ -178,8 +174,18 @@ class WindowMotion(private val window: Window) {
     }
   }
 
-  private companion object {
+  internal companion object {
     val log = DesktopLog(WindowMotion::class.java)
+
+    /** Whether Windows' "Animation effects" setting (`SPI_GETCLIENTAREAANIMATION`) is enabled. */
+    fun isWindowsClientAreaAnimationEnabled(): Boolean {
+      if (!Platform.isWindows()) return true
+      return runCatching {
+          val on = IntByReference(1)
+          !Api.INSTANCE.SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, on, 0) || on.value != 0
+        }
+        .getOrDefault(true)
+    }
 
     /** Material 3 curves: enter decelerates (emphasized), exit accelerates (standard). */
     val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
@@ -200,3 +206,10 @@ class WindowMotion(private val window: Window) {
     const val SPI_GETCLIENTAREAANIMATION = 0x1042
   }
 }
+
+/**
+ * True when the desktop OS asks to reduce motion (for example Windows' "Animation effects" setting
+ * is turned off). Returns false on platforms where the setting is not queried or if the query fails.
+ */
+fun isDesktopReduceMotionEnabled(): Boolean =
+  Platform.isWindows() && !WindowMotion.isWindowsClientAreaAnimationEnabled()

@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.WindowPlacement
 import com.sun.jna.Platform
+import io.github.raghavsatyadev.appkit.motion.LocalReduceMotion
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 
@@ -70,81 +72,90 @@ fun FrameWindowScope.AppWindowFrame(
         onDispose {}
     }
     var caption by remember(window) { mutableStateOf<WindowsCaption?>(null) }
+    var osReduceMotion by remember(window) { mutableStateOf(isDesktopReduceMotionEnabled()) }
     DisposableEffect(window) {
         caption = WindowsCaption.install(window)
         // A window that starts hidden gets its native handle only when first shown.
         val listener = object : WindowAdapter() {
             override fun windowOpened(e: WindowEvent) {
                 if (caption == null) caption = WindowsCaption.install(window)
+                osReduceMotion = isDesktopReduceMotionEnabled()
+            }
+
+            override fun windowActivated(e: WindowEvent) {
+                osReduceMotion = isDesktopReduceMotionEnabled()
             }
         }
         window.addWindowListener(listener)
         onDispose { window.removeWindowListener(listener) }
     }
-    if (Platform.isMac()) {
-        MacFrame(title, icon, titleBarActions, content)
-        return
-    }
-    val hook = caption
-    if (hook == null) {
-        if (!Platform.isWindows()) {
-            Column(Modifier.fillMaxSize()) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = titleBarActions,
-                )
-                Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+    val reduceMotion = LocalReduceMotion.current || osReduceMotion
+    CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+        if (Platform.isMac()) {
+            MacFrame(title, icon, titleBarActions, content)
+            return@CompositionLocalProvider
+        }
+        val hook = caption
+        if (hook == null) {
+            if (!Platform.isWindows()) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = titleBarActions,
+                    )
+                    Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+                }
+            } else {
+                content()
             }
-        } else {
-            content()
+            return@CompositionLocalProvider
         }
-        return
-    }
-    val density = LocalDensity.current
-    // The actions sit just left of the window buttons, so they join the clickable (non-caption) span.
-    var actionsWidthPx by remember(window) { mutableStateOf(0) }
-    SideEffect {
-        with(density) {
-            val buttonW = CaptionButtonWidth.roundToPx()
-            hook.captionHeightPx = TitleBarHeight.roundToPx()
-            hook.buttonsWidthPx = buttonW * CAPTION_BUTTON_COUNT + actionsWidthPx
-            hook.maxButtonFromRightPx = buttonW until (buttonW * 2)
-        }
-        hook.onToggleMaximize = { motion?.toggleMaximize() ?: hook.toggleMaximize() }
-    }
-    var maximized by remember(window) { mutableStateOf(window.placement == WindowPlacement.Maximized) }
-    DisposableEffect(window) {
-        val listener = object : WindowAdapter() {
-            override fun windowStateChanged(e: WindowEvent) {
-                maximized = window.placement == WindowPlacement.Maximized
+        val density = LocalDensity.current
+        // The actions sit just left of the window buttons, so they join the clickable (non-caption) span.
+        var actionsWidthPx by remember(window) { mutableStateOf(0) }
+        SideEffect {
+            with(density) {
+                val buttonW = CaptionButtonWidth.roundToPx()
+                hook.captionHeightPx = TitleBarHeight.roundToPx()
+                hook.buttonsWidthPx = buttonW * CAPTION_BUTTON_COUNT + actionsWidthPx
+                hook.maxButtonFromRightPx = buttonW until (buttonW * 2)
             }
+            hook.onToggleMaximize = { motion?.toggleMaximize() ?: hook.toggleMaximize() }
         }
-        window.addWindowStateListener(listener)
-        onDispose { window.removeWindowStateListener(listener) }
-    }
-    val maxButton by hook.maxButton.collectAsState()
-    Column(Modifier.fillMaxSize()) {
-        TitleBar(
-            title = title,
-            icon = icon,
-            maximized = maximized,
-            onMinimize = { motion?.minimize() ?: hook.minimize() },
-            onToggleMaximize = { motion?.toggleMaximize() ?: hook.toggleMaximize() },
-            // The same event the system close button sends, so `onCloseRequest` decides what happens.
-            onClose = { window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING)) },
-            maxHovered = maxButton.hovered,
-            maxPressed = maxButton.pressed,
-            actions = {
-                Row(
-                    Modifier.fillMaxHeight().onSizeChanged { actionsWidthPx = it.width },
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = titleBarActions,
-                )
-            },
-        )
-        Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+        var maximized by remember(window) { mutableStateOf(window.placement == WindowPlacement.Maximized) }
+        DisposableEffect(window) {
+            val listener = object : WindowAdapter() {
+                override fun windowStateChanged(e: WindowEvent) {
+                    maximized = window.placement == WindowPlacement.Maximized
+                }
+            }
+            window.addWindowStateListener(listener)
+            onDispose { window.removeWindowStateListener(listener) }
+        }
+        val maxButton by hook.maxButton.collectAsState()
+        Column(Modifier.fillMaxSize()) {
+            TitleBar(
+                title = title,
+                icon = icon,
+                maximized = maximized,
+                onMinimize = { motion?.minimize() ?: hook.minimize() },
+                onToggleMaximize = { motion?.toggleMaximize() ?: hook.toggleMaximize() },
+                // The same event the system close button sends, so `onCloseRequest` decides what happens.
+                onClose = { window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING)) },
+                maxHovered = maxButton.hovered,
+                maxPressed = maxButton.pressed,
+                actions = {
+                    Row(
+                        Modifier.fillMaxHeight().onSizeChanged { actionsWidthPx = it.width },
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = titleBarActions,
+                    )
+                },
+            )
+            Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+        }
     }
 }
 

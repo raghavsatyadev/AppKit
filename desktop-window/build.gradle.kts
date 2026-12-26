@@ -16,6 +16,7 @@ java {
 
 dependencies {
   api(project(":theme-ui"))
+  api(project(":ui-motion"))
   api(libs.jna.platform)
   api(libs.compose.runtime)
   api(libs.compose.foundation)
