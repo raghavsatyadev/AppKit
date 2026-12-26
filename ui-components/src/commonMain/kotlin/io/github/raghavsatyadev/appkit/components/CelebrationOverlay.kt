@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -126,7 +127,7 @@ fun CelebrationOverlay(
   val density = LocalDensity.current
   val pieceSize = with(density) { 22.dp.toPx() }
 
-  BoxWithConstraints(modifier = modifier) {
+  BoxWithConstraints(modifier = modifier.clearAndSetSemantics {}) {
     val reach = with(density) { maxOf(maxWidth, maxHeight).toPx() } * 0.55f
     // The ring: drawn in the draw phase only.
     Canvas(modifier = Modifier.matchParentSizeCompat()) {
