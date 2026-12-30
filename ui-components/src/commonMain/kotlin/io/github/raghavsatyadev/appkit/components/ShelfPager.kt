@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.appkit.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -171,16 +173,16 @@ fun ShelfPageIndicator(
   modifier: Modifier = Modifier,
 ) {
   if (pageCount <= 0) return
-  val visible = minOf(pageCount, MAX_DOTS)
-  val first = (currentPage - visible / 2).coerceIn(0, pageCount - visible)
   val position = pageDescription(currentPage, pageCount)
+  val scrollState = rememberScrollState()
   Row(
     modifier =
-      if (onPageClick == null) modifier.semantics { contentDescription = position } else modifier,
+      (if (onPageClick == null) modifier.semantics { contentDescription = position } else modifier)
+        .horizontalScroll(scrollState),
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    for (page in first until first + visible) {
+    for (page in 0 until pageCount) {
       key(page) {
         PageDot(
           active = page == currentPage,
@@ -217,12 +219,12 @@ private fun PageDot(active: Boolean, interactive: Boolean, modifier: Modifier = 
         else MaterialTheme.colorScheme.outline,
       animationSpec = AppMotion.effectsOrSnap(motion, fast = true),
     )
-  // Interactive dots keep a 48dp tall, >=24dp wide touch target; the visual pill itself stays 7dp tall.
+  // Interactive dots keep a 48dp tall, >=20dp wide touch target so 10-14 cards fit cleanly.
   Box(
     modifier
       .heightIn(min = if (interactive) 48.dp else 32.dp)
-      .widthIn(min = 24.dp)
-      .padding(horizontal = 4.dp),
+      .widthIn(min = 20.dp)
+      .padding(horizontal = 3.dp),
     contentAlignment = Alignment.Center,
   ) {
     Box(
