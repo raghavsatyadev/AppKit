@@ -1,0 +1,17 @@
+AppKit :tinyasr
+===============
+
+This module contains compiled code from, and downloads models of, the following project. Its license
+applies to those parts; the rest of AppKit is under the license in ../LICENSE.
+
+TinyASR (tinyasr, tinylid, tinypar)
+  Library: https://github.com/dkaraush/tinyasr
+  Models:  https://huggingface.co/TelegramMessenger/TinyASR (Telegram TinyASR)
+  License: Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+  Built from revision c2e03f26442ab2e4b9e14c3919a85eede2f86d84, unmodified, into:
+    src/androidMain/jniLibs/<abi>/libtinyasr_jni.so
+    src/jvmMain/resources/native/win-x64/tinyasr_jni.dll
+  together with the JNI bridge in native/ (see native/build-native.ps1).
+
+The model files are not part of AppKit; apps download them from Hugging Face at run time.

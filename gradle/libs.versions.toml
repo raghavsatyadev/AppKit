@@ -7,7 +7,7 @@
 # flag newer versions of every library in the `update-libs` bundle.
 
 [versions]
-appkit = "0.2.34"
+appkit = "0.2.35"
 
 # SDK
 minSdk = "24"
@@ -104,6 +104,7 @@ appkit-desktop-tray = { module = "com.github.raghavsatyadev.AppKit:desktop-tray"
 appkit-lan-discovery = { module = "com.github.raghavsatyadev.AppKit:lan-discovery", version.ref = "appkit" }
 appkit-backup-crypto = { module = "com.github.raghavsatyadev.AppKit:backup-crypto", version.ref = "appkit" }
 appkit-encrypted-database = { module = "com.github.raghavsatyadev.AppKit:encrypted-database", version.ref = "appkit" }
+appkit-tinyasr = { module = "com.github.raghavsatyadev.AppKit:tinyasr", version.ref = "appkit" }
 appkit-core-utils = { module = "com.github.raghavsatyadev.AppKit:core-utils", version.ref = "appkit" }
 appkit-sample-mode = { module = "com.github.raghavsatyadev.AppKit:sample-mode", version.ref = "appkit" }
 appkit-benchmark-support = { module = "com.github.raghavsatyadev.AppKit:benchmark-support", version.ref = "appkit" }
