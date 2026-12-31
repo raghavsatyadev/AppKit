@@ -341,7 +341,7 @@ fun EnergyCometPill(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       if (active) {
-        FourPointSparkIcon(size = 15.dp, spectral = false, tint = if (dark) hue.high else hue.ink, spinDegPerSec = 42f)
+        FourPointSparkIcon(size = 15.dp, spectral = false, tint = if (dark) hue.darkInk else hue.ink, spinDegPerSec = 42f)
         GradientWaveText(
           text = text,
           hue = hue,
@@ -353,7 +353,7 @@ fun EnergyCometPill(
           text = text,
           style = MaterialTheme.typography.labelLarge,
           fontWeight = FontWeight.SemiBold,
-          color = if (dark) hue.high else hue.ink,
+          color = if (dark) hue.darkInk else hue.ink,
         )
       }
       if (badges.isNotEmpty()) {
@@ -429,7 +429,7 @@ fun EnergyTaskBanner(
           FourPointSparkIcon(
             size = 18.dp,
             spectral = false,
-            tint = if (dark) hue.high else hue.ink,
+            tint = if (dark) hue.darkInk else hue.ink,
             spinDegPerSec = if (active) 36f else 0f,
           )
         }
@@ -451,7 +451,7 @@ fun EnergyTaskBanner(
             text = "${(smoothProgress * 100f).roundToInt()}%",
             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
-            color = if (dark) hue.high else hue.ink,
+            color = if (dark) hue.darkInk else hue.ink,
           )
         } else if (active) {
           EnergyOpenRing(size = 24.dp, strokeWidth = 3.dp, hue = hue)

@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -162,12 +164,12 @@ fun EnergySegmentedRow(
             .clip(CircleShape)
             .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) })
             .defaultMinSize(minHeight = 40.dp)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
       ) {
         Text(
           text = text,
-          style = MaterialTheme.typography.labelLarge,
+          style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = (-0.1).sp),
           fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
           color = fg,
           maxLines = 1,
@@ -203,6 +205,7 @@ fun EnergyTextField(
   keyboardActions: KeyboardActions = KeyboardActions.Default,
   visualTransformation: VisualTransformation = VisualTransformation.None,
   hue: EnergyHue = LocalAppEnergyHue.current,
+  textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
 ) {
   val scheme = MaterialTheme.colorScheme
   val dark = isDarkEnergy
@@ -222,8 +225,8 @@ fun EnergyTextField(
         fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
         color =
           when {
-            isError -> if (dark) EnergyHue.Coral.high else EnergyHue.Coral.ink
-            focused -> if (dark) activeHue.high else activeHue.ink
+            isError -> if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink
+            focused -> if (dark) activeHue.darkInk else activeHue.ink
             else -> scheme.onSurfaceVariant
           },
         modifier = Modifier.padding(start = 4.dp),
@@ -263,10 +266,10 @@ fun EnergyTextField(
       visualTransformation = visualTransformation,
       interactionSource = interaction,
       textStyle =
-        MaterialTheme.typography.bodyLarge.copy(
+        textStyle.copy(
           color = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.45f)
         ),
-      cursorBrush = SolidColor(if (dark) activeHue.high else activeHue.core),
+      cursorBrush = SolidColor(if (dark) activeHue.darkInk else activeHue.core),
       decorationBox = { inner ->
         Row(
           verticalAlignment = Alignment.CenterVertically,
@@ -276,14 +279,14 @@ fun EnergyTextField(
             CompositionLocalProvider(LocalContentColor provides scheme.onSurfaceVariant) { it() }
           }
           if (!prefix.isNullOrEmpty()) {
-            Text(prefix, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+            Text(prefix, style = textStyle, color = scheme.onSurfaceVariant)
           }
           Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty() && !placeholder.isNullOrEmpty()) {
               Text(
                 placeholder,
-                style = MaterialTheme.typography.bodyLarge,
-                color = scheme.onSurfaceVariant.copy(alpha = 0.65f),
+                style = textStyle,
+                color = scheme.onSurfaceVariant.copy(alpha = 0.50f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
@@ -304,7 +307,7 @@ fun EnergyTextField(
       Text(
         text = supportingText,
         style = MaterialTheme.typography.bodySmall,
-        color = if (isError) if (dark) EnergyHue.Coral.high else EnergyHue.Coral.ink else scheme.onSurfaceVariant,
+        color = if (isError) if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink else scheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp),
       )
     }

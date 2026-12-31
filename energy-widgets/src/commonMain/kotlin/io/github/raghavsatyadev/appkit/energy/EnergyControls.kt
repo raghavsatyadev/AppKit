@@ -300,7 +300,7 @@ fun EnergyGhostButton(
   val ink =
     when {
       !enabled -> scheme.onSurface.copy(alpha = 0.38f)
-      dark -> activeHue.high
+      dark -> activeHue.darkInk
       else -> activeHue.ink
     }
   CompositionLocalProvider(

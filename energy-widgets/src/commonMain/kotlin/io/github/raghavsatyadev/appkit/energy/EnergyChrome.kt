@@ -63,13 +63,13 @@ fun EnergyBadge(
   val ink =
     when {
       filled -> OnEnergy
-      hue != null -> if (dark) activeHue.high else activeHue.ink
+      hue != null -> if (dark) activeHue.darkInk else activeHue.ink
       else -> scheme.onSurfaceVariant
     }
   val border =
     when {
       filled -> Color.Transparent
-      hue != null -> activeHue.high.copy(alpha = if (dark) 0.42f else 0.35f)
+      hue != null -> activeHue.darkInk.copy(alpha = if (dark) 0.42f else 0.35f)
       else -> scheme.outlineVariant.copy(alpha = 0.55f)
     }
 
@@ -121,7 +121,7 @@ fun EnergySectionHeader(
       text = title,
       style = MaterialTheme.typography.titleSmall,
       fontWeight = FontWeight.SemiBold,
-      color = if (dark) hue.high else hue.ink,
+      color = if (dark) hue.darkInk else hue.ink,
       modifier = Modifier.weight(1f),
     )
     trailing?.invoke()

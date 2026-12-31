@@ -21,23 +21,23 @@ fun energyDarkColorScheme(
   val highest = lerp(Color(0xFF1E2731), hue.core, 0.09f)
   val outlineVar = lerp(Color(0xFF28323D), hue.mid, 0.14f)
   val outline = lerp(Color(0xFF455362), hue.mid, 0.18f)
-  val primaryContainer = lerp(Color(0xFF091217), hue.core, 0.24f)
-  val secondaryContainer = lerp(Color(0xFF0B111C), secondary.core, 0.24f)
-  val tertiaryContainer = lerp(Color(0xFF171209), tertiary.core, 0.24f)
+  val primaryContainer = lerp(Color(0xFF0A0F14), hue.core, 0.15f)
+  val secondaryContainer = lerp(Color(0xFF0B1018), secondary.core, 0.15f)
+  val tertiaryContainer = lerp(Color(0xFF151109), tertiary.core, 0.16f)
 
   return darkColorScheme(
-    primary = hue.high,
+    primary = hue.darkInk,
     onPrimary = OnEnergy,
     primaryContainer = primaryContainer,
-    onPrimaryContainer = lerp(Color.White, hue.high, 0.35f),
-    secondary = secondary.high,
+    onPrimaryContainer = lerp(Color.White, hue.darkInk, 0.25f),
+    secondary = secondary.darkInk,
     onSecondary = OnEnergy,
     secondaryContainer = secondaryContainer,
-    onSecondaryContainer = lerp(Color.White, secondary.high, 0.35f),
-    tertiary = tertiary.core,
+    onSecondaryContainer = lerp(Color.White, secondary.darkInk, 0.25f),
+    tertiary = tertiary.darkInk,
     onTertiary = OnEnergy,
     tertiaryContainer = tertiaryContainer,
-    onTertiaryContainer = lerp(Color.White, tertiary.high, 0.35f),
+    onTertiaryContainer = lerp(Color.White, tertiary.darkInk, 0.25f),
     background = Color.Black,
     onBackground = Color(0xFFF3F6FA),
     surface = Color.Black,

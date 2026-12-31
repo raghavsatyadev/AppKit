@@ -31,6 +31,13 @@ data class EnergyHue(
   val ink: Color,
   val inkHigh: Color,
 ) {
+  /**
+   * Luminous standalone text and icon ink on dark surfaces. Stays true to [core] (with a touch of
+   * [mid] and lift for AA+/AAA contrast) instead of drifting into [high]'s neighbour hue.
+   */
+  val darkInk: Color
+    get() = lerp(lerp(core, mid, 0.35f), Color.White, 0.14f)
+
   companion object {
     /** Pick one hue as the app's own: actions, selection, navigation. */
     val Emerald =
