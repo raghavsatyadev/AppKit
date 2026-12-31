@@ -96,6 +96,18 @@ fun EnergyFloatingDock(
 
   val dockBg = if (dark) Color(0xEB0B0E16) else Color(0xF5FFFFFF)
   val hairline = scheme.outlineVariant.copy(alpha = 0.55f)
+  val outerShape = if (showLabels) RoundedCornerShape(28.dp) else CircleShape
+  val itemShape = if (showLabels) RoundedCornerShape(22.dp) else CircleShape
+  val slotWidth =
+    if (showLabels) {
+      when {
+        items.size <= 3 -> 86.dp
+        items.size == 4 -> 76.dp
+        else -> 64.dp
+      }
+    } else {
+      58.dp
+    }
 
   Row(
     modifier = modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -104,12 +116,12 @@ fun EnergyFloatingDock(
   ) {
     Row(
       modifier =
-        Modifier.clip(CircleShape)
+        Modifier.clip(outerShape)
           .background(dockBg)
           .border(
             width = 1.dp,
             brush = Brush.horizontalGradient(listOf(hairline, high.copy(alpha = 0.6f), hairline)),
-            shape = CircleShape,
+            shape = outerShape,
           )
           .padding(6.dp)
           .selectableGroup()
@@ -121,6 +133,7 @@ fun EnergyFloatingDock(
             val rawR = (rightEdge.value * step).coerceIn(rawL + 1f, size.width)
             val pillLeft = if (rtl) size.width - rawR else rawL
             val pillW = (rawR - rawL).coerceAtLeast(1f)
+            val pillRadius = if (showLabels) 22.dp.toPx().coerceAtMost(size.height / 2f) else size.height / 2f
             drawRoundRect(
               brush =
                 Brush.linearGradient(
@@ -130,7 +143,7 @@ fun EnergyFloatingDock(
                 ),
               topLeft = Offset(pillLeft, 0f),
               size = Size(pillW, size.height),
-              cornerRadius = CornerRadius(size.height / 2f),
+              cornerRadius = CornerRadius(pillRadius),
             )
           },
       verticalAlignment = Alignment.CenterVertically,
@@ -139,17 +152,18 @@ fun EnergyFloatingDock(
         val selected = index == safeIndex
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
-        val scale by animateFloatAsState(if (pressed) 0.92f else if (selected) 1.06f else 1f, EnergyMotionSpecs.spatial(fast = true), label = "dockScale-$index")
+        val scale by animateFloatAsState(if (pressed) 0.93f else 1f, EnergyMotionSpecs.spatial(fast = true), label = "dockScale-$index")
         val fg by animateColorAsState(if (selected) OnEnergy else scheme.onSurfaceVariant, EnergyMotionSpecs.effects(fast = true), label = "dockFg-$index")
         CompositionLocalProvider(LocalContentColor provides fg) {
           Box(
             modifier =
-              Modifier.defaultMinSize(minWidth = 54.dp, minHeight = 46.dp)
+              Modifier.width(slotWidth)
+                .defaultMinSize(minHeight = if (showLabels) 54.dp else 46.dp)
                 .graphicsLayer {
                   scaleX = scale
                   scaleY = scale
                 }
-                .clip(CircleShape)
+                .clip(itemShape)
                 .selectable(
                   selected = selected,
                   interactionSource = interaction,
@@ -158,7 +172,7 @@ fun EnergyFloatingDock(
                   onClick = { onSelect(index) },
                 )
                 .semantics { contentDescription = item.label }
-                .padding(horizontal = if (showLabels) 12.dp else 15.dp, vertical = 10.dp),
+                .padding(horizontal = 6.dp, vertical = if (showLabels) 7.dp else 10.dp),
             contentAlignment = Alignment.Center,
           ) {
             if (showLabels) {
