@@ -47,7 +47,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --notes-file release-notes.md \
-            --title "AppKit $GITHUB_REF_NAME" \
-            -R "$GITHUB_REPOSITORY"
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; skipping create."
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --notes-file release-notes.md \
+              --title "AppKit $GITHUB_REF_NAME" \
+              -R "$GITHUB_REPOSITORY"
+          fi
+
+      - name: Warm JitPack build cache
+        run: |
+          url="https://jitpack.io/com/github/${GITHUB_REPOSITORY}/catalog/${GITHUB_REF_NAME}/catalog-${GITHUB_REF_NAME}.pom"
+          echo "Triggering JitPack build: $url"
+          curl -fsSL --max-time 240 "$url" >/dev/null 2>&1 || echo "::warning::JitPack warmup still building in background"
