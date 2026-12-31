@@ -128,16 +128,19 @@ half4 main(float2 xy) {
     float2 q = abs(p) - h + float2(r);
     float d = -(length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r) / uDp;
     float2 uv = xy / max(uRes, float2(1.0));
-    float low = smoothstep(0.15, 1.0, uv.y);
+    float low = smoothstep(uDark > 0.5 ? 0.18 : 0.42, 1.0, uv.y);
     float inside = max(d, 0.0);
-    float band = exp(-inside / 16.0) * low * 0.78;
-    float pool = exp(-inside / 52.0) * low * low * 0.50;
-    float line = exp(-inside / 1.15) * (0.14 + 0.86 * low) * (uDark > 0.5 ? 0.88 : 0.62);
-    float a = clamp((band + pool) * (uDark > 0.5 ? 1.0 : 0.68) * uGain + line * uGain, 0.0, 1.0);
+    float bandSpread = uDark > 0.5 ? 14.0 : 8.0;
+    float poolSpread = uDark > 0.5 ? 46.0 : 22.0;
+    float band = exp(-inside / bandSpread) * low * (uDark > 0.5 ? 0.72 : 0.28);
+    float pool = exp(-inside / poolSpread) * low * low * (uDark > 0.5 ? 0.44 : 0.14);
+    float line = exp(-inside / 1.1) * (0.12 + 0.88 * low) * (uDark > 0.5 ? 0.82 : 0.44);
+    float a = clamp((band + pool + line) * uGain, 0.0, 1.0);
     if (a < 0.002) return half4(0.0);
-    float3 hue = mix(uCore, uHigh, 0.5 + 0.5 * sin(uv.x * 3.4 - uTime * 0.95));
-    hue = mix(hue, uDark > 0.5 ? float3(0.95, 0.98, 1.0) : uMid, line * 0.48);
-    hue += grain(xy) * 0.018;
+    float wave = 0.5 + 0.5 * sin(uv.x * 3.4 - uTime * 0.95);
+    float3 hue = uDark > 0.5 ? mix(uCore, uHigh, wave) : mix(uMid, uHigh, wave);
+    hue = mix(hue, uDark > 0.5 ? float3(0.95, 0.98, 1.0) : uMid, line * 0.45);
+    hue += grain(xy) * 0.014;
     return half4(half3(clamp(hue, 0.0, 1.0) * a), half(a));
 }
 """
@@ -182,6 +185,7 @@ const val FILAMENT_SHADER =
 uniform float2 uRes;
 uniform float uPad;
 uniform float uDp;
+uniform float uRadius;
 uniform float uTime;
 uniform float uOpen;
 uniform float uDark;
@@ -204,18 +208,19 @@ float3 spectrum(float t) {
 
 half4 main(float2 xy) {
     float2 c = uRes * 0.5;
-    float2 h = c - float2(uPad);
+    float2 h = max(float2(6.0), c - float2(uPad));
+    float r = min(uRadius > 0.0 ? uRadius : min(h.y, 28.0 * uDp), min(h.x, h.y));
     float2 p = xy - c;
-    float2 q = abs(p) - h + float2(h.y);
-    float d = (length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - h.y) / uDp;
+    float2 q = abs(p) - h + float2(r);
+    float d = (length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - r) / uDp;
     float x = clamp((p.x + h.x) / max(2.0 * h.x, 1.0), 0.0, 1.0);
-    float along = (1.0 - smoothstep(0.30, 0.98, x)) * smoothstep(x - 0.12, x + 0.16, uOpen * 1.2);
-    float core = exp(-abs(d) * 0.95);
-    float bloom = exp(-max(d, 0.0) * 0.26) * smoothstep(uPad / uDp, uPad / uDp * 0.35, d) * step(0.0, d);
-    float inner = exp(min(d, 0.0) * 0.22) * 0.30 * step(d, 0.0);
-    float a = clamp((core + bloom * 0.62 + inner) * along, 0.0, 1.0);
+    float along = (1.0 - smoothstep(0.32, 0.98, x)) * smoothstep(x - 0.12, x + 0.16, uOpen * 1.2);
+    float core = exp(-abs(d) * (uDark > 0.5 ? 0.95 : 1.15));
+    float bloom = exp(-max(d, 0.0) * (uDark > 0.5 ? 0.26 : 0.36)) * smoothstep(uPad / uDp, uPad / uDp * 0.35, d) * step(0.0, d);
+    float inner = exp(min(d, 0.0) * 0.26) * (uDark > 0.5 ? 0.28 : 0.14) * step(d, 0.0);
+    float a = clamp((core + bloom * (uDark > 0.5 ? 0.60 : 0.38) + inner) * along, 0.0, 1.0);
     if (a < 0.002) return half4(0.0);
-    float around = atan(p.y / h.y, p.x / h.x) / 6.2831853 + 0.5;
+    float around = atan(p.y / max(h.y, 1.0), p.x / max(h.x, 1.0)) / 6.2831853 + 0.5;
     float3 hue = spectrum(around - uTime * 0.10);
     if (uDark > 0.5) hue = mix(hue, float3(1.0), core * 0.55 * along);
     return half4(half3(clamp(hue, 0.0, 1.0) * a), half(a));

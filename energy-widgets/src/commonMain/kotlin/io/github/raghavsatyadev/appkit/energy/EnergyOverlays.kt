@@ -32,8 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
@@ -223,6 +226,10 @@ fun EnergyThemeToggleButton(
   val isDark = mode == AppThemeMode.DARK
   val revealTrigger = rememberThemeRevealTrigger()
   val label = if (isDark) toLightLabel else toDarkLabel
+  val scheme = MaterialTheme.colorScheme
+  val appHue = LocalAppEnergyHue.current
+  val iconTint = if (isDark) EnergyHue.Gold.core else appHue.ink
+  val ambientWash = (if (isDark) EnergyHue.Gold.core else appHue.mid).copy(alpha = if (isDark) 0.14f else 0.10f)
 
   Box(
     modifier =
@@ -230,13 +237,23 @@ fun EnergyThemeToggleButton(
         .then(modifier)
         .size(40.dp)
         .clip(CircleShape)
+        .background(scheme.surfaceContainerLow)
         .background(
-          Brush.linearGradient(
-            if (isDark) listOf(EnergyHue.Cobalt.core, EnergyHue.Cobalt.high)
-            else listOf(EnergyHue.Gold.core, EnergyHue.Coral.mid)
+          Brush.radialGradient(
+            listOf(ambientWash, Color.Transparent),
           )
         )
-        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+        .border(
+          width = 1.dp,
+          brush =
+            Brush.verticalGradient(
+              listOf(
+                if (isDark) Color.White.copy(alpha = 0.22f) else scheme.outlineVariant.copy(alpha = 0.72f),
+                if (isDark) scheme.outlineVariant.copy(alpha = 0.35f) else appHue.core.copy(alpha = 0.22f),
+              )
+            ),
+          shape = CircleShape,
+        )
         .clickable(role = Role.Button) {
           val next = if (isDark) AppThemeMode.LIGHT else AppThemeMode.DARK
           revealTrigger.run(next) { onModeChange(next) }
@@ -248,26 +265,27 @@ fun EnergyThemeToggleButton(
       val c = Offset(size.width / 2f, size.height / 2f)
       if (isDark) {
         val stroke = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round)
-        drawCircle(Color.White, radius = size.minDimension * 0.22f, center = c, style = stroke)
+        drawCircle(iconTint, radius = size.minDimension * 0.22f, center = c, style = stroke)
         for (i in 0 until 8) {
           val a = (i * PI / 4.0).toFloat()
-          val r1 = size.minDimension * 0.35f
-          val r2 = size.minDimension * 0.47f
+          val r1 = size.minDimension * 0.36f
+          val r2 = size.minDimension * 0.48f
           drawLine(
-            Color.White,
+            iconTint,
             Offset(c.x + r1 * cos(a), c.y + r1 * sin(a)),
             Offset(c.x + r2 * cos(a), c.y + r2 * sin(a)),
-            strokeWidth = 1.5.dp.toPx(),
+            strokeWidth = 1.55.dp.toPx(),
             cap = StrokeCap.Round,
           )
         }
       } else {
-        drawCircle(Color.White, radius = size.minDimension * 0.34f, center = c)
-        drawCircle(
-          EnergyHue.Coral.mid,
-          radius = size.minDimension * 0.27f,
-          center = Offset(c.x + size.minDimension * 0.16f, c.y - size.minDimension * 0.12f),
-        )
+        val outerR = size.minDimension * 0.38f
+        val cutR = size.minDimension * 0.32f
+        val cutCenter = Offset(c.x + size.minDimension * 0.19f, c.y - size.minDimension * 0.13f)
+        val outer = Path().apply { addOval(Rect(center = c, radius = outerR)) }
+        val cut = Path().apply { addOval(Rect(center = cutCenter, radius = cutR)) }
+        val crescent = Path.combine(PathOperation.Difference, outer, cut)
+        drawPath(crescent, color = iconTint)
       }
     }
   }
