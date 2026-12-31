@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.rememberThemeRevealTrigger
 import kotlin.math.PI
@@ -112,9 +113,10 @@ fun EnergyDialog(
   title: (@Composable () -> Unit)? = null,
   text: (@Composable () -> Unit)? = null,
   hue: EnergyHue? = null,
+  properties: DialogProperties = DialogProperties(),
 ) {
   val scheme = MaterialTheme.colorScheme
-  BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier) {
+  BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier, properties = properties) {
     GlassPanel(
       shape = RoundedCornerShape(28.dp),
       color = scheme.surfaceContainerLow,
@@ -283,7 +285,7 @@ fun EnergyThemeSwitchRow(
   lightLabel: String,
   darkLabel: String,
   modifier: Modifier = Modifier,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   val isDark = mode == AppThemeMode.DARK
   val revealTrigger = rememberThemeRevealTrigger()

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 
 /** Labels for [OnboardingFlowScaffold] and [CompactOnboardingScaffold]. */
@@ -76,7 +78,8 @@ fun OnboardingFlowScaffold(
   val haptics = rememberAppHaptics()
   val motionOn = animationsEnabled()
 
-  Scaffold(
+  val appHue = LocalAppEnergyHue.current
+  EnergyScaffold(
     // Keeps the button and the focused text box above the keyboard.
     modifier = modifier.imePadding(),
     topBar = {
@@ -113,6 +116,7 @@ fun OnboardingFlowScaffold(
       )
     },
   ) { innerPadding ->
+    StageLight(hue = { appHue }, gain = { 0.85f })
     BoxWithConstraints(
       modifier = Modifier.fillMaxSize().padding(innerPadding),
       contentAlignment = Alignment.TopCenter,

@@ -2,9 +2,7 @@
 
 package io.github.raghavsatyadev.appkit.onboarding
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,10 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +32,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyMotionSpecs
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 
 /** Renders the interactive body of [step], reading and writing the answers of [state]. */
 @Composable
@@ -130,26 +133,17 @@ private fun OnboardingChoiceCard(
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
-  val containerColor by
-    animateColorAsState(
-      targetValue = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
-      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-      label = "choiceContainer",
-    )
-  val borderColor by
-    animateColorAsState(
-      targetValue = if (selected) colors.primary else colors.outlineVariant,
-      animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-      label = "choiceBorder",
-    )
-  val titleColor = if (selected) colors.onPrimaryContainer else colors.onSurface
-  val subtitleColor =
-    if (selected) colors.onPrimaryContainer.copy(alpha = 0.82f) else colors.onSurfaceVariant
+  val hue = LocalAppEnergyHue.current
+  val dark = isDarkEnergy
+  val shape = RoundedCornerShape(20.dp)
 
-  Surface(
+  GlassPanel(
+    shape = shape,
+    hue = if (selected) hue else null,
+    glow = { if (selected) 0.78f else 0f },
     modifier =
       Modifier.fillMaxWidth()
-        .clip(RoundedCornerShape(20.dp))
+        .clip(shape)
         .then(
           if (multiSelect) {
             Modifier.toggleable(
@@ -161,10 +155,7 @@ private fun OnboardingChoiceCard(
             Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
           }
         )
-        .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
-    shape = RoundedCornerShape(20.dp),
-    color = containerColor,
-    border = BorderStroke(width = if (selected) 2.dp else 1.dp, color = borderColor),
+        .animateContentSize(EnergyMotionSpecs.spatial(fast = true)),
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -177,14 +168,15 @@ private fun OnboardingChoiceCard(
             Modifier.size(40.dp)
               .clip(RoundedCornerShape(14.dp))
               .background(
-                if (selected) colors.primary.copy(alpha = 0.16f) else colors.surfaceContainerHigh
+                if (selected) hue.core.copy(alpha = if (dark) 0.24f else 0.16f)
+                else colors.surfaceContainerHigh
               ),
           contentAlignment = Alignment.Center,
         ) {
           Icon(
             imageVector = option.icon,
             contentDescription = null,
-            tint = if (selected) colors.primary else colors.onSurfaceVariant,
+            tint = if (selected) (if (dark) hue.high else hue.ink) else colors.onSurfaceVariant,
             modifier = Modifier.size(22.dp),
           )
         }
@@ -200,21 +192,15 @@ private fun OnboardingChoiceCard(
             text = option.title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = titleColor,
+            color = colors.onSurface,
           )
           if (!option.badge.isNullOrBlank()) {
-            Surface(
-              shape = RoundedCornerShape(999.dp),
-              color = if (selected) colors.primary else colors.secondaryContainer,
-            ) {
+            EnergyBadge(hue = hue, filled = selected) {
               Text(
                 text = option.badge,
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = if (selected) colors.onPrimary else colors.onSecondaryContainer,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
               )
             }
           }
@@ -223,26 +209,15 @@ private fun OnboardingChoiceCard(
           Text(
             text = option.subtitle,
             style = MaterialTheme.typography.bodyMedium,
-            color = subtitleColor,
+            color = colors.onSurfaceVariant,
           )
         }
       }
 
-      Box(
-        modifier =
-          Modifier.size(24.dp)
-            .clip(if (multiSelect) RoundedCornerShape(8.dp) else CircleShape)
-            .background(if (selected) colors.primary else colors.surfaceContainerHighest),
-        contentAlignment = Alignment.Center,
-      ) {
-        if (selected) {
-          Icon(
-            imageVector = OnboardingIcons.Check,
-            contentDescription = null,
-            tint = colors.onPrimary,
-            modifier = Modifier.size(15.dp),
-          )
-        }
+      if (multiSelect) {
+        EnergyCheckbox(checked = selected, onCheckedChange = null, hue = hue)
+      } else {
+        EnergyRadio(selected = selected, onClick = null, hue = hue)
       }
     }
   }
@@ -255,12 +230,13 @@ fun OnboardingWalkthroughStepBody(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val hue = LocalAppEnergyHue.current
+  val dark = isDarkEnergy
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
     if (step.features.isNotEmpty()) OnboardingFeatureList(step.features)
     if (step.highlights.isNotEmpty()) {
-      Surface(
+      GlassPanel(
         shape = RoundedCornerShape(20.dp),
-        color = colors.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(
@@ -277,13 +253,13 @@ fun OnboardingWalkthroughStepBody(
                   Modifier.padding(top = 2.dp)
                     .size(20.dp)
                     .clip(CircleShape)
-                    .background(colors.primaryContainer),
+                    .background(hue.core.copy(alpha = if (dark) 0.22f else 0.14f)),
                 contentAlignment = Alignment.Center,
               ) {
                 Icon(
                   imageVector = OnboardingIcons.Check,
                   contentDescription = null,
-                  tint = colors.onPrimaryContainer,
+                  tint = if (dark) hue.high else hue.ink,
                   modifier = Modifier.size(13.dp),
                 )
               }
@@ -300,9 +276,10 @@ fun OnboardingWalkthroughStepBody(
     }
 
     if (step.interactiveDemo != null) {
-      Surface(
+      GlassPanel(
         shape = RoundedCornerShape(22.dp),
-        color = colors.surfaceContainer,
+        hue = hue,
+        glow = { 0.45f },
         modifier = Modifier.fillMaxWidth(),
       ) {
         step.interactiveDemo.invoke(Modifier.fillMaxWidth().padding(14.dp))
@@ -318,11 +295,14 @@ fun OnboardingReadyStepBody(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val hue = LocalAppEnergyHue.current
+  val dark = isDarkEnergy
   if (step.summaryItems.isEmpty()) return
   val hasIcons = step.summaryItems.any { it.icon != null }
-  Surface(
+  GlassPanel(
     shape = RoundedCornerShape(22.dp),
-    color = colors.surfaceContainerLow,
+    hue = hue,
+    glow = { 0.55f },
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(
@@ -335,19 +315,18 @@ fun OnboardingReadyStepBody(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          // No stand-in check mark: the row may say that something is not set up.
           if (item.icon != null) {
             Box(
               modifier =
                 Modifier.size(34.dp)
                   .clip(RoundedCornerShape(10.dp))
-                  .background(colors.primaryContainer),
+                  .background(hue.core.copy(alpha = if (dark) 0.22f else 0.14f)),
               contentAlignment = Alignment.Center,
             ) {
               Icon(
                 imageVector = item.icon,
                 contentDescription = null,
-                tint = colors.onPrimaryContainer,
+                tint = if (dark) hue.high else hue.ink,
                 modifier = Modifier.size(18.dp),
               )
             }

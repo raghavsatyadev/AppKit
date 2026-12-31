@@ -47,7 +47,7 @@ fun EnergyButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
   content: @Composable RowScope.() -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
@@ -120,7 +120,7 @@ fun EnergyIcon(
 
 /** A loader: one soft body of energy that keeps changing shape. Runs only while it is shown. */
 @Composable
-fun EnergyBlob(modifier: Modifier = Modifier, size: Dp = 56.dp, hue: EnergyHue = EnergyHue.Emerald) {
+fun EnergyBlob(modifier: Modifier = Modifier, size: Dp = 56.dp, hue: EnergyHue = LocalAppEnergyHue.current) {
   val shader = rememberEnergyShader(BLOB_SHADER)
   val time = rememberContinuousEnergyTime(active = true, periodSeconds = 0f, maxFps = 60, initial = 0f)
   Canvas(modifier.size(size).semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }) {

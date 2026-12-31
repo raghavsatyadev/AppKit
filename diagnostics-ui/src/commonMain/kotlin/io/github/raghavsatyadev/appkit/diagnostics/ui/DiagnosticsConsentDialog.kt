@@ -2,19 +2,20 @@ package io.github.raghavsatyadev.appkit.diagnostics.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 
 @Composable
 fun DiagnosticsConsentDialog(
@@ -22,15 +23,16 @@ fun DiagnosticsConsentDialog(
   onEnable: () -> Unit,
   onDecline: () -> Unit,
 ) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties =
-        DialogProperties(
-          usePlatformDefaultWidth = false,
-          dismissOnBackPress = false,
-          dismissOnClickOutside = false,
-        ),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
+    properties =
+      DialogProperties(
+        usePlatformDefaultWidth = false,
+        dismissOnBackPress = false,
+        dismissOnClickOutside = false,
+      ),
     onDismissRequest = onDecline,
+    hue = LocalAppEnergyHue.current,
     title = { Text("Keep logs on this device?") },
     text = {
       Column {
@@ -51,12 +53,12 @@ fun DiagnosticsConsentDialog(
       }
     },
     confirmButton = {
-      Button(onClick = onEnable) {
+      EnergyButton(onClick = onEnable) {
         Text("Keep logs")
       }
     },
     dismissButton = {
-      TextButton(onClick = onDecline) {
+      EnergyGhostButton(onClick = onDecline) {
         Text("Not now")
       }
     },

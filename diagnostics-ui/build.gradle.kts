@@ -29,6 +29,7 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       api(project(":diagnostics-core"))
+      implementation(project(":energy-widgets"))
       api(libs.compose.runtime)
       implementation(libs.compose.foundation)
       api(libs.compose.ui)

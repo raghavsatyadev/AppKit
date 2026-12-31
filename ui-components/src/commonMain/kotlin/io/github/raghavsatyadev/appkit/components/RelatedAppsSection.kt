@@ -1,23 +1,20 @@
 package io.github.raghavsatyadev.appkit.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 
 /** One row of [RelatedAppsSection]. [androidPackage] is null for apps without an Android build. */
 data class RelatedAppItem(
@@ -146,29 +143,37 @@ fun RelatedAppsSection(
 ) {
   if (apps.isEmpty()) return
   val uri = LocalUriHandler.current
-  val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
-  Column(modifier) {
-    Text(
-      title,
-      style = MaterialTheme.typography.titleSmall,
-      color = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
-    )
-    apps.forEach { app ->
-      ListItem(
-        headlineContent = { Text(app.name) },
-        supportingContent = { Text(app.subtitle) },
-        trailingContent = { Icon(AppKitIcons.OpenInNew, null) },
-        modifier =
-          Modifier.fillMaxWidth().clickable(role = Role.Button) {
+  GlassPanel(
+    shape = MaterialTheme.shapes.extraLarge,
+    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+  ) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+      EnergySectionHeader(
+        title = title,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+      )
+      apps.forEachIndexed { idx, app ->
+        if (idx > 0) EnergyDivider(Modifier.padding(horizontal = 16.dp))
+        EnergyRow(
+          title = app.name,
+          subtitle = app.subtitle,
+          trailing = {
+            Icon(
+              AppKitIcons.OpenInNew,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(18.dp),
+            )
+          },
+          onClick = {
             if (onOpenApp != null) {
               onOpenApp(app)
             } else {
               try { uri.openUri(app.url) } catch (_: Exception) {}
             }
           },
-        colors = transparent,
-      )
+        )
+      }
     }
   }
 }

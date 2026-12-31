@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,11 +27,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 
 /** Read-only rows with an icon, a title and one plain sentence each. */
 @Composable
 fun OnboardingFeatureList(features: List<OnboardingFeature>, modifier: Modifier = Modifier) {
   val colors = MaterialTheme.colorScheme
+  val hue = LocalAppEnergyHue.current
+  val dark = isDarkEnergy
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
     features.forEach { feature ->
       Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -43,13 +47,13 @@ fun OnboardingFeatureList(features: List<OnboardingFeature>, modifier: Modifier 
             modifier =
               Modifier.size(44.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(colors.secondaryContainer),
+                .background(hue.core.copy(alpha = if (dark) 0.20f else 0.12f)),
             contentAlignment = Alignment.Center,
           ) {
             Icon(
               imageVector = feature.icon,
               contentDescription = null,
-              tint = colors.onSecondaryContainer,
+              tint = if (dark) hue.high else hue.ink,
               modifier = Modifier.size(22.dp),
             )
           }
@@ -84,12 +88,13 @@ fun OnboardingPermissionStepBody(
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val dark = isDarkEnergy
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
     OnboardingFeatureList(step.reasons)
     AnimatedVisibility(visible = step.granted) {
-      Surface(
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
+      GlassPanel(
+        hue = EnergyHue.Emerald,
+        glow = { 0.72f },
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
       ) {
@@ -98,8 +103,13 @@ fun OnboardingPermissionStepBody(
           horizontalArrangement = Arrangement.spacedBy(12.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(OnboardingIcons.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-          Text(step.grantedLabel, style = MaterialTheme.typography.titleSmall)
+          Icon(
+            OnboardingIcons.Check,
+            contentDescription = null,
+            tint = if (dark) EnergyHue.Emerald.high else EnergyHue.Emerald.ink,
+            modifier = Modifier.size(20.dp),
+          )
+          Text(step.grantedLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
       }
     }
@@ -112,7 +122,7 @@ fun OnboardingPermissionStepBody(
           modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (step.onOpenSettings != null) {
-          OutlinedButton(onClick = step.onOpenSettings, shapes = ButtonDefaults.shapes()) {
+          EnergySecondaryButton(onClick = step.onOpenSettings) {
             Text(step.settingsLabel)
           }
         }

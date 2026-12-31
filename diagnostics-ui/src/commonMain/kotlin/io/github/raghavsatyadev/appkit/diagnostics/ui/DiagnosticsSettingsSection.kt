@@ -6,11 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -24,6 +21,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 
 /**
  * The diagnostics card for a Settings screen. In a dialog use [DiagnosticsDialog] instead, so the
@@ -31,19 +34,15 @@ import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
  */
 @Composable
 fun DiagnosticsSettingsSection(modifier: Modifier = Modifier) {
-  Surface(
+  GlassPanel(
     modifier = modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    tonalElevation = 1.dp,
+    shape = MaterialTheme.shapes.extraLarge,
   ) {
     Column(
       modifier = Modifier.padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      Text(
-        text = "Diagnostics & Logs",
-        style = MaterialTheme.typography.titleMedium,
-      )
+      EnergySectionHeader(title = "Diagnostics & Logs")
       DiagnosticsSettingsContent()
     }
   }
@@ -75,6 +74,7 @@ internal fun DiagnosticsSettingsBody(
   modifier: Modifier = Modifier,
   statusMessage: String? = null,
 ) {
+  val hue = LocalAppEnergyHue.current
   Column(
     modifier = modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -103,9 +103,10 @@ internal fun DiagnosticsSettingsBody(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      Switch(
+      EnergySwitch(
         checked = isEnabled,
         onCheckedChange = null,
+        hue = hue,
       )
     }
 
@@ -113,15 +114,17 @@ internal fun DiagnosticsSettingsBody(
       modifier = Modifier.fillMaxWidth(),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Button(
+      EnergyButton(
         onClick = onReportBug,
+        hue = hue,
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text("Report Bug / Feedback")
       }
       if (isEnabled && localLogBytes > 0L) {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = onClearLogs,
+          hue = hue,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Text("Clear Logs")

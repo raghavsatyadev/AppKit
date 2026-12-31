@@ -6,14 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +25,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 
 /** Text boxes, and the optional check card, for [OnboardingStep.TextInputStep]. */
 @Composable
@@ -65,23 +63,20 @@ private fun OnboardingTextFieldRow(
   val focusManager = LocalFocusManager.current
   var visited by remember(stepId, field.id) { mutableStateOf(false) }
   var revealed by remember(stepId, field.id) { mutableStateOf(false) }
-  // An error while the first characters are still being typed is noise: wait until the field is
-  // left.
   val error = if (visited && value.isNotBlank()) field.validate(value) else null
 
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = onValueChange,
     modifier =
       Modifier.fillMaxWidth().onFocusChanged { focus ->
         if (focus.isFocused) hadFocus = true else if (hadFocus) visited = true
       },
-    label = { Text(field.label) },
-    placeholder = field.placeholder?.let { { Text(it) } },
-    supportingText = (error ?: field.helperText)?.let { { Text(it) } },
+    label = field.label,
+    placeholder = field.placeholder,
+    supportingText = error ?: field.helperText,
     isError = error != null,
     singleLine = field.singleLine,
-    shape = RoundedCornerShape(16.dp),
     keyboardOptions =
       KeyboardOptions(
         keyboardType = field.keyboardType,
@@ -93,16 +88,13 @@ private fun OnboardingTextFieldRow(
             else -> ImeAction.Next
           },
       ),
-    keyboardActions =
-      KeyboardActions(
-        onDone = { focusManager.clearFocus() },
-      ),
+    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
     visualTransformation =
       if (field.secret && !revealed) PasswordVisualTransformation() else VisualTransformation.None,
     trailingIcon =
       if (field.secret) {
         {
-          TextButton(onClick = { revealed = !revealed }, shapes = ButtonDefaults.shapes()) {
+          EnergyGhostButton(onClick = { revealed = !revealed }) {
             Text(
               if (revealed) labels.hideSecret else labels.showSecret,
               maxLines = 1,

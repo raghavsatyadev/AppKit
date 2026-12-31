@@ -31,6 +31,7 @@ kotlin {
     commonMain.dependencies {
       api(project(":theme-ui"))
       api(project(":ui-motion"))
+      api(project(":energy-widgets"))
       api(libs.compose.runtime)
       implementation(libs.compose.foundation)
       implementation(libs.compose.animation)

@@ -61,13 +61,38 @@ fun GlassPanel(
   // A caller that passes its own source animates the press itself.
   if (pressed != null && interactionSource == null) m = m.pressScale(pressed, 0.02f)
   m = m.clip(shape).drawBehind { drawRect(color) }
+  val appHue = LocalAppEnergyHue.current
   if (hue != null || pressed != null) {
     m =
-      m.rimGlow(hue ?: EnergyHue.Emerald, shape) {
+      m.rimGlow(hue ?: appHue, shape) {
         (if (hue != null) glow() else 0f) + (pressed?.value ?: 0f) * 0.7f
       }
   }
-  m = m.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape)
+  val borderBrush =
+    if (hue != null && isDarkEnergy) {
+      Brush.verticalGradient(
+        listOf(
+          Color.White.copy(alpha = 0.14f),
+          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f),
+          hue.high.copy(alpha = 0.48f),
+        )
+      )
+    } else if (hue != null) {
+      Brush.verticalGradient(
+        listOf(
+          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+          hue.core.copy(alpha = 0.35f),
+        )
+      )
+    } else {
+      Brush.verticalGradient(
+        listOf(
+          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f),
+          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f),
+        )
+      )
+    }
+  m = m.border(1.dp, borderBrush, shape)
   if (onClick != null) {
     m = m.clickable(press, indication = null, role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
   }
@@ -121,7 +146,7 @@ fun EnergyKey(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   on: Boolean = false,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
   shape: CornerBasedShape = CircleShape,
   role: Role = Role.Button,
   content: @Composable RowScope.() -> Unit,
@@ -166,7 +191,7 @@ fun DrawScope.energyFill(colors: List<Color>, shift: Float = 0f, alpha: Float = 
 
 /** An energy fill for Material's own buttons: pair it with a transparent container colour. */
 @Composable
-fun Modifier.energyFill(shape: Shape = CircleShape, hue: EnergyHue = EnergyHue.Emerald): Modifier {
+fun Modifier.energyFill(shape: Shape = CircleShape, hue: EnergyHue = LocalAppEnergyHue.current): Modifier {
   val colors = remember(hue) { hue.fill() }
   return clip(shape).drawBehind { energyFill(colors) }
 }

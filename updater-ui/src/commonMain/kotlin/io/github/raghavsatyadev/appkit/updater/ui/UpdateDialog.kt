@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.appkit.updater.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -8,23 +9,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.appkit.updater.AppUpdateState
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import kotlin.math.roundToInt
@@ -62,22 +67,24 @@ fun UpdateDialog(
   showReleaseNotes: Boolean = true,
 ) {
   if (state is AppUpdateState.Idle) return
-  AlertDialog(
-      properties =
-        DialogProperties(
-          usePlatformDefaultWidth = false,
-          dismissOnClickOutside = state !is AppUpdateState.Downloading,
-        ),
+  val hue = if (state is AppUpdateState.Failed) EnergyHue.Coral else LocalAppEnergyHue.current
+  EnergyDialog(
+    properties =
+      DialogProperties(
+        usePlatformDefaultWidth = false,
+        dismissOnClickOutside = state !is AppUpdateState.Downloading,
+      ),
     onDismissRequest = onDismiss,
+    hue = hue,
     modifier = modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     title = { Text(title(state, strings)) },
-    text = { Body(state, strings, showReleaseNotes) },
+    text = { Body(state, strings, showReleaseNotes, hue) },
     confirmButton = {
       when (state) {
         is AppUpdateState.Available,
-        is AppUpdateState.NeedsPermission -> TextButton(onClick = onInstall) { Text(strings.install) }
-        is AppUpdateState.Failed -> TextButton(onClick = onRetry) { Text(strings.retry) }
-        is AppUpdateState.UpToDate -> TextButton(onClick = onDismiss) { Text(strings.close) }
+        is AppUpdateState.NeedsPermission -> EnergyButton(onClick = onInstall, hue = hue) { Text(strings.install) }
+        is AppUpdateState.Failed -> EnergyButton(onClick = onRetry, hue = hue) { Text(strings.retry) }
+        is AppUpdateState.UpToDate -> EnergyGhostButton(onClick = onDismiss, hue = hue) { Text(strings.close) }
         else -> Unit
       }
     },
@@ -85,9 +92,9 @@ fun UpdateDialog(
       when (state) {
         is AppUpdateState.Available,
         is AppUpdateState.NeedsPermission,
-        is AppUpdateState.Failed -> TextButton(onClick = onDismiss) { Text(strings.later) }
+        is AppUpdateState.Failed -> EnergyGhostButton(onClick = onDismiss, hue = hue) { Text(strings.later) }
         is AppUpdateState.Checking,
-        is AppUpdateState.Downloading -> TextButton(onClick = onDismiss) { Text(strings.cancel) }
+        is AppUpdateState.Downloading -> EnergyGhostButton(onClick = onDismiss, hue = hue) { Text(strings.cancel) }
         else -> Unit
       }
     },
@@ -106,10 +113,18 @@ private fun title(state: AppUpdateState, strings: UpdateStrings): String =
   }
 
 @Composable
-private fun Body(state: AppUpdateState, strings: UpdateStrings, showReleaseNotes: Boolean) {
+private fun Body(
+  state: AppUpdateState,
+  strings: UpdateStrings,
+  showReleaseNotes: Boolean,
+  hue: EnergyHue,
+) {
   when (state) {
     AppUpdateState.Idle -> Unit
-    AppUpdateState.Checking -> CircularProgressIndicator()
+    AppUpdateState.Checking ->
+      Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+        EnergyOpenRing(size = 40.dp, hue = hue)
+      }
     is AppUpdateState.UpToDate -> Text(strings.upToDateBody(state.version))
     is AppUpdateState.Available ->
       if (showReleaseNotes && state.notes.isNotBlank()) {
@@ -130,11 +145,13 @@ private fun Body(state: AppUpdateState, strings: UpdateStrings, showReleaseNotes
     is AppUpdateState.Downloading -> {
       val raw = state.progress
       if (raw == null) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+          EnergyOpenRing(size = 40.dp, hue = hue)
+        }
       } else {
         val clamped = raw.coerceIn(0f, 1f)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          LinearProgressIndicator(progress = { clamped }, modifier = Modifier.fillMaxWidth())
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          EnergyBar(progress = { clamped }, hue = hue, thickness = 8.dp)
           Text(
             text = "${(clamped * 100f).roundToInt()}%",
             style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),

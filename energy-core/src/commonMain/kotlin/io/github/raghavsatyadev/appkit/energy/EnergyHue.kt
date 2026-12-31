@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -143,6 +144,12 @@ fun EnergyHue.fill(): List<Color> = listOf(core, mid, high)
 
 /** Text and icons on an energy fill: near-black reads on every hue, white does not. */
 val OnEnergy = Color(0xFF07130D)
+
+/**
+ * The app's primary Google AI-Era signature hue. Set once in the root theme so all Energy widgets
+ * and shared AppKit surfaces (diagnostics, updater, onboarding, related apps) inherit it automatically.
+ */
+val LocalAppEnergyHue = staticCompositionLocalOf { EnergyHue.Emerald }
 
 val isDarkEnergy: Boolean
   @Composable get() = MaterialTheme.colorScheme.background.luminance() < 0.5f

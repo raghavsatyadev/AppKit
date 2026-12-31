@@ -8,16 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -25,9 +21,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.raghavsatyadev.appkit.diagnostics.CrashReport
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.diagnostics.CrashReport
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 
 @Composable
 fun CrashReportDialog(
@@ -38,15 +40,16 @@ fun CrashReportDialog(
   onDismissAndDelete: () -> Unit,
   onSafeReset: (() -> Unit)? = null,
 ) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties =
-        DialogProperties(
-          usePlatformDefaultWidth = false,
-          dismissOnBackPress = false,
-          dismissOnClickOutside = false,
-        ),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
+    properties =
+      DialogProperties(
+        usePlatformDefaultWidth = false,
+        dismissOnBackPress = false,
+        dismissOnClickOutside = false,
+      ),
     onDismissRequest = onDismissAndDelete,
+    hue = EnergyHue.Coral,
     title = {
       Text(
         text = "$appName closed unexpectedly",
@@ -68,23 +71,17 @@ fun CrashReportDialog(
         )
 
         if (crashReport.isCrashLoop) {
-          Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth(),
-          ) {
+          EnergyBadge(hue = EnergyHue.Coral, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
             Text(
               text = "Repeated crashes detected within 30 seconds.",
               style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onErrorContainer,
-              modifier = Modifier.padding(10.dp),
             )
           }
         }
 
-        Surface(
+        GlassPanel(
           color = MaterialTheme.colorScheme.surfaceContainerHighest,
-          shape = RoundedCornerShape(12.dp),
+          shape = RoundedCornerShape(14.dp),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(modifier = Modifier.padding(12.dp)) {
@@ -120,11 +117,11 @@ fun CrashReportDialog(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          FilledTonalButton(onClick = onCopyTrace, modifier = Modifier.weight(1f)) {
+          EnergySecondaryButton(onClick = onCopyTrace, hue = EnergyHue.Coral, modifier = Modifier.weight(1f)) {
             Text("Copy log")
           }
           if (crashReport.isCrashLoop && onSafeReset != null) {
-            FilledTonalButton(onClick = onSafeReset, modifier = Modifier.weight(1f)) {
+            EnergySecondaryButton(onClick = onSafeReset, hue = EnergyHue.Coral, modifier = Modifier.weight(1f)) {
               Text("Reset cache")
             }
           }
@@ -132,12 +129,12 @@ fun CrashReportDialog(
       }
     },
     confirmButton = {
-      Button(onClick = onReportOnGitHub) {
+      EnergyButton(onClick = onReportOnGitHub, hue = EnergyHue.Coral) {
         Text("Review & Report")
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismissAndDelete) {
+      EnergyGhostButton(onClick = onDismissAndDelete, danger = true) {
         Text("Delete & Dismiss")
       }
     },

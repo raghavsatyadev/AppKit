@@ -3,7 +3,6 @@
 package io.github.raghavsatyadev.appkit.onboarding
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,13 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,9 +28,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
-import io.github.raghavsatyadev.appkit.components.StatusPill
-import io.github.raghavsatyadev.appkit.components.StatusTone
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyMotionSpecs
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 
 /** In-flow setup checklist cards for [OnboardingStep.SetupStep]. */
 @Composable
@@ -51,26 +52,26 @@ fun OnboardingSetupStepBody(
 @Composable
 internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
   val colors = MaterialTheme.colorScheme
+  val appHue = LocalAppEnergyHue.current
+  val dark = isDarkEnergy
   val haptics = rememberAppHaptics()
   val isDone = item.status is OnboardingSetupStatus.Completed
   val isBusy = item.status is OnboardingSetupStatus.InProgress
+  val isAttention = item.status is OnboardingSetupStatus.NeedsAttention
   val fontScale = LocalDensity.current.fontScale
 
-  Surface(
-    modifier =
-      Modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
+  val cardHue =
+    when {
+      isDone -> EnergyHue.Emerald
+      isAttention -> EnergyHue.Coral
+      else -> null
+    }
+
+  GlassPanel(
+    modifier = Modifier.fillMaxWidth().animateContentSize(EnergyMotionSpecs.spatial(fast = true)),
     shape = RoundedCornerShape(22.dp),
-    color = if (isDone) colors.primaryContainer.copy(alpha = 0.45f) else colors.surfaceContainerLow,
-    border =
-      BorderStroke(
-        width = 1.dp,
-        color =
-          when (item.status) {
-            is OnboardingSetupStatus.Completed -> colors.primary.copy(alpha = 0.45f)
-            is OnboardingSetupStatus.NeedsAttention -> colors.error.copy(alpha = 0.65f)
-            else -> colors.outlineVariant
-          },
-      ),
+    hue = cardHue,
+    glow = { if (cardHue != null) 0.55f else 0f },
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
       val narrow = maxWidth / fontScale < 280.dp
@@ -78,102 +79,99 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        if (item.icon != null && !narrow) {
-          Box(
-            modifier =
-              Modifier.size(38.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                  if (isDone) colors.primary.copy(alpha = 0.16f) else colors.surfaceContainerHigh
-                ),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              imageVector = item.icon,
-              contentDescription = null,
-              tint = if (isDone) colors.primary else colors.onSurfaceVariant,
-              modifier = Modifier.size(20.dp),
-            )
-          }
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(
-              text = item.title,
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.SemiBold,
-              color = colors.onSurface,
-            )
-            if (item.required && !isDone) {
-              Text(
-                text = LocalOnboardingFlowLabels.current.required,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.primary,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          if (item.icon != null && !narrow) {
+            val iconHue = cardHue ?: appHue
+            Box(
+              modifier =
+                Modifier.size(38.dp)
+                  .clip(RoundedCornerShape(12.dp))
+                  .background(iconHue.core.copy(alpha = if (dark) 0.20f else 0.12f)),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = if (dark) iconHue.high else iconHue.ink,
+                modifier = Modifier.size(20.dp),
               )
             }
           }
-          Text(
-            text = item.subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-          )
-          if (narrow) {
+          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              verticalArrangement = Arrangement.spacedBy(2.dp),
+              itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
+              )
+              if (item.required && !isDone) {
+                EnergyBadge(hue = appHue) {
+                  Text(
+                    text = LocalOnboardingFlowLabels.current.required,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    softWrap = false,
+                  )
+                }
+              }
+            }
+            Text(
+              text = item.subtitle,
+              style = MaterialTheme.typography.bodyMedium,
+              color = colors.onSurfaceVariant,
+            )
+            if (narrow) {
+              OnboardingSetupStatusPill(status = item.status)
+            }
+          }
+          if (!narrow) {
             OnboardingSetupStatusPill(status = item.status)
           }
         }
-        if (!narrow) {
-          OnboardingSetupStatusPill(status = item.status)
+
+        val attentionMessage = (item.status as? OnboardingSetupStatus.NeedsAttention)?.message
+        val note = attentionMessage ?: item.helperHint
+        if (!note.isNullOrBlank()) {
+          Text(
+            text = note,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (attentionMessage != null) colors.error else colors.onSurfaceVariant,
+          )
         }
-      }
 
-      val attentionMessage = (item.status as? OnboardingSetupStatus.NeedsAttention)?.message
-      val note = attentionMessage ?: item.helperHint
-      if (!note.isNullOrBlank()) {
-        Text(
-          text = note,
-          style = MaterialTheme.typography.bodySmall,
-          color = if (attentionMessage != null) colors.error else colors.onSurfaceVariant,
-        )
-      }
-
-      if (!isDone) {
-        if (item.required) {
-          Button(
-            onClick = {
-              haptics.tick()
-              item.onAction()
-            },
-            enabled = !isBusy,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Text(item.actionLabel)
-          }
-        } else {
-          FilledTonalButton(
-            onClick = {
-              haptics.tick()
-              item.onAction()
-            },
-            enabled = !isBusy,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Text(item.actionLabel)
+        if (!isDone) {
+          if (item.required) {
+            EnergyButton(
+              onClick = {
+                haptics.tick()
+                item.onAction()
+              },
+              enabled = !isBusy,
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Text(item.actionLabel)
+            }
+          } else {
+            EnergySecondaryButton(
+              onClick = {
+                haptics.tick()
+                item.onAction()
+              },
+              enabled = !isBusy,
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Text(item.actionLabel)
+            }
           }
         }
-      }
       }
     }
   }
@@ -182,16 +180,16 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
 @Composable
 private fun OnboardingSetupStatusPill(status: OnboardingSetupStatus) {
   val labels = LocalOnboardingFlowLabels.current
-  val (label, tone) =
+  val appHue = LocalAppEnergyHue.current
+  val (label, hue) =
     when (status) {
-      // The button already says what can be done, and an optional item is not waiting on anyone.
       OnboardingSetupStatus.Pending -> return
-      OnboardingSetupStatus.InProgress -> labels.settingUp to StatusTone.Active
-      OnboardingSetupStatus.Completed -> labels.completed to StatusTone.Positive
-      OnboardingSetupStatus.Skipped -> labels.skipped to StatusTone.Muted
-      is OnboardingSetupStatus.NeedsAttention -> labels.needsAttention to StatusTone.Negative
+      OnboardingSetupStatus.InProgress -> labels.settingUp to appHue
+      OnboardingSetupStatus.Completed -> labels.completed to EnergyHue.Emerald
+      OnboardingSetupStatus.Skipped -> labels.skipped to null
+      is OnboardingSetupStatus.NeedsAttention -> labels.needsAttention to EnergyHue.Coral
     }
-  StatusPill(text = label, tone = tone)
+  EnergyBadge(hue = hue) { Text(label, maxLines = 1, softWrap = false) }
 }
 
 @Preview(name = "Setup step light", showBackground = true)

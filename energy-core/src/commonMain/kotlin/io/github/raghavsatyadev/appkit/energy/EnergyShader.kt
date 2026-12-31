@@ -130,15 +130,49 @@ half4 main(float2 xy) {
     float2 uv = xy / max(uRes, float2(1.0));
     float low = smoothstep(0.15, 1.0, uv.y);
     float inside = max(d, 0.0);
-    float band = exp(-inside / 13.0) * low * 0.62;
-    float pool = exp(-inside / 46.0) * low * low * 0.42;
-    float line = exp(-inside / 1.1) * (0.10 + 0.90 * low) * (uDark > 0.5 ? 0.75 : 0.55);
-    float a = clamp((band + pool) * (uDark > 0.5 ? 1.0 : 0.62) * uGain + line * uGain, 0.0, 1.0);
+    float band = exp(-inside / 16.0) * low * 0.78;
+    float pool = exp(-inside / 52.0) * low * low * 0.50;
+    float line = exp(-inside / 1.15) * (0.14 + 0.86 * low) * (uDark > 0.5 ? 0.88 : 0.62);
+    float a = clamp((band + pool) * (uDark > 0.5 ? 1.0 : 0.68) * uGain + line * uGain, 0.0, 1.0);
     if (a < 0.002) return half4(0.0);
     float3 hue = mix(uCore, uHigh, 0.5 + 0.5 * sin(uv.x * 3.4 - uTime * 0.95));
-    hue = mix(hue, uDark > 0.5 ? float3(0.92, 0.97, 1.0) : uMid, line * 0.45);
+    hue = mix(hue, uDark > 0.5 ? float3(0.95, 0.98, 1.0) : uMid, line * 0.48);
     hue += grain(xy) * 0.018;
     return half4(half3(clamp(hue, 0.0, 1.0) * a), half(a));
+}
+"""
+
+/** Single-hue orbital laser comet running around a rounded capsule perimeter, dp-normalized. */
+const val ORBIT_COMET_SHADER =
+  """
+uniform float2 uRes;
+uniform float uPad;
+uniform float uDp;
+uniform float uTime;
+uniform float uGain;
+uniform float uDark;
+uniform float3 uCore;
+uniform float3 uMid;
+uniform float3 uHigh;
+
+half4 main(float2 xy) {
+    float2 c = uRes * 0.5;
+    float2 h = max(float2(6.0), c - float2(uPad));
+    float2 p = xy - c;
+    float2 q = abs(p) - h + float2(h.y);
+    float d = (length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - h.y) / uDp;
+    float angle = fract(atan(p.y / max(h.y, 1.0), p.x / max(h.x, 1.0)) / 6.2831853 + 0.5 - uTime * 0.36);
+    float comet = pow(max(1.0 - angle, 0.0), 2.4) * smoothstep(0.0, 0.05, angle);
+    float trail = 0.22 + 0.78 * comet;
+    float core = exp(-abs(d) * 1.05);
+    float bloom = exp(-max(d, 0.0) * 0.28) * smoothstep(uPad / uDp, 0.0, d) * step(0.0, d);
+    float inner = exp(min(d, 0.0) * 0.24) * 0.34 * step(d, 0.0);
+    float a = clamp((core + bloom * 0.68 + inner) * trail * uGain, 0.0, 1.0);
+    if (a < 0.002) return half4(0.0);
+    float3 col = mix(uCore, uMid, smoothstep(0.0, 0.55, comet));
+    col = mix(col, uHigh, smoothstep(0.45, 1.0, comet));
+    if (uDark > 0.5) col = mix(col, float3(1.0), core * comet * 0.65);
+    return half4(half3(clamp(col, 0.0, 1.0) * a), half(a));
 }
 """
 

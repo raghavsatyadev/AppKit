@@ -15,16 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -46,6 +39,15 @@ import io.github.raghavsatyadev.appkit.diagnostics.BugReportDraft
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.GitHubIssuePayload
 import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -109,10 +111,12 @@ fun BugReportDialog(
       )
     }
 
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+  val hue = LocalAppEnergyHue.current
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
+    properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     onDismissRequest = onDismiss,
+    hue = hue,
     title = { Text("Report Bug or Feedback") },
     text = {
       Column(
@@ -128,32 +132,35 @@ fun BugReportDialog(
 
         FlowRow(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           ReportKind.entries.forEach { kind ->
             if (kind == ReportKind.CRASH && draft.crashReport == null) return@forEach
-            FilterChip(
+            EnergyChip(
               selected = selectedKind == kind,
               onClick = { selectedKindName = kind.name },
+              hue = hue,
               label = { Text(kind.label) },
             )
           }
         }
 
-        OutlinedTextField(
+        EnergyTextField(
           value = title,
           onValueChange = { title = it },
-          label = { Text("Short title") },
+          label = "Short title",
           singleLine = true,
+          hue = hue,
           modifier = Modifier.fillMaxWidth(),
         )
 
-        OutlinedTextField(
+        EnergyTextField(
           value = description,
           onValueChange = { description = it },
-          label = { Text("What happened? (steps to reproduce)") },
-          minLines = 3,
+          label = "What happened? (steps to reproduce)",
+          singleLine = false,
           maxLines = 5,
+          hue = hue,
           modifier = Modifier.fillMaxWidth(),
         )
 
@@ -186,13 +193,13 @@ fun BugReportDialog(
         }
 
         if (payload != null) {
-          TextButton(onClick = { showPreview = !showPreview }) {
+          EnergyGhostButton(onClick = { showPreview = !showPreview }, hue = hue) {
             Text(if (showPreview) "Hide issue preview" else "Preview exact GitHub issue")
           }
           if (showPreview) {
-            Surface(
+            GlassPanel(
               color = MaterialTheme.colorScheme.surfaceContainerHighest,
-              shape = RoundedCornerShape(10.dp),
+              shape = RoundedCornerShape(14.dp),
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
@@ -210,9 +217,10 @@ fun BugReportDialog(
             )
           }
           Spacer(Modifier.height(2.dp))
-          OutlinedButton(
+          EnergySecondaryButton(
             enabled = !loadingLogs,
             onClick = { onCopyReport(payload) },
+            hue = hue,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Text("Copy Redacted Report")
@@ -221,15 +229,16 @@ fun BugReportDialog(
       }
     },
     confirmButton = {
-      Button(
+      EnergyButton(
         enabled = payload != null && !loadingLogs,
         onClick = { payload?.let(onSubmitGitHub) },
+        hue = hue,
       ) {
         Text("Open GitHub Issue")
       }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss) {
+      EnergyGhostButton(onClick = onDismiss, hue = hue) {
         Text("Cancel")
       }
     },
@@ -249,9 +258,9 @@ private fun CheckboxRow(
         .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Checkbox)
         .padding(horizontal = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    Checkbox(checked = checked, onCheckedChange = null)
+    EnergyCheckbox(checked = checked, onCheckedChange = null)
     Text(text = label, style = MaterialTheme.typography.bodySmall)
   }
 }

@@ -24,14 +24,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -55,6 +51,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 
 /** Live task list with a completion moment for [OnboardingStep.TaskStep]. */
@@ -133,20 +137,21 @@ private fun OnboardingTaskRow(task: OnboardingTask) {
               if (animationsEnabled()) MaterialTheme.motionScheme.slowEffectsSpec() else snap(),
             label = "taskProgress",
           )
-        LinearProgressIndicator(
+        EnergyBar(
           progress = { shown },
+          hue = LocalAppEnergyHue.current,
+          thickness = 8.dp,
           modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
       }
       val canAct =
         status is OnboardingSetupStatus.Pending || status is OnboardingSetupStatus.NeedsAttention
       if (canAct && task.actionLabel != null && task.onAction != null) {
-        FilledTonalButton(
+        EnergySecondaryButton(
           onClick = {
             haptics.tick()
             task.onAction.invoke()
           },
-          shapes = ButtonDefaults.shapes(),
           modifier = Modifier.padding(top = 4.dp),
         ) {
           Text(task.actionLabel)
@@ -173,11 +178,16 @@ private fun OnboardingTaskIndicator(status: OnboardingSetupStatus) {
     Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
       when (shown) {
         OnboardingSetupStatus.Completed ->
-          TaskBadge(OnboardingIcons.Check, colors.primary, colors.onPrimary)
+          Box(
+            Modifier.size(28.dp).clip(CircleShape).background(Brush.linearGradient(EnergyHue.Emerald.fill())),
+            contentAlignment = Alignment.Center,
+          ) {
+            Icon(OnboardingIcons.Check, contentDescription = null, tint = OnEnergy, modifier = Modifier.size(17.dp))
+          }
         is OnboardingSetupStatus.NeedsAttention ->
-          TaskBadge(OnboardingIcons.Warning, colors.errorContainer, colors.onErrorContainer)
+          TaskBadge(OnboardingIcons.Warning, EnergyHue.Coral.core, OnEnergy)
         OnboardingSetupStatus.InProgress ->
-          CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 3.dp)
+          EnergyOpenRing(modifier = Modifier.size(26.dp), strokeWidth = 3.dp)
         OnboardingSetupStatus.Skipped ->
           Box(
             Modifier.size(24.dp)
@@ -210,10 +220,9 @@ private fun TaskBadge(icon: ImageVector, container: Color, content: Color) {
 
 @Composable
 private fun OnboardingTaskCompletion(title: String, message: String?) {
-  val colors = MaterialTheme.colorScheme
-  Surface(
-    color = colors.primaryContainer,
-    contentColor = colors.onPrimaryContainer,
+  GlassPanel(
+    hue = EnergyHue.Emerald,
+    glow = { 0.8f },
     shape = RoundedCornerShape(24.dp),
     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
   ) {

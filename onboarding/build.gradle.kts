@@ -31,6 +31,7 @@ kotlin {
       api(project(":theme-ui"))
       api(project(":ui-motion"))
       api(project(":ui-components"))
+      api(project(":energy-widgets"))
       implementation(project(":diagnostics-core"))
       api(libs.compose.runtime)
       implementation(libs.compose.foundation)

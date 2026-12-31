@@ -63,7 +63,7 @@ fun EnergyChip(
   selected: Boolean = false,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
   leadingIcon: (@Composable () -> Unit)? = null,
   trailingIcon: (@Composable () -> Unit)? = null,
   label: @Composable () -> Unit,
@@ -115,7 +115,7 @@ fun EnergySegmentedRow(
   selectedIndex: Int,
   onSelect: (Int) -> Unit,
   modifier: Modifier = Modifier,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   if (options.isEmpty()) return
   val scheme = MaterialTheme.colorScheme
@@ -202,7 +202,7 @@ fun EnergyTextField(
   keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
   keyboardActions: KeyboardActions = KeyboardActions.Default,
   visualTransformation: VisualTransformation = VisualTransformation.None,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   val scheme = MaterialTheme.colorScheme
   val dark = isDarkEnergy
@@ -321,7 +321,7 @@ fun EnergyRingProgress(
   modifier: Modifier = Modifier,
   size: Dp = 44.dp,
   strokeWidth: Dp = 4.dp,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   val track = MaterialTheme.colorScheme.surfaceContainerHighest
   val colors = barColors(hue, isDarkEnergy)

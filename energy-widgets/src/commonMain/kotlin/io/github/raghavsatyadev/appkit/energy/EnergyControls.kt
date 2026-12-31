@@ -55,7 +55,7 @@ fun EnergySwitch(
   onCheckedChange: ((Boolean) -> Unit)?,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   val scheme = MaterialTheme.colorScheme
   val dark = isDarkEnergy
@@ -123,7 +123,7 @@ fun EnergyCheckbox(
   onCheckedChange: ((Boolean) -> Unit)?,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) =
   EnergyTriStateCheckbox(
     state = if (checked) ToggleableState.On else ToggleableState.Off,
@@ -140,7 +140,7 @@ fun EnergyTriStateCheckbox(
   onClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   val active = state != ToggleableState.Off
   val scheme = MaterialTheme.colorScheme
@@ -205,7 +205,7 @@ fun EnergyRadio(
   onClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
   val scheme = MaterialTheme.colorScheme
   val fill = remember(hue) { hue.fill() }
@@ -250,7 +250,7 @@ fun EnergySecondaryButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
   content: @Composable RowScope.() -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
@@ -288,7 +288,7 @@ fun EnergyGhostButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
   danger: Boolean = false,
   content: @Composable RowScope.() -> Unit,
 ) {
@@ -334,7 +334,7 @@ fun EnergyIconButton(
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
   filled: Boolean = false,
-  hue: EnergyHue = EnergyHue.Emerald,
+  hue: EnergyHue = LocalAppEnergyHue.current,
   size: Dp = 44.dp,
   content: @Composable () -> Unit,
 ) {
