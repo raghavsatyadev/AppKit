@@ -68,6 +68,8 @@ fun OnboardingFlowScaffold(
   onSkip: (() -> Unit)? = null,
   handleSystemBack: Boolean = true,
   topBarTrailing: (@Composable () -> Unit)? = null,
+  progressBar: (@Composable (currentIndex: Int, stepCount: Int, contentDescription: String, modifier: Modifier) -> Unit)? = null,
+  primaryButton: (@Composable (label: String, enabled: Boolean, showArrow: Boolean, onClick: () -> Unit) -> Unit)? = null,
 ) {
   LaunchedEffect(Unit) { DiagnosticsManager.deferConsentPrompt() }
   val step = state.currentStep ?: return
@@ -95,6 +97,7 @@ fun OnboardingFlowScaffold(
             }
           } else null,
         trailing = topBarTrailing,
+        progressBar = progressBar,
       )
     },
     bottomBar = {
@@ -102,6 +105,7 @@ fun OnboardingFlowScaffold(
         state = state,
         step = step,
         labels = labels,
+        primaryButton = primaryButton,
         onAdvance = {
           if (state.isLastStep) haptics.confirm() else haptics.tick()
           state.advance()

@@ -7,7 +7,7 @@
 # flag newer versions of every library in the `update-libs` bundle.
 
 [versions]
-appkit = "0.2.36"
+appkit = "0.2.37"
 
 # SDK
 minSdk = "24"
@@ -94,6 +94,8 @@ appkit-theme-ui = { module = "com.github.raghavsatyadev.AppKit:theme-ui", versio
 appkit-ui-motion = { module = "com.github.raghavsatyadev.AppKit:ui-motion", version.ref = "appkit" }
 appkit-ui-components = { module = "com.github.raghavsatyadev.AppKit:ui-components", version.ref = "appkit" }
 appkit-ui-nav3 = { module = "com.github.raghavsatyadev.AppKit:ui-nav3", version.ref = "appkit" }
+appkit-energy-core = { module = "com.github.raghavsatyadev.AppKit:energy-core", version.ref = "appkit" }
+appkit-energy-widgets = { module = "com.github.raghavsatyadev.AppKit:energy-widgets", version.ref = "appkit" }
 appkit-onboarding = { module = "com.github.raghavsatyadev.AppKit:onboarding", version.ref = "appkit" }
 appkit-updater-core = { module = "com.github.raghavsatyadev.AppKit:updater-core", version.ref = "appkit" }
 appkit-updater-ui = { module = "com.github.raghavsatyadev.AppKit:updater-ui", version.ref = "appkit" }
@@ -295,6 +297,10 @@ appkit-ui = [
     "appkit-ui-motion",
     "appkit-ui-components",
     "appkit-ui-nav3",
+]
+appkit-energy = [
+    "appkit-energy-core",
+    "appkit-energy-widgets",
 ]
 appkit-updater-play-clean = [
     "appkit-updater-core",

@@ -46,6 +46,7 @@ internal fun OnboardingTopBar(
   onBack: () -> Unit,
   onSkip: (() -> Unit)?,
   trailing: (@Composable () -> Unit)?,
+  progressBar: (@Composable (currentIndex: Int, stepCount: Int, contentDescription: String, modifier: Modifier) -> Unit)? = null,
 ) {
   Row(
     modifier =
@@ -61,12 +62,17 @@ internal fun OnboardingTopBar(
       Spacer(Modifier.size(48.dp))
     }
 
-    OnboardingSegmentedProgress(
-      currentIndex = currentIndex,
-      stepCount = stepCount,
-      contentDescription = labels.stepOf(currentIndex + 1, stepCount.coerceAtLeast(1)),
-      modifier = Modifier.weight(1f),
-    )
+    val progressDescription = labels.stepOf(currentIndex + 1, stepCount.coerceAtLeast(1))
+    if (progressBar != null) {
+      progressBar(currentIndex, stepCount, progressDescription, Modifier.weight(1f))
+    } else {
+      OnboardingSegmentedProgress(
+        currentIndex = currentIndex,
+        stepCount = stepCount,
+        contentDescription = progressDescription,
+        modifier = Modifier.weight(1f),
+      )
+    }
 
     Row(
       verticalAlignment = Alignment.CenterVertically,
@@ -131,6 +137,7 @@ internal fun OnboardingBottomBar(
   step: OnboardingStep,
   labels: OnboardingFlowLabels,
   onAdvance: () -> Unit,
+  primaryButton: (@Composable (label: String, enabled: Boolean, showArrow: Boolean, onClick: () -> Unit) -> Unit)? = null,
 ) {
   val colors = MaterialTheme.colorScheme
   val permission = state.pendingPermission
@@ -154,28 +161,35 @@ internal fun OnboardingBottomBar(
         textAlign = TextAlign.Center,
       )
     }
-    Button(
-      onClick = permission?.onRequest ?: onAdvance,
-      enabled = permission != null || state.canAdvance,
-      shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(min = 52.dp),
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    val onPrimaryClick = permission?.onRequest ?: onAdvance
+    val primaryEnabled = permission != null || state.canAdvance
+    val showArrow = !state.isLastStep && permission == null
+    if (primaryButton != null) {
+      primaryButton(ctaLabel, primaryEnabled, showArrow, onPrimaryClick)
+    } else {
+      Button(
+        onClick = onPrimaryClick,
+        enabled = primaryEnabled,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(min = 52.dp),
       ) {
-        Text(
-          text = ctaLabel,
-          style = MaterialTheme.typography.titleSmall,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.weight(1f, fill = false),
-        )
-        if (!state.isLastStep && permission == null) {
-          Icon(
-            imageVector = OnboardingIcons.ArrowForward,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = ctaLabel,
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, fill = false),
           )
+          if (showArrow) {
+            Icon(
+              imageVector = OnboardingIcons.ArrowForward,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+          }
         }
       }
     }
