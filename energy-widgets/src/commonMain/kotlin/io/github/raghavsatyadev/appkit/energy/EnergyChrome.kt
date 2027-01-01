@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -138,28 +140,59 @@ fun EnergySnackbarHost(
   modifier: Modifier = Modifier,
   hue: EnergyHue = LocalAppEnergyHue.current,
 ) {
+  val scheme = MaterialTheme.colorScheme
+  val dark = isDarkEnergy
+  val shape = RoundedCornerShape(20.dp)
   SnackbarHost(hostState = hostState, modifier = modifier) { data ->
-    GlassPanel(
-      shape = RoundedCornerShape(20.dp),
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      hue = hue,
-      glow = { 0.72f },
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
+    val hasAction = data.visuals.actionLabel != null
+    Box(
+      modifier =
+        Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+          .widthIn(max = 460.dp)
+          .then(if (hasAction) Modifier.fillMaxWidth() else Modifier)
+          .shadow(
+            elevation = if (dark) 16.dp else 10.dp,
+            shape = shape,
+            ambientColor = Color.Black.copy(alpha = if (dark) 0.65f else 0.18f),
+            spotColor = Color.Black.copy(alpha = if (dark) 0.75f else 0.22f),
+          )
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      GlassPanel(
+        shape = shape,
+        color = if (dark) scheme.surfaceContainerHighest else scheme.surfaceContainerHigh,
+        hue = hue,
+        glow = { 0.34f },
+        modifier = if (hasAction) Modifier.fillMaxWidth() else Modifier,
       ) {
-        Text(
-          text = data.visuals.message,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.weight(1f),
-        )
-        data.visuals.actionLabel?.let { actionLabel ->
-          EnergyGhostButton(onClick = { data.performAction() }, hue = hue) {
-            Text(actionLabel, fontWeight = FontWeight.SemiBold)
+        Row(
+          modifier =
+            Modifier.then(if (hasAction) Modifier.fillMaxWidth() else Modifier)
+              .padding(
+                start = 18.dp,
+                end = if (hasAction) 10.dp else 20.dp,
+                top = if (hasAction) 10.dp else 14.dp,
+                bottom = if (hasAction) 10.dp else 14.dp,
+              ),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Box(
+            modifier =
+              Modifier.size(8.dp)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(hue.fill()))
+          )
+          Text(
+            text = data.visuals.message,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = scheme.onSurface,
+            modifier = if (hasAction) Modifier.weight(1f) else Modifier,
+          )
+          data.visuals.actionLabel?.let { actionLabel ->
+            EnergyGhostButton(onClick = { data.performAction() }, hue = hue) {
+              Text(actionLabel, fontWeight = FontWeight.SemiBold)
+            }
           }
         }
       }

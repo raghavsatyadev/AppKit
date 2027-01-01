@@ -289,42 +289,41 @@ fun EnergyCometPill(
 
   Box(
     modifier =
-      modifier
-        .animateContentSize(EnergyMotionSpecs.spatial())
-        .drawBehind {
-          if (gain < 0.02f) return@drawBehind
-          val pad = 12.dp.toPx()
-          if (shader == null) {
-            drawRoundRect(
-              Brush.horizontalGradient(hue.fill()),
-              cornerRadius = CornerRadius(size.height / 2f),
-              style = Stroke(2.dp.toPx()),
-              alpha = gain,
-            )
-            return@drawBehind
-          }
-          val area = Size(size.width + pad * 2f, size.height + pad * 2f)
-          shader.set("uRes", area.width, area.height)
-          shader.set("uPad", pad)
-          shader.set("uDp", density)
-          shader.set("uTime", time.floatValue)
-          shader.set("uGain", gain)
-          shader.set("uDark", if (dark) 1f else 0f)
-          shader.set(hue)
-          translate(-pad, -pad) { drawRect(shader.brush, size = area) }
+      modifier.drawBehind {
+        if (gain < 0.02f) return@drawBehind
+        val pad = 14.dp.toPx()
+        if (shader == null) {
+          drawRoundRect(
+            Brush.horizontalGradient(hue.fill()),
+            cornerRadius = CornerRadius(size.height / 2f),
+            style = Stroke(2.dp.toPx()),
+            alpha = gain,
+          )
+          return@drawBehind
         }
-        .let { m -> if (onClick != null) m.clickable(role = Role.Button, onClick = onClick) else m },
+        val area = Size(size.width + pad * 2f, size.height + pad * 2f)
+        shader.set("uRes", area.width, area.height)
+        shader.set("uPad", pad)
+        shader.set("uDp", density)
+        shader.set("uTime", time.floatValue)
+        shader.set("uGain", gain)
+        shader.set("uDark", if (dark) 1f else 0f)
+        shader.set(hue)
+        translate(-pad, -pad) { drawRect(shader.brush, size = area) }
+      },
     contentAlignment = Alignment.Center,
   ) {
     Row(
       modifier =
         Modifier.clip(CircleShape)
+          .animateContentSize(EnergyMotionSpecs.spatial())
           .drawBehind { drawRect(lerp(baseColor, hue.core, flood.value)) }
           .border(
             1.dp,
             if (active) hue.high.copy(alpha = 0.55f) else scheme.outlineVariant.copy(alpha = 0.6f),
             CircleShape,
           )
+          .let { m -> if (onClick != null) m.clickable(role = Role.Button, onClick = onClick) else m }
           .padding(horizontal = 16.dp, vertical = 9.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(8.dp),
