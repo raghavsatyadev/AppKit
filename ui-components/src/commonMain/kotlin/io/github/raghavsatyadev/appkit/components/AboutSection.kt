@@ -1,23 +1,23 @@
 package io.github.raghavsatyadev.appkit.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 
 /** The words [AboutSection] shows; apps pass their translated strings. */
 data class AboutLabels(
@@ -42,42 +42,65 @@ fun AboutSection(
   extra: (@Composable () -> Unit)? = null,
 ) {
   val uri = LocalUriHandler.current
-  val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
-  Column(modifier) {
-    Text(
-      labels.title,
-      style = MaterialTheme.typography.titleSmall,
-      color = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
+  val appHue = LocalAppEnergyHue.current
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    EnergySectionHeader(
+      title = labels.title,
+      hue = appHue,
+      modifier = Modifier.padding(top = 8.dp),
     )
-    if (versionName != null) {
-      ListItem(
-        headlineContent = { Text(labels.version) },
-        supportingContent = { Text(versionName) },
-        leadingContent = { Icon(AppKitIcons.Info, null) },
-        colors = transparent,
-      )
+    GlassPanel(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+      Column {
+        if (versionName != null) {
+          EnergyRow(
+            title = labels.version,
+            subtitle = versionName,
+            leading = {
+              Icon(
+                AppKitIcons.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+              )
+            },
+          )
+          EnergyDivider(Modifier.padding(horizontal = 16.dp))
+        }
+        EnergyRow(
+          title = labels.privacyPolicy,
+          subtitle = labels.privacyPolicyHint,
+          trailing = {
+            Icon(
+              AppKitIcons.OpenInNew,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(18.dp),
+            )
+          },
+          onClick = {
+            try {
+              uri.openUri(privacyPolicyUrl)
+            } catch (_: Exception) {}
+          },
+        )
+        if (onCheckForUpdates != null) {
+          EnergyDivider(Modifier.padding(horizontal = 16.dp))
+          EnergyRow(
+            title = labels.checkForUpdates,
+            trailing = {
+              Icon(
+                AppKitIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+              )
+            },
+            onClick = onCheckForUpdates,
+          )
+        }
+        extra?.invoke()
+      }
     }
-    ListItem(
-      headlineContent = { Text(labels.privacyPolicy) },
-      supportingContent = { Text(labels.privacyPolicyHint) },
-      trailingContent = { Icon(AppKitIcons.OpenInNew, null) },
-      modifier =
-        Modifier.fillMaxWidth().clickable(role = Role.Button) {
-          try { uri.openUri(privacyPolicyUrl) } catch (_: Exception) {}
-        },
-      colors = transparent,
-    )
-    if (onCheckForUpdates != null) {
-      ListItem(
-        headlineContent = { Text(labels.checkForUpdates) },
-        trailingContent = { Icon(AppKitIcons.ChevronRight, null) },
-        modifier =
-          Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCheckForUpdates),
-        colors = transparent,
-      )
-    }
-    extra?.invoke()
   }
 }
 

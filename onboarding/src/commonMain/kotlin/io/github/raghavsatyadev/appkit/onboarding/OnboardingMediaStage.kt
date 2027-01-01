@@ -17,22 +17,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.theme.ui.AppGradientPalette
 
@@ -63,11 +63,11 @@ fun OnboardingMediaStage(
         )
     }
   val shape = RoundedCornerShape(if (compact) 20.dp else 28.dp)
-  Surface(
-    modifier = modifier.clip(shape),
+  GlassPanel(
+    modifier = modifier,
     shape = shape,
-    color = colors.surfaceContainerLow,
-    tonalElevation = 2.dp,
+    hue = LocalAppEnergyHue.current,
+    glow = { 0.45f },
   ) {
     Box(
       modifier = Modifier.fillMaxSize().background(backdrop),
@@ -155,10 +155,9 @@ fun OnboardingVideoStoryboardFallback(
 
       // Top-right duration badge
       if (!source.durationLabel.isNullOrBlank()) {
-        Surface(
+        GlassPanel(
           modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
           shape = RoundedCornerShape(999.dp),
-          color = colors.surface.copy(alpha = 0.85f),
         ) {
           Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -203,11 +202,10 @@ fun OnboardingVideoStoryboardFallback(
           color = colors.onSurfaceVariant,
         )
       }
-      LinearProgressIndicator(
+      EnergyBar(
         progress = { progress },
-        modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(999.dp)),
-        color = colors.primary,
-        trackColor = colors.surfaceContainerHighest,
+        hue = LocalAppEnergyHue.current,
+        modifier = Modifier.fillMaxWidth().height(4.dp),
       )
     }
   }

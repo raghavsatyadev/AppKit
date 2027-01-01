@@ -27,6 +27,7 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
+      api(project(":energy-widgets"))
       api(libs.kotlinx.coroutines.core)
       api(libs.compose.runtime)
       implementation(libs.compose.foundation)

@@ -176,7 +176,7 @@ private fun OnboardingChoiceCard(
           Icon(
             imageVector = option.icon,
             contentDescription = null,
-            tint = if (selected) (if (dark) hue.high else hue.ink) else colors.onSurfaceVariant,
+            tint = if (selected) (if (dark) hue.darkInk else hue.ink) else colors.onSurfaceVariant,
             modifier = Modifier.size(22.dp),
           )
         }
@@ -259,7 +259,7 @@ fun OnboardingWalkthroughStepBody(
                 Icon(
                   imageVector = OnboardingIcons.Check,
                   contentDescription = null,
-                  tint = if (dark) hue.high else hue.ink,
+                  tint = if (dark) hue.darkInk else hue.ink,
                   modifier = Modifier.size(13.dp),
                 )
               }
@@ -326,7 +326,7 @@ fun OnboardingReadyStepBody(
               Icon(
                 imageVector = item.icon,
                 contentDescription = null,
-                tint = if (dark) hue.high else hue.ink,
+                tint = if (dark) hue.darkInk else hue.ink,
                 modifier = Modifier.size(18.dp),
               )
             }

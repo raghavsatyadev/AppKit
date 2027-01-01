@@ -53,7 +53,7 @@ fun OnboardingFeatureList(features: List<OnboardingFeature>, modifier: Modifier 
             Icon(
               imageVector = feature.icon,
               contentDescription = null,
-              tint = if (dark) hue.high else hue.ink,
+              tint = if (dark) hue.darkInk else hue.ink,
               modifier = Modifier.size(22.dp),
             )
           }
@@ -106,7 +106,7 @@ fun OnboardingPermissionStepBody(
           Icon(
             OnboardingIcons.Check,
             contentDescription = null,
-            tint = if (dark) EnergyHue.Emerald.high else EnergyHue.Emerald.ink,
+            tint = if (dark) EnergyHue.Emerald.darkInk else EnergyHue.Emerald.ink,
             modifier = Modifier.size(20.dp),
           )
           Text(step.grantedLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

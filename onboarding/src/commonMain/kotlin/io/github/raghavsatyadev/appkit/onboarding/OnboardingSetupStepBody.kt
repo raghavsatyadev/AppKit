@@ -95,7 +95,7 @@ internal fun OnboardingSetupItemCard(item: OnboardingSetupItem) {
               Icon(
                 imageVector = item.icon,
                 contentDescription = null,
-                tint = if (dark) iconHue.high else iconHue.ink,
+                tint = if (dark) iconHue.darkInk else iconHue.ink,
                 modifier = Modifier.size(20.dp),
               )
             }
