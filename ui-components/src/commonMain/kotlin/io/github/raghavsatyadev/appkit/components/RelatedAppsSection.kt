@@ -145,13 +145,15 @@ fun RelatedAppsSection(
   val uri = LocalUriHandler.current
   GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
-    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+    modifier = modifier.fillMaxWidth(),
   ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-      EnergySectionHeader(
-        title = title,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
-      )
+      if (title.isNotBlank()) {
+        EnergySectionHeader(
+          title = title,
+          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+        )
+      }
       apps.forEachIndexed { idx, app ->
         if (idx > 0) EnergyDivider(Modifier.padding(horizontal = 16.dp))
         EnergyRow(
