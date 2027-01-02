@@ -18,8 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +46,8 @@ import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.energyDarkColorScheme
+import io.github.raghavsatyadev.appkit.energy.energyLightColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -132,7 +132,7 @@ fun BugReportDialog(
 
         FlowRow(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           ReportKind.entries.forEach { kind ->
             if (kind == ReportKind.CRASH && draft.crashReport == null) return@forEach
@@ -140,6 +140,7 @@ fun BugReportDialog(
               selected = selectedKind == kind,
               onClick = { selectedKindName = kind.name },
               hue = hue,
+              role = Role.RadioButton,
               label = { Text(kind.label) },
             )
           }
@@ -159,6 +160,7 @@ fun BugReportDialog(
           onValueChange = { description = it },
           label = "What happened? (steps to reproduce)",
           singleLine = false,
+          minLines = 3,
           maxLines = 5,
           hue = hue,
           modifier = Modifier.fillMaxWidth(),
@@ -205,7 +207,7 @@ fun BugReportDialog(
               Text(
                 text = payload.fullMarkdown,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp),
-                modifier = Modifier.padding(10.dp).heightIn(max = 180.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.padding(10.dp),
               )
             }
           }
@@ -268,7 +270,7 @@ private fun CheckboxRow(
 @Preview(name = "Bug report light", showBackground = true)
 @Composable
 private fun BugReportDialogLightPreview() {
-  MaterialTheme(colorScheme = lightColorScheme()) {
+  MaterialTheme(colorScheme = energyLightColorScheme(LocalAppEnergyHue.current)) {
     Surface {
       BugReportDialog(
         draft = BugReportDraft(ReportKind.BUG, "Button misaligned", "Seen on settings screen."),
@@ -284,7 +286,7 @@ private fun BugReportDialogLightPreview() {
 @Preview(name = "Bug report dark", showBackground = true)
 @Composable
 private fun BugReportDialogDarkPreview() {
-  MaterialTheme(colorScheme = darkColorScheme()) {
+  MaterialTheme(colorScheme = energyDarkColorScheme(LocalAppEnergyHue.current)) {
     Surface {
       BugReportDialog(
         draft = BugReportDraft(ReportKind.FEEDBACK),

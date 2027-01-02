@@ -12,8 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,6 +28,8 @@ import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.energyDarkColorScheme
+import io.github.raghavsatyadev.appkit.energy.energyLightColorScheme
 import io.github.raghavsatyadev.appkit.updater.AppUpdateState
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import kotlin.math.roundToInt
@@ -168,7 +168,7 @@ private fun Body(
 @Preview
 @Composable
 private fun UpdateDialogAvailablePreview() {
-  MaterialTheme(colorScheme = lightColorScheme()) {
+  MaterialTheme(colorScheme = energyLightColorScheme(LocalAppEnergyHue.current)) {
     UpdateDialog(
       state =
         AppUpdateState.Available(
@@ -185,7 +185,7 @@ private fun UpdateDialogAvailablePreview() {
 @Preview
 @Composable
 private fun UpdateDialogDownloadingDarkPreview() {
-  MaterialTheme(colorScheme = darkColorScheme()) {
+  MaterialTheme(colorScheme = energyDarkColorScheme(LocalAppEnergyHue.current)) {
     Surface {
       UpdateDialog(
         state = AppUpdateState.Downloading("2.4.0", 0.42f),

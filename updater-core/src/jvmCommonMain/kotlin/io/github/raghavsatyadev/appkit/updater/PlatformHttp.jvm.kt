@@ -30,6 +30,9 @@ internal actual suspend fun platformGetText(
     val connection = open(url, headers)
     try {
       val code = connection.responseCode
+      check(connection.url.protocol.equals("https", ignoreCase = true)) {
+        "Refusing non-HTTPS redirect: ${connection.url.protocol}"
+      }
       val stream = if (code in 200..299) connection.inputStream else connection.errorStream
       val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
       HttpTextResponse(code, body)
@@ -54,6 +57,9 @@ internal actual suspend fun platformDownload(
       open(url, if (from > 0) headers + ("Range" to "bytes=$from-") else headers)
     try {
       val code = connection.responseCode
+      check(connection.url.protocol.equals("https", ignoreCase = true)) {
+        "Refusing non-HTTPS redirect: ${connection.url.protocol}"
+      }
       if (code == 416) {
         // Only treat 416 as complete when we can verify the cached .part matches the expected size.
         if (expectedSize <= 0L || part.length() != expectedSize) {

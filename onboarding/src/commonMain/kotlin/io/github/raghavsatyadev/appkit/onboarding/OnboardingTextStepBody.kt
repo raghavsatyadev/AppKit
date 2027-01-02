@@ -77,6 +77,7 @@ private fun OnboardingTextFieldRow(
     supportingText = error ?: field.helperText,
     isError = error != null,
     singleLine = field.singleLine,
+    minLines = if (field.singleLine) 1 else 3,
     keyboardOptions =
       KeyboardOptions(
         keyboardType = field.keyboardType,

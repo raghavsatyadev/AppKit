@@ -2,8 +2,6 @@ package io.github.raghavsatyadev.appkit.updater.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -12,6 +10,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.energyDarkColorScheme
+import io.github.raghavsatyadev.appkit.energy.energyLightColorScheme
 import io.github.raghavsatyadev.appkit.updater.AppUpdateState
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 
@@ -45,10 +46,12 @@ fun UpdateSettingsRow(
   EnergyRow(
     title = strings.settingsTitle,
     subtitle = if (checking) strings.settingsChecking else strings.settingsSubtitle(currentVersion),
-    trailing = if (checking) {
-      { EnergyOpenRing(size = 22.dp, strokeWidth = 2.5.dp) }
-    } else null,
-    onClick = if (checking) null else onCheck,
+    trailing =
+      if (checking) {
+        { EnergyOpenRing(size = 22.dp, strokeWidth = 2.5.dp) }
+      } else null,
+    onClick = onCheck,
+    enabled = !checking,
     modifier = modifier,
   )
 }
@@ -56,7 +59,7 @@ fun UpdateSettingsRow(
 @Preview
 @Composable
 private fun UpdateSettingsRowPreview() {
-  MaterialTheme(colorScheme = lightColorScheme()) {
+  MaterialTheme(colorScheme = energyLightColorScheme(LocalAppEnergyHue.current)) {
     Surface { UpdateSettingsRow(currentVersion = "2.3.1", checking = false, onCheck = {}) }
   }
 }
@@ -64,7 +67,7 @@ private fun UpdateSettingsRowPreview() {
 @Preview
 @Composable
 private fun UpdateSettingsRowCheckingDarkPreview() {
-  MaterialTheme(colorScheme = darkColorScheme()) {
+  MaterialTheme(colorScheme = energyDarkColorScheme(LocalAppEnergyHue.current)) {
     Surface { UpdateSettingsRow(currentVersion = "2.3.1", checking = true, onCheck = {}) }
   }
 }

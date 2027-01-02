@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -62,7 +64,7 @@ fun EnergySwitch(
   val progress by animateFloatAsState(if (checked) 1f else 0f, EnergyMotionSpecs.spatial(fast = true), label = "sw")
   val fill = remember(hue) { hue.fill() }
   val trackOff = scheme.surfaceContainerHighest
-  val hairline = scheme.outlineVariant.copy(alpha = 0.65f)
+  val hairline = scheme.outline.copy(alpha = 0.85f)
   val thumbOff = if (dark) Color(0xFFB5BECB) else Color(0xFF5A6572)
   val thumbOn = OnEnergy
   val thumbColor by animateColorAsState(if (checked) thumbOn else thumbOff, EnergyMotionSpecs.effects(fast = true), label = "sw-thumb")
@@ -70,6 +72,7 @@ fun EnergySwitch(
 
   val baseMod =
     modifier
+      .let { m -> if (onCheckedChange != null) m.minimumInteractiveComponentSize() else m }
       .size(width = 52.dp, height = 30.dp)
       .clip(CircleShape)
       .let { m ->
@@ -148,14 +151,19 @@ fun EnergyTriStateCheckbox(
   val level by animateFloatAsState(if (active) 1f else 0f, EnergyMotionSpecs.effects(fast = true), label = "cb")
   val alpha = if (enabled) 1f else 0.42f
   val boxBg = scheme.surfaceContainerLow
-  val hairline = scheme.outlineVariant.copy(alpha = 0.7f)
+  val hairline = scheme.outline.copy(alpha = 0.80f)
 
   val baseMod =
     modifier
+      .let { m -> if (onClick != null) m.minimumInteractiveComponentSize() else m }
       .size(22.dp)
       .clip(RoundedCornerShape(7.dp))
       .let { m ->
-        if (onClick != null) m.clickable(enabled = enabled, role = Role.Checkbox, onClick = onClick) else m
+        if (onClick != null) {
+          m.triStateToggleable(state = state, enabled = enabled, role = Role.Checkbox, onClick = onClick)
+        } else {
+          m
+        }
       }
 
   Canvas(baseMod) {
@@ -211,15 +219,20 @@ fun EnergyRadio(
   val fill = remember(hue) { hue.fill() }
   val level by animateFloatAsState(if (selected) 1f else 0f, EnergyMotionSpecs.spatial(fast = true), label = "rb")
   val alpha = if (enabled) 1f else 0.42f
-  val hairline = scheme.outlineVariant.copy(alpha = 0.75f)
+  val hairline = scheme.outline.copy(alpha = 0.80f)
   val boxBg = scheme.surfaceContainerLow
 
   val baseMod =
     modifier
+      .let { m -> if (onClick != null) m.minimumInteractiveComponentSize() else m }
       .size(22.dp)
       .clip(CircleShape)
       .let { m ->
-        if (onClick != null) m.clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick) else m
+        if (onClick != null) {
+          m.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+        } else {
+          m
+        }
       }
 
   Canvas(baseMod) {

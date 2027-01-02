@@ -140,6 +140,7 @@ fun RelatedAppsSection(
   modifier: Modifier = Modifier,
   title: String = "Works well with",
   onOpenApp: ((RelatedAppItem) -> Unit)? = null,
+  onOpenUrlFailed: ((String, Throwable) -> Unit)? = null,
 ) {
   if (apps.isEmpty()) return
   val uri = LocalUriHandler.current
@@ -171,7 +172,12 @@ fun RelatedAppsSection(
             if (onOpenApp != null) {
               onOpenApp(app)
             } else {
-              try { uri.openUri(app.url) } catch (_: Exception) {}
+              try {
+                uri.openUri(app.url)
+              } catch (t: Throwable) {
+                println("AppKit: failed to open related app URL (${app.url}): ${t.message}")
+                onOpenUrlFailed?.invoke(app.url, t)
+              }
             }
           },
         )

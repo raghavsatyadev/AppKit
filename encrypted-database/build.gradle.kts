@@ -10,6 +10,7 @@ plugins {
 
 kotlin {
   jvmToolchain(21)
+  compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
 
   android {
     namespace = "io.github.raghavsatyadev.appkit.database"
@@ -22,7 +23,10 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
   }
 
-  // jvmCommonMain: the driver, shared by Android and desktop; each adds its own key store.
+  iosArm64()
+  iosSimulatorArm64()
+
+  // jvmCommonMain: shared java.io.File & IOException bridge for Android and desktop JVM.
   @OptIn(ExperimentalKotlinGradlePluginApi::class)
   applyDefaultHierarchyTemplate {
     common {

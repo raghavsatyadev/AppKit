@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -109,7 +110,13 @@ fun OnboardingChoiceStepBody(
   modifier: Modifier = Modifier,
 ) {
   val haptics = rememberAppHaptics()
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Column(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .let { m -> if (!step.multiSelect) m.selectableGroup() else m },
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
     step.options.forEach { option ->
       val isSelected = option.id in selectedOptionIds
       OnboardingChoiceCard(

@@ -21,7 +21,7 @@ fun EncryptedDatabaseDriver(
   keyFileName: String = "app_database.key",
   unreadableDirName: String = "unreadable_database",
 ): EncryptedDatabaseDriver =
-  EncryptedDatabaseDriver(
+  createJvmEncryptedDriver(
     keyStore = KeystoreDatabaseKeyStore(context, keyAlias, keyFileName),
     plainFile = plainFile,
     unreadableDir = File(context.noBackupFilesDir, unreadableDirName),

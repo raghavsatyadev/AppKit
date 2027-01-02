@@ -21,16 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -55,6 +51,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.motion.AppMotion
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.motion.rememberDelayedVisibility
@@ -178,7 +178,7 @@ fun ErrorState(
       textAlign = TextAlign.Center,
       modifier = Modifier.widthIn(max = 480.dp),
     )
-    Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(retryLabel) }
+    EnergyButton(onClick = onRetry) { Text(retryLabel) }
   }
 }
 
@@ -219,24 +219,22 @@ fun ConfirmDialog(
   onDismiss: () -> Unit,
   cancelLabel: String = "Cancel",
 ) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
+    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
-    icon = icon?.let { { Icon(it, contentDescription = null) } },
+    hue = EnergyHue.Coral,
+    icon =
+      icon?.let {
+        { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+      },
     title = { Text(title) },
     text = { Text(text) },
     confirmButton = {
-      TextButton(
-        onClick = onConfirm,
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-      ) {
-        Text(confirmLabel)
-      }
+      EnergyGhostButton(onClick = onConfirm, danger = true) { Text(confirmLabel) }
     },
     dismissButton = {
-      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(cancelLabel) }
+      EnergyGhostButton(onClick = onDismiss) { Text(cancelLabel) }
     },
   )
 }

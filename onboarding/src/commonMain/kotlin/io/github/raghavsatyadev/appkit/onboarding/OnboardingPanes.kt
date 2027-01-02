@@ -20,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -104,9 +106,9 @@ internal fun OnboardingStepHeader(step: OnboardingStep, compact: Boolean = false
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     if (!step.eyebrow.isNullOrBlank()) {
       Text(
-        text = step.eyebrow!!.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
+        text = step.eyebrow!!,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
         color = colors.primary,
       )
     }
@@ -117,6 +119,7 @@ internal fun OnboardingStepHeader(step: OnboardingStep, compact: Boolean = false
         else MaterialTheme.typography.headlineMedium,
       fontWeight = FontWeight.SemiBold,
       color = colors.onSurface,
+      modifier = Modifier.semantics { heading() },
     )
     if (step.subtitle.isNotBlank()) {
       Text(

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,9 +42,11 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
@@ -75,9 +79,10 @@ fun EnergySheet(
     contentColor = scheme.onSurface,
     tonalElevation = 0.dp,
     scrimColor = Color.Black.copy(alpha = if (isDarkEnergy) 0.68f else 0.36f),
-    dragHandle = {
+    dragHandle = null,
+    content = {
       Box(
-        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
       ) {
         Box(
@@ -86,18 +91,19 @@ fun EnergySheet(
             .clip(CircleShape)
             .background(
               if (hue != null) Brush.horizontalGradient(hue.fill())
-              else Brush.horizontalGradient(
-                listOf(
-                  scheme.outlineVariant.copy(alpha = 0.4f),
-                  scheme.outlineVariant.copy(alpha = 0.85f),
-                  scheme.outlineVariant.copy(alpha = 0.4f),
+              else
+                Brush.horizontalGradient(
+                  listOf(
+                    scheme.outlineVariant.copy(alpha = 0.4f),
+                    scheme.outlineVariant.copy(alpha = 0.85f),
+                    scheme.outlineVariant.copy(alpha = 0.4f),
+                  )
                 )
-              )
             )
         )
       }
+      content()
     },
-    content = content,
   )
 }
 
@@ -146,9 +152,11 @@ fun EnergyDialog(
           }
         }
         if (text != null) {
-          CompositionLocalProvider(LocalContentColor provides scheme.onSurfaceVariant) {
-            androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-              text()
+          Box(Modifier.weight(1f, fill = false)) {
+            CompositionLocalProvider(LocalContentColor provides scheme.onSurfaceVariant) {
+              androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                text()
+              }
             }
           }
         }
@@ -179,12 +187,31 @@ fun EnergyRow(
   titleColor: Color = Color.Unspecified,
   subtitleColor: Color = Color.Unspecified,
   onClick: (() -> Unit)? = null,
+  enabled: Boolean = true,
+  role: Role = Role.Button,
 ) {
   val scheme = MaterialTheme.colorScheme
+  val disabledAlpha = if (onClick != null && !enabled) 0.42f else 1f
+  val resolvedTitle =
+    (if (titleColor == Color.Unspecified) scheme.onSurface else titleColor).let {
+      if (disabledAlpha < 1f) it.copy(alpha = it.alpha * disabledAlpha) else it
+    }
+  val resolvedSubtitle =
+    (if (subtitleColor == Color.Unspecified) scheme.onSurfaceVariant else subtitleColor).let {
+      if (disabledAlpha < 1f) it.copy(alpha = it.alpha * disabledAlpha) else it
+    }
   val rowMod =
     modifier
       .fillMaxWidth()
-      .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m }
+      .let { m ->
+        if (onClick != null) {
+          m.minimumInteractiveComponentSize()
+            .defaultMinSize(minHeight = 48.dp)
+            .clickable(enabled = enabled, role = role, onClick = onClick)
+        } else {
+          m
+        }
+      }
       .padding(horizontal = 16.dp, vertical = 12.dp)
   Row(
     modifier = rowMod,
@@ -197,13 +224,13 @@ fun EnergyRow(
         text = title,
         style = MaterialTheme.typography.bodyLarge,
         fontWeight = FontWeight.Medium,
-        color = if (titleColor == Color.Unspecified) scheme.onSurface else titleColor,
+        color = resolvedTitle,
       )
       if (!subtitle.isNullOrBlank()) {
         Text(
           text = subtitle,
           style = MaterialTheme.typography.bodySmall,
-          color = if (subtitleColor == Color.Unspecified) scheme.onSurfaceVariant else subtitleColor,
+          color = resolvedSubtitle,
         )
       }
     }
@@ -222,6 +249,7 @@ fun EnergyThemeToggleButton(
   toLightLabel: String,
   toDarkLabel: String,
   modifier: Modifier = Modifier,
+  size: Dp = 44.dp,
 ) {
   val isDark = mode == AppThemeMode.DARK
   val revealTrigger = rememberThemeRevealTrigger()
@@ -235,7 +263,8 @@ fun EnergyThemeToggleButton(
     modifier =
       revealTrigger.modifier
         .then(modifier)
-        .size(40.dp)
+        .minimumInteractiveComponentSize()
+        .size(size)
         .clip(CircleShape)
         .background(scheme.surfaceContainerLow)
         .background(
@@ -262,14 +291,15 @@ fun EnergyThemeToggleButton(
     contentAlignment = Alignment.Center,
   ) {
     Canvas(modifier = Modifier.size(18.dp)) {
-      val c = Offset(size.width / 2f, size.height / 2f)
+      val s = this.size
+      val c = Offset(s.width / 2f, s.height / 2f)
       if (isDark) {
         val stroke = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round)
-        drawCircle(iconTint, radius = size.minDimension * 0.22f, center = c, style = stroke)
+        drawCircle(iconTint, radius = s.minDimension * 0.22f, center = c, style = stroke)
         for (i in 0 until 8) {
           val a = (i * PI / 4.0).toFloat()
-          val r1 = size.minDimension * 0.36f
-          val r2 = size.minDimension * 0.48f
+          val r1 = s.minDimension * 0.36f
+          val r2 = s.minDimension * 0.48f
           drawLine(
             iconTint,
             Offset(c.x + r1 * cos(a), c.y + r1 * sin(a)),
@@ -279,9 +309,9 @@ fun EnergyThemeToggleButton(
           )
         }
       } else {
-        val outerR = size.minDimension * 0.38f
-        val cutR = size.minDimension * 0.32f
-        val cutCenter = Offset(c.x + size.minDimension * 0.19f, c.y - size.minDimension * 0.13f)
+        val outerR = s.minDimension * 0.38f
+        val cutR = s.minDimension * 0.32f
+        val cutCenter = Offset(c.x + s.minDimension * 0.19f, c.y - s.minDimension * 0.13f)
         val outer = Path().apply { addOval(Rect(center = c, radius = outerR)) }
         val cut = Path().apply { addOval(Rect(center = cutCenter, radius = cutR)) }
         val crescent = Path.combine(PathOperation.Difference, outer, cut)

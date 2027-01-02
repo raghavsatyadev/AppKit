@@ -30,13 +30,13 @@
   timeout_sec: 900
 
 - id: appkit_03_compile_ui_and_onboarding
-  name: "Static: compile JVM/desktop sources for onboarding, theme, components, nav3, motion"
+  name: "Static: compile JVM/desktop sources across all AppKit UI, Borealis, encrypted-DB and infra modules"
   project_id: appkit
   journey: static
   driver: static_cmd
   tier: nightly
   target_surface: host
-  command: '.\gradlew.bat :onboarding:compileKotlinJvm :theme-reveal:compileKotlinJvm :theme-ui:compileKotlinJvm :ui-components:compileKotlinJvm :ui-nav3:compileKotlinJvm :ui-motion:compileKotlinJvm :desktop-window:compileKotlin :desktop-tray:compileKotlin --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
+  command: '.\gradlew.bat :onboarding:compileKotlinJvm :theme-reveal:compileKotlinJvm :theme-ui:compileKotlinJvm :ui-components:compileKotlinJvm :ui-nav:compileKotlinJvm :ui-motion:compileKotlinJvm :energy-core:compileKotlinJvm :energy-widgets:compileKotlinJvm :diagnostics-ui:compileKotlinJvm :updater-ui:compileKotlinJvm :encrypted-database:compileKotlinJvm :sample-mode:compileKotlinJvm :tinyasr:compileKotlinJvm :desktop-window:compileKotlin :desktop-tray:compileKotlin --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
   component_tags: ["AppKit", "Onboarding", "Diagnostics"]
   timeout_sec: 1800
 

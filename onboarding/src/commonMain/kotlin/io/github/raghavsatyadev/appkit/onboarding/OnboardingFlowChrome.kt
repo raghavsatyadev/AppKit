@@ -62,7 +62,7 @@ internal fun OnboardingTopBar(
         Icon(imageVector = OnboardingIcons.ArrowBack, contentDescription = labels.back, modifier = Modifier.size(20.dp))
       }
     } else {
-      Spacer(Modifier.size(40.dp))
+      Spacer(Modifier.size(48.dp))
     }
 
     val progressDescription = labels.stepOf(currentIndex + 1, stepCount.coerceAtLeast(1))

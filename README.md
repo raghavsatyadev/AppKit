@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/release-0.2.29-1b6b46?style=flat-square" alt="Release 0.2.29">
+  <img src="https://img.shields.io/badge/release-0.2.49-1b6b46?style=flat-square" alt="Release 0.2.49">
   <img src="https://img.shields.io/badge/targets-Android%20%7C%20JVM%20%7C%20iOS%20%7C%20Linux-3b4cca?style=flat-square" alt="Targets: Android, JVM, iOS, Linux">
   <img src="https://img.shields.io/badge/license-MIT-d97706?style=flat-square" alt="MIT license">
 </p>
@@ -55,7 +55,7 @@
 
 ```text
 Inspect https://github.com/raghavsatyadev/AppKit before changing my build.
-Review the modules, Maven coordinates and version catalog at tag 0.2.29, check that
+Review the modules, Maven coordinates and version catalog at tag 0.2.49, check that
 Play builds do not include updater-android-installer, report every file you plan to
 edit, and wait for my approval before adding repositories or dependencies.
 ```
@@ -72,7 +72,7 @@ dependencyResolutionManagement {
   }
   versionCatalogs {
     create("appkit") {
-      from("com.github.raghavsatyadev.AppKit:catalog:0.2.29")
+      from("com.github.raghavsatyadev.AppKit:catalog:0.2.49")
     }
   }
 }
@@ -91,12 +91,12 @@ You can also skip the catalog and add individual Maven coordinates directly:
 
 ```kotlin
 commonMain.dependencies {
-  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.29")
-  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.29")
+  implementation("com.github.raghavsatyadev.AppKit:theme-ui:0.2.49")
+  implementation("com.github.raghavsatyadev.AppKit:ui-components:0.2.49")
 }
 ```
 
-Available bundles in `catalog`: `appkit-diagnostics`, `appkit-theme`, `appkit-ui`, `appkit-updater-play-clean` (Google Play builds, no APK installer), `appkit-updater-git` (adds `updater-android-installer` for GitHub Releases builds), `appkit-desktop`, `compose-mp`, `koin-mp`, `lifecycle-mp`, `navigation-mp`, `room-mp`, `ktor-client`, `coil-mp`, `kotlin`, `benchmark`, `test` and `androidTest`.
+Available bundles in `catalog`: `appkit-diagnostics`, `appkit-theme`, `appkit-ui`, `appkit-energy`, `appkit-updater-play-clean` (Google Play builds, no APK installer), `appkit-updater-git` (adds `updater-android-installer` for GitHub Releases builds), `appkit-desktop`, `compose-mp`, `koin-mp`, `lifecycle-mp`, `navigation`, `navigation-mp`, `room-mp`, `ktor-client`, `coil-mp`, `kotlin`, `benchmark`, `test` and `androidTest`.
 
 To highlight outdated third-party dependencies in Android Studio, uncomment `update-libs` inside an Android app module and comment it out again before a real build:
 
@@ -110,7 +110,7 @@ For local development against an unpublished checkout, run `./gradlew publishToM
 
 ## Modules
 
-20 library modules plus `:catalog` (21 Gradle subprojects). Targets are Android, JVM desktop and iOS (arm64 and simulator) unless noted.
+23 library modules plus `:catalog` (24 Gradle subprojects). Targets are Android, JVM desktop and iOS (arm64 and simulator) unless noted.
 
 | Module | What it does |
 | --- | --- |
@@ -118,9 +118,11 @@ For local development against an unpublished checkout, run `./gradlew publishToM
 | `diagnostics-ui` | Settings switch and report section (`DiagnosticsSettingsSection`), flat dialog (`DiagnosticsDialog` without a nested card), top-bar button (`DiagnosticsButton`) and `DiagnosticsHost` (delays the consent prompt by 1,500 ms so setup guides stay uncovered). |
 | `theme-reveal` | Light and dark modes only (`AppThemeMode`, coercing legacy `"SYSTEM"` or `"follow_system"` values), a 36 dp soft-edged circular theme reveal from the tapped button, and matching system bars. No Material dependency. |
 | `theme-ui` | Material 3 Expressive theme with bundled Google Sans Flex typography, brand color schemes, contrast helpers, `AppGradientPalette` (20 gradients, 10 of them iridescent opals, with a text-safe backdrop brush), `ExpressiveThemeToggleButton` and tonal `ExpressiveThemeSwitchRow`. |
+| `energy-core` | AI-Era Borealis color schemes (`energyDarkColorScheme`, `energyLightColorScheme`), 7 `EnergyHue` presets, reduced-motion aware `EnergyMotionSpecs`, deterministic `EnergyClock` and multiplatform AGSL/Skia shader uniforms (`EnergyShader`). |
+| `energy-widgets` | Borealis AI-Era glass controls and surfaces (`EnergyScaffold`, `StageLight`, `GlassPanel`, `EnergyFloatingDock`, `EnergyNavRail`, `EnergyDialog`, `EnergySheet`, `EnergyButton`, `EnergyVolumetricOrb`, `EnergySwitch`, `EnergyCheckbox`, `EnergyRadio`, `EnergySlider`, `EnergyChip`, `EnergySegmentedRow`, `EnergyTextField`, `EnergyBadge`, `EnergyThemeToggleButton`, `EnergyThemeSwitchRow`). |
 | `ui-motion` | Motion tokens (`AppMotion`), reduced-motion support, count-up numbers, delayed loading, stagger, `FlyToTarget` (a token that arcs from a source into a target), `LiquidRipple` and `LuminousEnergy`. No Material dependency. |
-| `ui-components` | Shared widgets: `FloatingTabBar`, `OverflowMenu` (radio choices, dividers and badge), `AboutSection`, `CelebrationOverlay`, `StatusPill`, `IconTooltip`, `PrivacyPolicyLink`, `PreviewHost`, `OnboardingScaffold`, `DragToSelect`, `ExpressiveScrollBar`, `SegmentedItemShape`, `ShelfPager` (tilting card pager) and `PlayfulMotionSampleScreen`. |
-| `ui-nav3` | Navigation 3 helpers: matching push, pop and predictive back transitions, fade-through tab metadata, seekable container-transform tracks and in-screen predictive back (`rememberPredictiveBack`). |
+| `ui-components` | Shared widgets: `FloatingTabBar`, `OverflowMenu` (radio choices, dividers and badge), `AboutSection`, `RelatedAppsSection`, `CelebrationOverlay`, `StatusPill`, `IconTooltip`, `PrivacyPolicyLink`, `PreviewHost`, `OnboardingScaffold`, `DragToSelect`, `ExpressiveScrollBar`, `SegmentedItemShape`, `ShelfPager` (tilting card pager) and `PlayfulMotionSampleScreen`. |
+| `ui-nav` | Pure Compose Navigation (`2.10.2`) helpers: shared-axis, fade-through and zero-hack container-transform transitions (`AppNavTransitions`, `Modifier.sharedContainer`, `LocalNavAnimatedVisibilityScope`), `selectTopLevelTab`, RFC-3986 `serializableNavType<T>()` and in-screen predictive back (`rememberPredictiveBack`). |
 | `onboarding` | First-run flows with 8 step types (`ChoiceStep`, `SetupStep`, `WalkthroughStep`, `TextInputStep`, `TaskStep`, `PermissionStep`, `CustomStep`, `ReadyStep`), phone/desktop/watch scaffolds, graphic/video/interactive media, system Back handling, saveable state and in-memory-only `secrets`. |
 | `updater-core` | Zero-HTTP-library GitHub Releases client with HTTPS checks, partial download resume, SHA-256 verification, `NoOpAppUpdates` for Play/iOS builds, and ABI-aware APK selection with universal fallback. |
 | `updater-ui` | Update prompt and progress dialog (`UpdateDialog`) with formatted Markdown release notes and clickable links. |
@@ -130,11 +132,12 @@ For local development against an unpublished checkout, run `./gradlew publishToM
 | `desktop-tray` | JVM only. Windows and macOS system tray icon with dark app mode and a Compose `TrayFlyoutWindow`. |
 | `lan-discovery` | DNS-SD discovery and announcing on the local network (`LanDiscovery`/`LanAnnouncer` on desktop, `NsdDiscovery`/`NsdAnnouncer` on Android), preferring private IPv4 addresses. |
 | `backup-crypto` | AES-256-GCM backup encryption (`BackupCrypto`) and `SecretStore` implementations backed by Android Keystore, Windows DPAPI and macOS/iOS Keychain. |
-| `encrypted-database` | Android and JVM (Windows and Linux). Room driver encrypting database files via SQLCipher through [Sealite](https://github.com/pasichDev/Sealite), with keys in Android Keystore, Windows DPAPI or Linux Secret Service over D-Bus, plus plain-database migration. |
+| `encrypted-database` | Android, JVM (Windows, macOS, Linux) and iOS. Room driver encrypting database files via SQLCipher through [Sealite](https://github.com/pasichDev/Sealite), with keys in Android Keystore, Windows DPAPI, macOS/iOS Keychain or Linux Secret Service over D-Bus, plus verified plain-database migration. |
+| `tinyasr` | On-device multilingual speech recognition and language detection runtime with downloadable model packs (Android and JVM desktop; stubbed cleanly on iOS). |
 | `core-utils` | Non-UI helpers: `Resource` flows, `DispatcherProvider`, UTC dates and relative times, CSV formatting, `decodeOrNull` and validators. |
 | `sample-mode` | Demo data mode for screenshots and store listings: `SampleMode`, `InMemorySampleMode`, `NoSampleMode`, `SampleModeBanner`, `SampleModeEntry` card (for sign-in, onboarding or empty screens) and `AndroidSampleMode.restarting`. |
 | `benchmark-support` | Android only. Macrobenchmark and Baseline Profile helpers (`BenchmarkEnvironment` and `grantPermissions`) for `com.android.test` modules. |
-| `catalog` | Published Gradle version catalog containing `gradle/libs.versions.toml`: 137 libraries, all 20 AppKit library modules, shared bundles and `update-libs`. |
+| `catalog` | Published Gradle version catalog containing `gradle/libs.versions.toml`: shared versions, all 23 AppKit library modules, shared bundles and `update-libs`. |
 
 ## Privacy & Play Safety
 
@@ -150,10 +153,11 @@ Used by 15 repos: 12 on `0.2.27` (BulkYoutubeSearch, CameraButton, CashbackPicke
 
 ## Releases
 
-The current version is `0.2.29`.
+The current version is `0.2.49`.
 
 | Version | Changes |
 | --- | --- |
+| `0.2.49` | Replaced `ui-nav3` with pure Compose Navigation `ui-nav` (`navigation-compose:2.10.2` on Android, `2.10.0` on Desktop/iOS); added macOS and iOS Keychain targets to `encrypted-database`; hardened Borealis accessibility semantics, `>= 48dp` touch targets, `>= 3:1` control borders, `IconTooltip` parent-data preservation, weighted `EnergyDialog` scrolling, `EnergyTextField` label focus/unmerged trailing icons, and landscape cutout insets. |
 | `0.2.29` | `FlyToTarget` scales its flight timeout with the system animator duration scale, so tokens no longer snap mid-flight at 2x; `ShelfPageIndicator` gains a `pageDescription` parameter (default `"1 / 4"`, no English text) and interactive dots have 48dp touch targets.
 | `0.2.28` | Playful motion: `FlyToTarget` in `ui-motion`; `ShelfPager`, `ShelfPageIndicator` and `PlayfulMotionSampleScreen` in `ui-components`. |
 | `0.2.27` | Updater picks the APK matching the device ABI, falling back to a universal APK. Custom asset selectors remain unchanged. |

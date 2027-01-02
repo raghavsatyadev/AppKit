@@ -4,12 +4,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +25,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -34,26 +34,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * AI-era interactive pill chip (replaces Material FilterChip, AssistChip, InputChip, ToggleButton).
@@ -68,6 +77,7 @@ fun EnergyChip(
   hue: EnergyHue = LocalAppEnergyHue.current,
   leadingIcon: (@Composable () -> Unit)? = null,
   trailingIcon: (@Composable () -> Unit)? = null,
+  role: Role = Role.Checkbox,
   label: @Composable () -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
@@ -87,14 +97,22 @@ fun EnergyChip(
   ) {
     Row(
       modifier
+        .minimumInteractiveComponentSize()
         .pressScale(pressed, 0.04f)
         .clip(CircleShape)
         .drawBehind {
           drawRect(scheme.surfaceContainerLow)
           energyFill(fill, pressed.value, level.value * (if (enabled) 1f else 0.4f))
         }
-        .border(1.dp, scheme.outlineVariant.copy(alpha = if (selected) 0f else 0.58f), CircleShape)
-        .clickable(press, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+        .border(1.dp, scheme.outline.copy(alpha = if (selected) 0f else if (enabled) 0.78f else 0.38f), CircleShape)
+        .selectable(
+          selected = selected,
+          interactionSource = press,
+          indication = null,
+          enabled = enabled,
+          role = role,
+          onClick = onClick,
+        )
         .defaultMinSize(minHeight = 38.dp)
         .padding(horizontal = 14.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
@@ -161,9 +179,10 @@ fun EnergySegmentedRow(
       Box(
         modifier =
           Modifier.weight(1f)
+            .minimumInteractiveComponentSize()
             .clip(CircleShape)
             .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) })
-            .defaultMinSize(minHeight = 40.dp)
+            .defaultMinSize(minHeight = 44.dp)
             .padding(horizontal = 6.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
       ) {
@@ -200,116 +219,225 @@ fun EnergyTextField(
   enabled: Boolean = true,
   readOnly: Boolean = false,
   singleLine: Boolean = true,
+  minLines: Int = 1,
   maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
   keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
   keyboardActions: KeyboardActions = KeyboardActions.Default,
   visualTransformation: VisualTransformation = VisualTransformation.None,
   hue: EnergyHue = LocalAppEnergyHue.current,
   textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+  shape: Shape = RoundedCornerShape(16.dp),
+  bordered: Boolean = true,
 ) {
   val scheme = MaterialTheme.colorScheme
   val dark = isDarkEnergy
   val interaction = remember { MutableInteractionSource() }
   val focused by interaction.collectIsFocusedAsState()
+  val focusRequester = remember { FocusRequester() }
   val focusLevel by animateFloatAsState(if (focused) 1f else 0f, EnergyMotionSpecs.effects(fast = true), label = "tf")
   val activeHue = if (isError) EnergyHue.Coral else hue
   val fill = remember(activeHue) { activeHue.fill() }
-  val shape = RoundedCornerShape(16.dp)
   val borderWidth = if (focused || isError) 1.5.dp else 1.dp
+  val resolvedMinLines = if (singleLine) 1 else minLines.coerceAtLeast(1)
+  val resolvedMaxLines = maxLines.coerceAtLeast(resolvedMinLines)
+  val isMultiline = !singleLine || resolvedMinLines > 1
+  val accessibleLabel = label?.takeIf { it.isNotBlank() } ?: placeholder?.takeIf { it.isNotBlank() }
+  val errorMessage = supportingText?.takeIf { it.isNotBlank() } ?: "Invalid input"
+  val placeholderColor = scheme.onSurfaceVariant.copy(alpha = if (dark) 0.80f else 0.90f)
 
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-    if (!label.isNullOrBlank()) {
-      Text(
-        text = label,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
-        color =
-          when {
-            isError -> if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink
-            focused -> if (dark) activeHue.darkInk else activeHue.ink
-            else -> scheme.onSurfaceVariant
-          },
-        modifier = Modifier.padding(start = 4.dp),
+  val fieldContainerModifier =
+    Modifier.layoutId("field")
+      .clip(shape)
+      .drawBehind {
+        drawRect(scheme.surfaceContainerLow)
+        if (focusLevel > 0.005f || isError) {
+          val g = if (isError) 0.10f else focusLevel * 0.08f
+          drawRect(activeHue.core.copy(alpha = g))
+        }
+      }
+      .let { m ->
+        when {
+          !bordered -> m
+          focused || isError -> m.border(borderWidth, Brush.linearGradient(fill), shape)
+          else -> m.border(1.dp, scheme.outline.copy(alpha = 0.80f), shape)
+        }
+      }
+      .pointerInput(enabled) {
+        if (enabled) {
+          detectTapGestures { focusRequester.requestFocus() }
+        }
+      }
+      .padding(
+        start = if (leadingIcon != null) 8.dp else 14.dp,
+        end = if (trailingIcon != null) 6.dp else 14.dp,
       )
-    }
 
-    val fieldModifier =
-      Modifier.fillMaxWidth()
-        .clip(shape)
-        .drawBehind {
-          drawRect(scheme.surfaceContainerLow)
-          if (focusLevel > 0.005f || isError) {
-            val g = if (isError) 0.10f else focusLevel * 0.08f
-            drawRect(activeHue.core.copy(alpha = g))
-          }
-        }
-        .let { m ->
-          if (focused || isError) {
-            m.border(borderWidth, Brush.linearGradient(fill), shape)
-          } else {
-            m.border(1.dp, scheme.outlineVariant.copy(alpha = 0.6f), shape)
-          }
-        }
-        .defaultMinSize(minHeight = 48.dp)
-        .padding(horizontal = 14.dp, vertical = 12.dp)
+  Layout(
+    modifier = modifier,
+    content = {
+      if (!label.isNullOrBlank()) {
+        Text(
+          text = label,
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
+          color =
+            when {
+              isError -> if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink
+              focused -> if (dark) activeHue.darkInk else activeHue.ink
+              else -> scheme.onSurfaceVariant
+            },
+          modifier =
+            Modifier.layoutId("label")
+              .padding(start = 4.dp)
+              .pointerInput(enabled) {
+                if (enabled) {
+                  detectTapGestures { focusRequester.requestFocus() }
+                }
+              },
+        )
+      }
 
-    BasicTextField(
-      value = value,
-      onValueChange = onValueChange,
-      modifier = fieldModifier,
-      enabled = enabled,
-      readOnly = readOnly,
-      singleLine = singleLine,
-      maxLines = maxLines,
-      keyboardOptions = keyboardOptions,
-      keyboardActions = keyboardActions,
-      visualTransformation = visualTransformation,
-      interactionSource = interaction,
-      textStyle =
-        textStyle.copy(
-          color = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.45f)
-        ),
-      cursorBrush = SolidColor(if (dark) activeHue.darkInk else activeHue.core),
-      decorationBox = { inner ->
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          leadingIcon?.let {
+      Row(
+        modifier = fieldContainerModifier,
+        verticalAlignment = if (isMultiline) Alignment.Top else Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        leadingIcon?.let {
+          Box(modifier = if (isMultiline) Modifier.padding(top = 10.dp) else Modifier) {
             CompositionLocalProvider(LocalContentColor provides scheme.onSurfaceVariant) { it() }
           }
-          if (!prefix.isNullOrEmpty()) {
-            Text(prefix, style = textStyle, color = scheme.onSurfaceVariant)
-          }
-          Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty() && !placeholder.isNullOrEmpty()) {
-              Text(
-                placeholder,
-                style = textStyle,
-                color = scheme.onSurfaceVariant.copy(alpha = 0.50f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
+        }
+        if (!prefix.isNullOrEmpty()) {
+          Text(
+            text = prefix,
+            style = textStyle,
+            color = scheme.onSurfaceVariant,
+            modifier = if (isMultiline) Modifier.padding(top = 12.dp) else Modifier,
+          )
+        }
+        BasicTextField(
+          value = value,
+          onValueChange = onValueChange,
+          modifier =
+            Modifier.weight(1f)
+              .defaultMinSize(minHeight = 48.dp)
+              .focusRequester(focusRequester)
+              .semantics {
+                if (accessibleLabel != null) contentDescription = accessibleLabel
+                if (isError) error(errorMessage)
+              },
+          enabled = enabled,
+          readOnly = readOnly,
+          singleLine = singleLine,
+          minLines = resolvedMinLines,
+          maxLines = resolvedMaxLines,
+          keyboardOptions = keyboardOptions,
+          keyboardActions = keyboardActions,
+          visualTransformation = visualTransformation,
+          interactionSource = interaction,
+          textStyle =
+            textStyle.copy(
+              color = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.45f)
+            ),
+          cursorBrush = SolidColor(if (dark) activeHue.darkInk else activeHue.ink),
+          decorationBox = { inner ->
+            Box(
+              modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(vertical = 12.dp),
+              contentAlignment = if (isMultiline) Alignment.TopStart else Alignment.CenterStart,
+            ) {
+              if (value.isEmpty() && !placeholder.isNullOrEmpty()) {
+                Text(
+                  text = placeholder,
+                  style = textStyle,
+                  color = placeholderColor,
+                  maxLines = if (singleLine) 1 else resolvedMaxLines,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+              inner()
             }
-            inner()
-          }
-          if (!suffix.isNullOrEmpty()) {
-            Text(suffix, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-          }
-          trailingIcon?.let {
+          },
+        )
+        if (!suffix.isNullOrEmpty()) {
+          Text(
+            text = suffix,
+            style = MaterialTheme.typography.bodyMedium,
+            color = scheme.onSurfaceVariant,
+            modifier = if (isMultiline) Modifier.padding(top = 12.dp) else Modifier,
+          )
+        }
+        trailingIcon?.let {
+          Box(modifier = if (isMultiline) Modifier.padding(top = 6.dp) else Modifier) {
             CompositionLocalProvider(LocalContentColor provides scheme.onSurfaceVariant) { it() }
           }
         }
-      },
-    )
+      }
 
-    if (!supportingText.isNullOrBlank()) {
-      Text(
-        text = supportingText,
-        style = MaterialTheme.typography.bodySmall,
-        color = if (isError) if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink else scheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp),
+      if (!supportingText.isNullOrBlank()) {
+        Text(
+          text = supportingText,
+          style = MaterialTheme.typography.bodySmall,
+          color =
+            if (isError) if (dark) EnergyHue.Coral.darkInk else EnergyHue.Coral.ink
+            else scheme.onSurfaceVariant,
+          modifier = Modifier.layoutId("supporting").padding(start = 4.dp),
+        )
+      }
+    },
+  ) { measurables, constraints ->
+    val gapPx = 5.dp.roundToPx()
+    val defaultMinFieldPx = 48.dp.roundToPx()
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+
+    val labelPlaceable = measurables.firstOrNull { it.layoutId == "label" }?.measure(loose)
+    val topUsed = if (labelPlaceable != null) labelPlaceable.height + gapPx else 0
+
+    val suppMaxH =
+      if (constraints.hasBoundedHeight) (constraints.maxHeight - topUsed).coerceAtLeast(0)
+      else Constraints.Infinity
+    val suppPlaceable =
+      measurables
+        .firstOrNull { it.layoutId == "supporting" }
+        ?.measure(loose.copy(maxHeight = suppMaxH))
+    val bottomUsed = if (suppPlaceable != null) suppPlaceable.height + gapPx else 0
+
+    val maxFieldH =
+      if (constraints.hasBoundedHeight) (constraints.maxHeight - topUsed - bottomUsed).coerceAtLeast(0)
+      else Constraints.Infinity
+    val minFieldH =
+      (constraints.minHeight - topUsed - bottomUsed)
+        .coerceAtLeast(defaultMinFieldPx)
+        .coerceAtMost(maxFieldH)
+    val fieldMinW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+    val fieldPlaceable =
+      measurables
+        .first { it.layoutId == "field" }
+        .measure(
+          Constraints(
+            minWidth = fieldMinW,
+            maxWidth = constraints.maxWidth,
+            minHeight = minFieldH,
+            maxHeight = maxFieldH,
+          )
+        )
+
+    val totalW =
+      maxOf(
+        constraints.minWidth,
+        labelPlaceable?.width ?: 0,
+        fieldPlaceable.width,
+        suppPlaceable?.width ?: 0,
       )
+    val totalH =
+      (topUsed + fieldPlaceable.height + bottomUsed).coerceIn(
+        constraints.minHeight,
+        constraints.maxHeight,
+      )
+
+    layout(totalW, totalH) {
+      labelPlaceable?.placeRelative(0, 0)
+      fieldPlaceable.placeRelative(0, topUsed)
+      suppPlaceable?.placeRelative(0, topUsed + fieldPlaceable.height + gapPx)
     }
   }
 }
@@ -328,10 +456,9 @@ fun EnergyRingProgress(
 ) {
   val track = MaterialTheme.colorScheme.surfaceContainerHighest
   val colors = barColors(hue, isDarkEnergy)
-  val clamped = progress().coerceIn(0f, 1f)
   Canvas(
     modifier.size(size).semantics {
-      progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f)
+      progressBarRangeInfo = ProgressBarRangeInfo(progress().coerceIn(0f, 1f), 0f..1f)
     }
   ) {
     val sw = strokeWidth.toPx()

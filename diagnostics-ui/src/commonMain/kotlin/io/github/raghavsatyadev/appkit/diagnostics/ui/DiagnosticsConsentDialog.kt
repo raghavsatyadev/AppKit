@@ -28,7 +28,7 @@ fun DiagnosticsConsentDialog(
     properties =
       DialogProperties(
         usePlatformDefaultWidth = false,
-        dismissOnBackPress = false,
+        dismissOnBackPress = true,
         dismissOnClickOutside = false,
       ),
     onDismissRequest = onDecline,

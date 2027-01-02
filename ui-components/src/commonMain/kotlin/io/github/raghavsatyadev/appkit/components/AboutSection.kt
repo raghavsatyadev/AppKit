@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.appkit.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,67 +38,74 @@ fun AboutSection(
   versionName: String? = null,
   labels: AboutLabels = AboutLabels(),
   onCheckForUpdates: (() -> Unit)? = null,
+  onOpenUrlFailed: ((String, Throwable) -> Unit)? = null,
   extra: (@Composable () -> Unit)? = null,
 ) {
   val uri = LocalUriHandler.current
   val appHue = LocalAppEnergyHue.current
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    EnergySectionHeader(
-      title = labels.title,
-      hue = appHue,
-      modifier = Modifier.padding(top = 8.dp),
-    )
-    GlassPanel(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-      Column {
-        if (versionName != null) {
-          EnergyRow(
-            title = labels.version,
-            subtitle = versionName,
-            leading = {
-              Icon(
-                AppKitIcons.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-              )
-            },
-          )
-          EnergyDivider(Modifier.padding(horizontal = 16.dp))
-        }
+  GlassPanel(
+    modifier = modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.extraLarge,
+  ) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+      if (labels.title.isNotBlank()) {
+        EnergySectionHeader(
+          title = labels.title,
+          hue = appHue,
+          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+        )
+      }
+      if (versionName != null) {
         EnergyRow(
-          title = labels.privacyPolicy,
-          subtitle = labels.privacyPolicyHint,
+          title = labels.version,
+          subtitle = versionName,
+          leading = {
+            Icon(
+              AppKitIcons.Info,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+          },
+        )
+        EnergyDivider(Modifier.padding(horizontal = 16.dp))
+      }
+      EnergyRow(
+        title = labels.privacyPolicy,
+        subtitle = labels.privacyPolicyHint,
+        trailing = {
+          Icon(
+            AppKitIcons.OpenInNew,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+          )
+        },
+        onClick = {
+          try {
+            uri.openUri(privacyPolicyUrl)
+          } catch (t: Throwable) {
+            println("AppKit: failed to open privacy policy URL ($privacyPolicyUrl): ${t.message}")
+            onOpenUrlFailed?.invoke(privacyPolicyUrl, t)
+          }
+        },
+      )
+      if (onCheckForUpdates != null) {
+        EnergyDivider(Modifier.padding(horizontal = 16.dp))
+        EnergyRow(
+          title = labels.checkForUpdates,
           trailing = {
             Icon(
-              AppKitIcons.OpenInNew,
+              AppKitIcons.ChevronRight,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.size(18.dp),
             )
           },
-          onClick = {
-            try {
-              uri.openUri(privacyPolicyUrl)
-            } catch (_: Exception) {}
-          },
+          onClick = onCheckForUpdates,
         )
-        if (onCheckForUpdates != null) {
-          EnergyDivider(Modifier.padding(horizontal = 16.dp))
-          EnergyRow(
-            title = labels.checkForUpdates,
-            trailing = {
-              Icon(
-                AppKitIcons.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-              )
-            },
-            onClick = onCheckForUpdates,
-          )
-        }
-        extra?.invoke()
       }
+      extra?.invoke()
     }
   }
 }

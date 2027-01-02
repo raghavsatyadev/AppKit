@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 
 /**
  * Compact onboarding scaffold tuned for Wear OS and very narrow viewports (`< 300.dp`). Uses a
@@ -96,25 +95,23 @@ fun CompactOnboardingScaffold(
       )
     }
 
-    Button(
+    EnergyButton(
       onClick = {
         if (state.isLastStep && permission == null) haptics.confirm() else haptics.tick()
         if (permission != null) permission.onRequest() else state.advance()
       },
       enabled = permission != null || state.canAdvance,
-      shapes = ButtonDefaults.shapes(),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Text(ctaLabel)
     }
 
     if (permission != null && !permission.required) {
-      TextButton(
+      EnergyGhostButton(
         onClick = {
           haptics.tick()
           state.advance()
         },
-        shapes = ButtonDefaults.shapes(),
       ) {
         Text(permission.notNowLabel)
       }
@@ -122,23 +119,21 @@ fun CompactOnboardingScaffold(
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       if (state.canGoBack) {
-        TextButton(
+        EnergyGhostButton(
           onClick = {
             haptics.tick()
             state.back()
           },
-          shapes = ButtonDefaults.shapes(),
         ) {
           Text(labels.back)
         }
       }
       if (onSkip != null && !state.isLastStep) {
-        TextButton(
+        EnergyGhostButton(
           onClick = {
             haptics.tick()
             onSkip()
           },
-          shapes = ButtonDefaults.shapes(),
         ) {
           Text(labels.skip)
         }

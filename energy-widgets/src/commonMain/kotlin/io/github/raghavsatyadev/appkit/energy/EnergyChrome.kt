@@ -71,7 +71,7 @@ fun EnergyBadge(
   val border =
     when {
       filled -> Color.Transparent
-      hue != null -> activeHue.darkInk.copy(alpha = if (dark) 0.42f else 0.35f)
+      hue != null -> (if (dark) activeHue.darkInk else activeHue.ink).copy(alpha = if (dark) 0.42f else 0.35f)
       else -> scheme.outlineVariant.copy(alpha = 0.55f)
     }
 

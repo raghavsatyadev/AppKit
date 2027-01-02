@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -49,10 +50,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -77,8 +82,11 @@ fun EnergySlider(
 ) {
   val scheme = MaterialTheme.colorScheme
   val dark = isDarkEnergy
+  val density = LocalDensity.current
+  val edgePadPx = with(density) { 14.dp.toPx() }
   val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-6f)
-  val targetFraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+  val clampedValue = value.coerceIn(valueRange.start, valueRange.endInclusive)
+  val targetFraction = ((clampedValue - valueRange.start) / span).coerceIn(0f, 1f)
   var dragging by remember { mutableStateOf(false) }
   var widthPx by remember { mutableFloatStateOf(1f) }
   val animatedFraction by
@@ -94,22 +102,38 @@ fun EnergySlider(
     if (dark) lerp(scheme.surfaceContainerHigh, hue.core, 0.14f)
     else lerp(scheme.surfaceContainerHigh, hue.high, 0.16f)
 
+  fun xToFraction(x: Float): Float =
+    ((x - edgePadPx) / (widthPx - edgePadPx * 2f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+
   Box(
     modifier =
       modifier
         .fillMaxWidth()
-        .height(height)
-        .semantics { progressBarRangeInfo = ProgressBarRangeInfo(targetFraction, 0f..1f) }
+        .minimumInteractiveComponentSize()
+        .semantics {
+          if (!enabled) disabled()
+          progressBarRangeInfo = ProgressBarRangeInfo(clampedValue, valueRange)
+          setProgress { target ->
+            if (!enabled) {
+              false
+            } else {
+              val next = target.coerceIn(valueRange.start, valueRange.endInclusive)
+              onValueChange(next)
+              onValueChangeFinished?.invoke()
+              true
+            }
+          }
+        }
         .onSizeChanged { widthPx = it.width.toFloat().coerceAtLeast(1f) }
-        .pointerInput(enabled, valueRange) {
+        .pointerInput(enabled, valueRange, edgePadPx) {
           if (!enabled) return@pointerInput
           detectTapGestures { offset ->
-            val f = (offset.x / widthPx).coerceIn(0f, 1f)
+            val f = xToFraction(offset.x)
             onValueChange(valueRange.start + f * span)
             onValueChangeFinished?.invoke()
           }
         }
-        .pointerInput(enabled, valueRange) {
+        .pointerInput(enabled, valueRange, edgePadPx) {
           if (!enabled) return@pointerInput
           detectHorizontalDragGestures(
             onDragStart = { dragging = true },
@@ -120,12 +144,13 @@ fun EnergySlider(
             onDragCancel = { dragging = false },
           ) { change, _ ->
             change.consume()
-            val f = (change.position.x / widthPx).coerceIn(0f, 1f)
+            val f = xToFraction(change.position.x)
             onValueChange(valueRange.start + f * span)
           }
-        }
+        },
+    contentAlignment = Alignment.Center,
   ) {
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(Modifier.fillMaxWidth().height(height)) {
       val h = size.height
       val w = size.width
       val gap = 10.dp.toPx()
@@ -174,18 +199,22 @@ fun EnergySlider(
  */
 @Composable
 fun EnergyVolumetricOrb(
-  onClick: () -> Unit,
+  onClick: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
   active: Boolean = true,
   hue: EnergyHue = LocalAppEnergyHue.current,
   size: Dp = 56.dp,
   continuous: Boolean = false,
+  enabled: Boolean = true,
+  contentDescription: String? = null,
   content: @Composable () -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
   val dark = isDarkEnergy
+  val interactive = onClick != null
   val interaction = remember { MutableInteractionSource() }
-  val pressed by interaction.collectIsPressedAsState()
+  val rawPressed by interaction.collectIsPressedAsState()
+  val pressed = interactive && enabled && rawPressed
   val lit by animateFloatAsState(if (active) 1f else 0f, EnergyMotionSpecs.effects(), label = "orb-lit")
   val scale by
     animateFloatAsState(
@@ -202,9 +231,15 @@ fun EnergyVolumetricOrb(
   val time =
     if (continuous && active) rememberContinuousEnergyTime(active = true, periodSeconds = 0f, maxFps = 60)
     else rememberEnergyTime(active, hue)
+  val containerAlpha = if (!interactive || enabled) 1f else 0.42f
   val fg by
     animateColorAsState(
-      targetValue = if (active) OnEnergy else scheme.onSurface,
+      targetValue =
+        when {
+          interactive && !enabled -> scheme.onSurface.copy(alpha = 0.38f)
+          active -> OnEnergy
+          else -> scheme.onSurface
+        },
       animationSpec = EnergyMotionSpecs.effects(fast = true),
       label = "orb-fg",
     )
@@ -213,10 +248,12 @@ fun EnergyVolumetricOrb(
     Box(
       modifier =
         modifier
+          .let { m -> if (interactive) m.minimumInteractiveComponentSize() else m }
           .size(size)
           .graphicsLayer {
             scaleX = scale
             scaleY = scale
+            alpha = containerAlpha
           }
           .clip(RoundedCornerShape(corner))
           .drawBehind {
@@ -247,7 +284,26 @@ fun EnergyVolumetricOrb(
             else scheme.outlineVariant.copy(alpha = 0.65f),
             RoundedCornerShape(corner),
           )
-          .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
+          .let { m ->
+            if (onClick != null) {
+              m.clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+              )
+            } else {
+              m
+            }
+          }
+          .let { m ->
+            if (!contentDescription.isNullOrBlank()) {
+              m.semantics { this.contentDescription = contentDescription }
+            } else {
+              m
+            }
+          },
       contentAlignment = Alignment.Center,
     ) {
       content()
@@ -315,7 +371,8 @@ fun EnergyCometPill(
   ) {
     Row(
       modifier =
-        Modifier.clip(CircleShape)
+        Modifier.let { m -> if (onClick != null) m.minimumInteractiveComponentSize() else m }
+          .clip(CircleShape)
           .animateContentSize(EnergyMotionSpecs.spatial())
           .drawBehind { drawRect(lerp(baseColor, hue.core, flood.value)) }
           .border(

@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -149,6 +150,7 @@ fun EnergyKey(
   hue: EnergyHue = LocalAppEnergyHue.current,
   shape: CornerBasedShape = CircleShape,
   role: Role = Role.Button,
+  enabled: Boolean = true,
   content: @Composable RowScope.() -> Unit,
 ) {
   val scheme = MaterialTheme.colorScheme
@@ -157,17 +159,24 @@ fun EnergyKey(
   val level = animateFloatAsState(if (on) 1f else 0f, EnergyMotionSpecs.effects(), label = "key-level")
   val fill = remember(hue) { hue.fill() }
   val glass = scheme.surfaceContainerLow
-  CompositionLocalProvider(LocalContentColor provides if (on) OnEnergy else scheme.onSurface) {
+  val ink =
+    when {
+      !enabled -> scheme.onSurface.copy(alpha = 0.38f)
+      on -> OnEnergy
+      else -> scheme.onSurface
+    }
+  CompositionLocalProvider(LocalContentColor provides ink) {
     Row(
       modifier
+        .minimumInteractiveComponentSize()
         .pressScale(pressed, 0.04f)
         .clip(shape)
         .drawBehind {
           drawRect(glass)
-          energyFill(fill, pressed.value, level.value)
+          energyFill(fill, pressed.value, level.value * (if (enabled) 1f else 0.4f))
         }
-        .border(1.dp, scheme.outlineVariant.copy(alpha = if (on) 0f else 0.55f), shape)
-        .clickable(press, indication = null, role = role, onClick = onClick),
+        .border(1.dp, scheme.outlineVariant.copy(alpha = if (on) 0f else if (enabled) 0.55f else 0.28f), shape)
+        .clickable(press, indication = null, enabled = enabled, role = role, onClick = onClick),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Center,
       content = content,

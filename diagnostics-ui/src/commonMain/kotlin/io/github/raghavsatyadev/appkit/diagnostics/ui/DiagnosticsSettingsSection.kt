@@ -4,13 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,6 +26,8 @@ import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.energyDarkColorScheme
+import io.github.raghavsatyadev.appkit.energy.energyLightColorScheme
 
 /**
  * The diagnostics card for a Settings screen. In a dialog use [DiagnosticsDialog] instead, so the
@@ -82,6 +83,7 @@ internal fun DiagnosticsSettingsBody(
     Row(
       modifier =
         Modifier.fillMaxWidth()
+          .heightIn(min = 48.dp)
           .toggleable(value = isEnabled, role = Role.Switch, onValueChange = onEnabledChange),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
@@ -144,7 +146,7 @@ internal fun DiagnosticsSettingsBody(
 @Preview(name = "Diagnostics body light", showBackground = true)
 @Composable
 private fun DiagnosticsSettingsBodyLightPreview() {
-  MaterialTheme(colorScheme = lightColorScheme()) {
+  MaterialTheme(colorScheme = energyLightColorScheme(LocalAppEnergyHue.current)) {
     Surface { DiagnosticsSettingsBody(true, 48_000L, {}, {}, {}, Modifier.padding(16.dp)) }
   }
 }
@@ -152,7 +154,7 @@ private fun DiagnosticsSettingsBodyLightPreview() {
 @Preview(name = "Diagnostics body dark, off", showBackground = true)
 @Composable
 private fun DiagnosticsSettingsBodyDarkPreview() {
-  MaterialTheme(colorScheme = darkColorScheme()) {
+  MaterialTheme(colorScheme = energyDarkColorScheme(LocalAppEnergyHue.current)) {
     Surface { DiagnosticsSettingsBody(false, 0L, {}, {}, {}, Modifier.padding(16.dp)) }
   }
 }
